@@ -1,4 +1,5 @@
 # Configure a persistent owner-held signing key for GitHub Actions.
+param([string]$Ref = 'dev/release-0.6.0')
 $ErrorActionPreference = 'Stop'
 $repo = 'Alioth-31/Word-World'
 $alias = 'wordworld'
@@ -6,6 +7,20 @@ $folder = Join-Path $HOME '.word-world'
 $key = Join-Path $folder 'release.p12'
 function Check-Exit($operation) {
     if ($LASTEXITCODE -ne 0) { throw "$operation failed (exit $LASTEXITCODE)" }
+}
+function Set-GhSecret([string]$name, [string]$value) {
+    $info = New-Object System.Diagnostics.ProcessStartInfo
+    $info.FileName = (Get-Command gh).Source
+    $info.Arguments = "secret set $name --repo $repo"
+    $info.UseShellExecute = $false
+    $info.RedirectStandardInput = $true
+    $process = [System.Diagnostics.Process]::Start($info)
+    try {
+        $process.StandardInput.Write($value)
+        $process.StandardInput.Close()
+        $process.WaitForExit()
+        if ($process.ExitCode -ne 0) { throw "Configure $name failed." }
+    } finally { $process.Dispose() }
 }
 if (-not (Get-Command gh -ErrorAction SilentlyContinue)) { throw 'Install GitHub CLI and run gh auth login first.' }
 if (-not (Get-Command keytool -ErrorAction SilentlyContinue)) {
@@ -38,16 +53,16 @@ try {
     keytool -list -keystore $key -storetype PKCS12 -storepass:env WORDWORLD_KEY_PASSWORD -alias $alias
     Check-Exit 'Verify signing key'
     # Set the certificate last: a failed update must not be treated as complete.
-    $env:WORDWORLD_KEY_PASSWORD | gh secret set ANDROID_KEYSTORE_PASSWORD --repo $repo
-    Check-Exit 'Configure keystore password'
-    $env:WORDWORLD_KEY_PASSWORD | gh secret set ANDROID_KEY_PASSWORD --repo $repo
-    Check-Exit 'Configure key password'
-    $alias | gh secret set ANDROID_KEY_ALIAS --repo $repo
-    Check-Exit 'Configure key alias'
-    [Convert]::ToBase64String([IO.File]::ReadAllBytes($key)) | gh secret set ANDROID_KEYSTORE_BASE64 --repo $repo
-    Check-Exit 'Configure keystore'
+    Set-GhSecret 'ANDROID_KEYSTORE_PASSWORD' $env:WORDWORLD_KEY_PASSWORD
+    Set-GhSecret 'ANDROID_KEY_PASSWORD' $env:WORDWORLD_KEY_PASSWORD
+    Set-GhSecret 'ANDROID_KEY_ALIAS' $alias
+    Set-GhSecret 'ANDROID_KEYSTORE_BASE64' ([Convert]::ToBase64String([IO.File]::ReadAllBytes($key)))
     Write-Host "Signing configured. Keep an encrypted backup of $key and its password."
 } finally {
     Remove-Item Env:WORDWORLD_KEY_PASSWORD -ErrorAction SilentlyContinue
     [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr)
 }
+
+gh workflow run build-apk.yml --repo $repo --ref $Ref -f sign_release=true
+Check-Exit 'Start signed candidate build'
+Write-Host "Signed candidate workflow submitted for $Ref."
