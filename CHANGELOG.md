@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0
+
+- Personal distribution build of the frozen feature set with permanent ID `com.yct.wordworld` and Android version code 60002.
+- Includes original practice passages, accessible license notices, locked dependencies and Android regression tooling.
+- Public stable release not asserted: owner-local signature and device acceptance must be recorded before describing the package as verified stable.
+
 ## 0.6.0-rc.1
 
 - Replaces three authentic teaching quotations with original passages, retaining lexical targets and historical learning identifiers; makes attribution and full bundled license notices accessible in Settings.

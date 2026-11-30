@@ -2,7 +2,7 @@
 
 **以语篇为核心的离线英语学习系统。**
 
-`0.6.0-rc.1` · 发行候选版（RC，待验收） · [版本记录](CHANGELOG.md) · [发布规范](docs/RELEASES.md)
+`0.6.0` · 个人发行构建（待签名及设备验收） · [版本记录](CHANGELOG.md) · [发布规范](docs/RELEASES.md)
 
 简体中文 | [English](README.en.md)
 
