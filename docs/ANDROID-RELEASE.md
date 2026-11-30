@@ -6,7 +6,7 @@ The release preparation branch freezes features. The candidate does not constitu
 - Previous development builds used `com.wordworld.kaoyan` or `wordworld.yct`. Android treats the new ID as a separate application: export a JSON backup from the old app, install the new app, and import the backup. In-place upgrading across these IDs is impossible. For a local generated Android project with the old ID, preserve any local native changes and regenerate the Android project before building.
 - Root package metadata supplies the version name and Android version code; check previously distributed APKs before assigning a higher code.
 - JDK 21, Node.js 22 and Android SDK/build tools 36.0.0.
-- The release preparation workflow creates and commits a lock once if missing, then builds using `npm ci`. Subsequent builds must use that committed lock.
+- The dependency lock is committed; all CI builds use `npm ci`.
 
 ## Candidate build
 
@@ -14,7 +14,7 @@ Run the Android APK workflow on the release branch. It builds both debug and uns
 
 ## Sign a release APK
 
-For CI signing, configure repository Actions secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD`. Run the Android APK workflow manually with `sign_release` enabled. The signed artifact is separate from the debug and unsigned artifacts. The key is not written to the repository and is removed from the runner after signing. The workflow does not publish a public release automatically.
+On Windows, run `powershell -ExecutionPolicy Bypass -File scripts/setup-android-signing.ps1` once after installing GitHub CLI and a JDK. This creates or reuses an owner-held PKCS12 key in the user home directory, sets the four encrypted repository secrets without printing their contents, and refuses to replace a configured key when the local key is missing. Alternatively configure repository Actions secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD`. Run the Android APK workflow manually with `sign_release` enabled. The signed artifact is separate from the debug and unsigned artifacts. The key is not written to the repository and is removed from the runner after signing. The workflow only publishes if manually dispatched on main with both `sign_release` and `publish_stable` enabled, a stable SemVer version, and a successfully verified signed artifact. Enabling publication constitutes confirmation that physical-device and data-rights acceptance has been recorded. Never enable publication for RC builds.
 
 Keep the release keystore under the owner's control, outside the repository, with a secure backup. If an earlier distributed build uses a release key, use that same key. Do not commit keystores, passwords or generated APKs. Android SDK build-tools provide `zipalign` and `apksigner`; examples assume those binaries are on PATH:
 
@@ -31,4 +31,4 @@ Use the same release key for the final stable package and future upgrades. A deb
 
 Record the exact commit, dependency lock, APK checksum and certificate SHA-256. On physical Android devices verify first launch in airplane mode, vocabulary and practice, delayed review, Word FC, background/force-stop/restart persistence, JSON export/import, file picker/share, text scaling, navigation and upgrade from the signed RC without clearing data. Review bundled third-party notices, attribution and redistribution rights; distribution is noncommercial under the bundled vocabulary terms. Resolve failures before publication.
 
-After acceptance, bump the root version to 0.6.0 and version code to a strictly higher value, rebuild with the committed dependency lock, sign and repeat upgrade checks. Create a GitHub release for the verified commit tagged v0.6.0 and attach only the signed APK, its checksum and release notes. Never publish the debug or unsigned candidate as stable.
+After acceptance, bump the root version to 0.6.0 and version code to a strictly higher value, rebuild with the committed dependency lock, sign and repeat upgrade checks. Create the release from main using the explicit publish workflow inputs. The workflow tags the verified commit and attaches only the signed APK, checksum and certificate verification record. Never publish the debug or unsigned candidate as stable.
