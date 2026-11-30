@@ -12,6 +12,10 @@ on:
         default: false
   push:
     branches: ['dev/release-*']
+    paths-ignore: ['.github/workflows/android-signing-tools.yml', '**/*.md']
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -29,6 +33,10 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - name: Restore Gradle dependency cache
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
       - name: Validate release request
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_stable }}
         run: |
@@ -57,7 +65,14 @@ jobs:
           npx --no-install cap sync android
           npx --no-install capacitor-assets generate --android --assetPath assets --iconBackgroundColor "#14272e" --splashBackgroundColor "#14272e"
       - name: Compile candidate APKs
-        run: cd android && bash ./gradlew assembleDebug assembleRelease --no-daemon
+        run: |
+          set -euo pipefail
+          cd android
+          for attempt in 1 2 3; do
+            if bash ./gradlew assembleDebug assembleRelease --no-daemon 2>&1 | tee "$RUNNER_TEMP/gradle-build.log"; then exit 0; fi
+            if [ "$attempt" -eq 3 ] || ! grep -Eq '429|Too Many Requests|Read timed out|Connection reset|502 Bad Gateway|503 Service Unavailable' "$RUNNER_TEMP/gradle-build.log"; then exit 1; fi
+            sleep $((30 * attempt))
+          done
       - name: Verify package metadata and canonical bundle
         run: |
           set -euo pipefail
