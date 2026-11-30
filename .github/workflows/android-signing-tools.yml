@@ -18,8 +18,14 @@ jobs:
       - name: Prepare official Android SDK tools
         run: |
           set -euo pipefail
-          sdkmanager 'build-tools;36.0.0'
+          export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           TOOLS="$ANDROID_HOME/build-tools/36.0.0"
+          if [ ! -f "$TOOLS/lib/apksigner.jar" ]; then
+            SDKMANAGER=$(command -v sdkmanager || true)
+            if [ -z "$SDKMANAGER" ]; then SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"; fi
+            test -x "$SDKMANAGER"
+            "$SDKMANAGER" 'build-tools;36.0.0'
+          fi
           mkdir -p output/signing-tools/lib
           cp "$TOOLS/lib/apksigner.jar" output/signing-tools/lib/
           cp "$TOOLS/zipalign" "$TOOLS/aapt" output/signing-tools/

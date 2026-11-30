@@ -2,7 +2,7 @@
 
 **A passage-first, offline English learning system.**
 
-`0.6.0-rc.1` · Release candidate (pending validation) · [Changelog](CHANGELOG.md) · [Release policy](docs/RELEASES.md)
+`0.6.0` · Personal distribution build (pending signature and device validation) · [Changelog](CHANGELOG.md) · [Release policy](docs/RELEASES.md)
 
 [简体中文](README.md) | English
 

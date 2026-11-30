@@ -1,6 +1,6 @@
 # Android release
 
-The release preparation branch freezes features. The candidate does not constitute a stable public release.
+The release preparation branch freezes features. Version 0.6.0 is prepared for owner-local personal distribution, not automatic public publication. Keep all bundled notices and use the same owner-controlled signing key for subsequent versions.
 
 - Application ID: `com.yct.wordworld` (permanent reverse-domain-style ID for the first stable release). Retain this ID, signing certificate, Capacitor origin and local-storage keys for later upgrades.
 - Previous development builds used `com.wordworld.kaoyan` or `wordworld.yct`. Android treats the new ID as a separate application: export a JSON backup from the old app, install the new app, and import the backup. In-place upgrading across these IDs is impossible. For a local generated Android project with the old ID, preserve any local native changes and regenerate the Android project before building.
@@ -19,10 +19,10 @@ On Windows, run `powershell -ExecutionPolicy Bypass -File scripts/setup-android-
 Keep the release keystore under the owner's control, outside the repository, with a secure backup. If an earlier distributed build uses a release key, use that same key. Do not commit keystores, passwords or generated APKs. Android SDK build-tools provide `zipalign` and `apksigner`; examples assume those binaries are on PATH:
 
 ```sh
-zipalign -P 16 -f -v 4 word-world-0.6.0-rc.1-unsigned.apk aligned.apk
-apksigner sign --ks /secure/path/word-world.jks --ks-key-alias wordworld --out word-world-0.6.0-rc.1.apk aligned.apk
-apksigner verify --verbose --print-certs word-world-0.6.0-rc.1.apk
-zipalign -c -P 16 -v 4 word-world-0.6.0-rc.1.apk
+zipalign -P 16 -f -v 4 word-world-0.6.0-unsigned.apk aligned.apk
+apksigner sign --ks /secure/path/word-world.jks --ks-key-alias wordworld --out word-world-0.6.0.apk aligned.apk
+apksigner verify --verbose --print-certs word-world-0.6.0.apk
+zipalign -c -P 16 -v 4 word-world-0.6.0.apk
 ```
 
 Use the same release key for the final stable package and future upgrades. A debug signature will not upgrade to a different release signature; export a JSON backup before replacing a mismatched installation.
@@ -31,4 +31,4 @@ Use the same release key for the final stable package and future upgrades. A deb
 
 Record the exact commit, dependency lock, APK checksum and certificate SHA-256. CI additionally installs the APK on an Android emulator, tests offline learning and persisted records, checks an actual versionCode-increasing debug upgrade, and signs/verifies an isolated test release with a disposable CI key. The disposable key is never used for distribution. On physical Android devices verify first launch in airplane mode, vocabulary and practice, delayed review, Word FC, background/force-stop/restart persistence, JSON export/import, file picker/share, text scaling, navigation and upgrade from the signed RC without clearing data. Review bundled third-party notices, attribution and redistribution rights; distribution is noncommercial under the bundled vocabulary terms. Resolve failures before publication.
 
-After acceptance, bump the root version to 0.6.0 and version code to a strictly higher value, rebuild with the committed dependency lock, sign and repeat upgrade checks. Create the release from main using the explicit publish workflow inputs. The workflow tags the verified commit and attaches only the signed APK, checksum and certificate verification record. Never publish the debug or unsigned candidate as stable.
+The personal build already sets version 0.6.0 and code 60002; rebuild with the committed lock, sign and complete device checks before calling it stable. For later versions increment the code. Create the release from main using the explicit publish workflow inputs. The workflow tags the verified commit and attaches only the signed APK, checksum and certificate verification record. Never publish the debug or unsigned candidate as stable.
