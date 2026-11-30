@@ -6,45 +6,21 @@ on:
         description: Sign with the configured persistent release key
         type: boolean
         default: false
+      publish_stable:
+        description: Publish signed stable version after device and content acceptance
+        type: boolean
+        default: false
   push:
     branches: ['dev/release-*']
 permissions:
   contents: read
 jobs:
-  lock:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    outputs:
-      sha: ${{ steps.lock.outputs.sha }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Ensure committed dependency lock
-        id: lock
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [ ! -f package-lock.json ]; then
-            test "$GITHUB_REF" = refs/heads/dev/release-0.6.0
-            npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-            git config user.name 'github-actions[bot]'
-            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git add package-lock.json
-            git commit -m 'Lock Android build dependencies for 0.6.0'
-            git push origin "HEAD:$GITHUB_REF"
-          fi
-          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
   build:
-    needs: lock
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ needs.lock.outputs.sha }}
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -53,10 +29,20 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - name: Validate release request
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_stable }}
+        run: |
+          test "${{ github.ref }}" = refs/heads/main
+          test "${{ inputs.sign_release }}" = true
+          node -e "if (!/^\d+\.\d+\.\d+$/.test(require('./package.json').version)) process.exit(1)"
       - name: Install packages
         run: npm ci --no-audit --no-fund
       - name: Build canonical offline application
         run: npm run build
+      - name: Install browser test harness
+        run: python -m pip install playwright
+      - name: Verify canonical app in Chromium
+        run: python web/validation/release-browser.py
       - name: Install Android SDK components
         run: |
           set -euo pipefail
@@ -140,3 +126,29 @@ jobs:
           name: word-world-package-lock
           path: package-lock.json
           if-no-files-found: error
+  publish:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_stable && inputs.sign_release && github.ref == 'refs/heads/main' }}
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: word-world-signed-apk
+          path: release
+      - name: Publish verified stable APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          VERSION=$(node -p "require('./package.json').version")
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          (cd release && sha256sum -c SHA256SUMS.txt)
+          test -s release/SIGNATURE.txt
+          test -f "release/word-world-$VERSION.apk"
+          git show HEAD:package-lock.json >/dev/null
+          gh release create "v$VERSION" --target "$GITHUB_SHA" --title "Word World $VERSION" --notes-file docs/STABLE-RELEASE-NOTES.md "release/word-world-$VERSION.apk" release/SHA256SUMS.txt release/SIGNATURE.txt
