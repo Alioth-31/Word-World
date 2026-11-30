@@ -46,7 +46,7 @@ test('README flowcharts use Mermaid fence and remain language-specific', () => {
   for (const relative of pages[0]) {
     const markdown = fs.readFileSync(path.join(root, relative), 'utf8');
     assert.match(markdown, /```mermaid\nflowchart LR\n[\s\S]*?\n```/);
-    assert.match(markdown, /docs\/images\/today\.png/);
-    assert.match(markdown, /docs\/images\/study\.png/);
+    assert.match(markdown, /npm run preview/);
+    assert.match(markdown, /output\/preview\.html/);
   }
 });
