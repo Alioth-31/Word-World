@@ -10,7 +10,7 @@ Use Semantic Versioning (`MAJOR.MINOR.PATCH`) independently of data and backup s
 | Stable | Verified signed/tagged distribution and upgrade path | `0.6.0` |
 | Patch | Compatible stable-series bug fix | `0.6.1` |
 
-The current merged source milestone is `0.6.0-beta.2`. The release preparation branch now builds `0.6.0` for owner-local personal distribution, pending signature and device acceptance. This version designation is not a claim that a public stable release has been published. The stable target is `0.6.0`; no stable APK or release tag is asserted. Android versionCode must increase for each distributed APK independently of SemVer. The root `androidVersionCode` field controls the generated Android project. The RC is 60001 and the personal 0.6.0 build is 60002, subject to checking previous distributed version codes. See [Android release instructions](ANDROID-RELEASE.md).
+The current stable release is [v0.6.0](https://github.com/Alioth-31/Word-World/releases/tag/v0.6.0), tagged at `fa80c7059a7e7332bce55f7edfc15e2dd385490b`. Android application ID `com.yct.wordworld`, versionCode 60002. The signed APK passed v2/v3 verification and the exact source passed Android emulator regression. Physical-device coverage remains limited. Android versionCode must increase for each distributed APK independently of SemVer; the root `androidVersionCode` controls generated native metadata. See [Android release instructions](ANDROID-RELEASE.md).
 
 ## Gates
 
