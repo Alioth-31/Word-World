@@ -15,12 +15,17 @@ where node >nul 2>nul || (echo Node.js 22+ required for build. & goto fail)
 where npm >nul 2>nul || (echo npm is missing. & goto fail)
 where java >nul 2>nul || (echo Java JDK 21+ required. & goto fail)
 echo [1/5] Installing project dependencies...
-call npm install --no-audit --no-fund || goto fail
+if exist package-lock.json (
+  call npm ci --no-audit --no-fund || goto fail
+) else (
+  call npm install --no-audit --no-fund || goto fail
+)
 echo [2/5] Testing and building the canonical offline application...
 call npm run build || goto fail
 echo [3/5] Preparing Android Capacitor project...
 if not exist "android\gradlew.bat" call npx --no-install cap add android
 if not exist "android\gradlew.bat" goto fail
+call npm run android:version || goto fail
 call npx --no-install cap sync android || goto fail
 call npx --no-install capacitor-assets generate --android --assetPath assets --iconBackgroundColor "#14272e" --splashBackgroundColor "#14272e" || goto fail
 echo [4/5] Building Android APK...

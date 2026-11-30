@@ -2,7 +2,8 @@
 
 The release preparation branch freezes features. The candidate does not constitute a stable public release.
 
-- Application ID: `com.wordworld.kaoyan`; retain the same Capacitor origin and local-storage keys across releases.
+- Application ID: `wordworld.yct` (owner-selected permanent ID for the first stable release). Retain this ID, signing certificate, Capacitor origin and local-storage keys for later upgrades.
+- Previous development builds used `com.wordworld.kaoyan`. Android treats the new ID as a separate application: export a JSON backup from the old app, install the new app, and import the backup. In-place upgrading across these IDs is impossible. For a local generated Android project with the old ID, preserve any local native changes and regenerate the Android project before building.
 - Root package metadata supplies the version name and Android version code; check previously distributed APKs before assigning a higher code.
 - JDK 21, Node.js 22 and Android SDK/build tools 36.0.0.
 - Commit the dependency lock produced by the candidate build and repeat the build with `npm ci` before stable distribution.

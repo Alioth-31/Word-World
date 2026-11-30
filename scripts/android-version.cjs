@@ -12,7 +12,7 @@ function applyVersion(source, version, code, appId) {
   }
   if (!/^[a-z][\w]*(?:\.[a-z][\w]*)+$/.test(appId)) throw new Error('Invalid application ID');
   const ids = [...source.matchAll(/^\s*applicationId\s*(?:=\s*)?["']([^"']+)["']\s*$/gm)];
-  if (ids.length !== 1 || ids[0][1] !== appId) throw new Error('Unexpected Android applicationId');
+  if (ids.length !== 1 || ids[0][1] !== appId) throw new Error('Unexpected Android applicationId; preserve local native changes and regenerate the Android project for ' + appId);
   function replaceOne(text, pattern, value) {
     if ([...text.matchAll(pattern)].length !== 1) throw new Error('Unexpected Gradle version template: ' + pattern);
     return text.replace(pattern, (_, prefix) => prefix + value);
