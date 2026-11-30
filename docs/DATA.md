@@ -1,5 +1,7 @@
 # 数据来源与第三方许可
 
+> 当前应用从 `app/data/` 读取完整词表及考频资产，构建入口为 `web/build-offline.cjs`；本页保留原始数据建设与授权记录。新版补充题库及设计资产见 [新版数据说明](../web/docs/DATA.md)。
+
 **语言 / Language：简体中文 | [English](DATA.en.md)**
 
 ## 词库构建

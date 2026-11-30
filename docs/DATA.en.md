@@ -1,5 +1,7 @@
 # Data Sources and Third-party Licenses
 
+> The current app reads the complete dictionary and exam frequency assets from `app/data/`. Its build entry is `web/build-offline.cjs`. This page preserves the original data lineage and licensing; see [current data notices](../web/docs/DATA.md) for new assessment and visual assets.
+
 **Language / 语言: [简体中文](DATA.md) | English**
 
 ## Building the vocabulary

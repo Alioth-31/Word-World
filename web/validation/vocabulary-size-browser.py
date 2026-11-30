@@ -2,7 +2,7 @@ from pathlib import Path
 import os, shutil
 from playwright.sync_api import sync_playwright, expect
 root=Path(__file__).resolve().parents[1]
-html=(root/'dist'/'Word-World.html').read_text()
+html=(root/'dist'/'index.html').read_text()
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH') or shutil.which('chromium'),args=['--no-sandbox'])
  for width,height in ((320,568),(390,844),(1024,768)):

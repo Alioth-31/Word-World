@@ -2,7 +2,7 @@
 const fs=require('node:fs');const path=require('node:path');
 const root=path.join(__dirname,'..');
 const index=path.join(root,'app','index.html');
-const out=path.join(root,'output','preview.html');
+const out=path.join(root,'output','legacy-preview.html');
 let html=fs.readFileSync(index,'utf8');
 html=html.replace(/<link rel="stylesheet" href="([^"]+)">/g,(_,rel)=>'<style>\n'+fs.readFileSync(path.join(root,'app',rel),'utf8')+'\n</style>');
 html=html.replace(/\s*<link rel="manifest" href="manifest.webmanifest">/,'');

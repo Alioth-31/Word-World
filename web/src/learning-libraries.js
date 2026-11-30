@@ -2,6 +2,9 @@
 /* @include app/js/vocabulary-catalog.js */
 /* @include src/catalog-data.js */
 window.WWPreviewWords=WordWorldCatalog.merge(window.WWPreviewWords,window.WordWorldOriginalVocabulary);
+/* @include app/js/full-catalog.js */
+/* @data data/full-catalog */
+{const full=WordWorldFullCatalog.integrate(WordWorldFullVocabulary,WordWorldFullExam,WWPreviewWords);window.WWPreviewWords=full.words;window.WWPreviewExam=full.exam;}
 /* Original pedagogical glosses and examples. Word-level exam counts are not sense frequencies. */
 (function(root,factory){const data=factory();if(typeof module==='object'&&module.exports)module.exports=data;else root.WordWorldExamSenses=data;})(typeof window==='undefined'?null:window,function(){
  const rows=[
@@ -484,7 +487,7 @@ window.WWPreviewWords=WordWorldCatalog.merge(window.WWPreviewWords,window.WordWo
  window.WordWorldStudyAnalysisUI={mount};
 })();
 
-/* Optional personal football league. Rewards completed learning work, never alters memory scheduling. */
+/* Integrated personal football league. Rewards completed learning work, never alters memory scheduling. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.WordWorldFootball=api;})(typeof window==='undefined'?null:window,function(){
  'use strict';
  const ROUND_COUNT=7,REVIEW_LIMIT=20, PROMOTION=15;

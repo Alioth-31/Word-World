@@ -1,25 +1,24 @@
 {
   "name": "word-world",
   "private": true,
-  "version": "0.6.0-beta.1",
-  "description": "Offline vocabulary study for the English I postgraduate entrance examination",
+  "version": "0.6.0-beta.2",
+  "description": "Offline passage-first English learning with adaptive planning and Word FC",
   "type": "commonjs",
   "scripts": {
-    "test": "node --test tests/*.test.cjs && npm run test:next",
+    "test": "node --test tests/*.test.cjs web/tests/*.test.cjs",
     "data": "node scripts/prepare-data.cjs",
-    "fsrs": "esbuild app/js/fsrs-entry.js --bundle --format=iife --target=es2020 --outfile=app/js/fsrs-engine.js",
-    "build": "npm test && npm run fsrs",
-    "android:init": "npx cap add android",
-    "android:sync": "npx cap sync android",
+    "build": "npm test && npm run preview",
+    "android:init": "npm run preview && npx cap add android",
+    "android:sync": "npm run preview && npx cap sync android",
     "android:apk": "cd android && ./gradlew assembleDebug",
     "android:assets": "capacitor-assets generate --android --assetPath assets --iconBackgroundColor \"#14272e\" --splashBackgroundColor \"#14272e\"",
-    "preview": "node scripts/build-preview.cjs && npm run preview:next",
-    "build:refresh-data": "npm run data && npm run build",
+    "preview": "node web/build-offline.cjs",
+    "build:refresh-data": "npm run data && npm run data:exam1 && npm run build",
     "data:exam1": "node scripts/build-exam1-frequency.cjs && npm run data:exam1:app",
     "eval:exam1": "node scripts/run-exam1-ranking-eval.cjs",
     "data:exam1:app": "node scripts/build-exam1-app-data.cjs",
-    "test:next": "npm --prefix next test",
-    "preview:next": "npm --prefix next run build"
+    "preview:legacy": "node scripts/build-preview.cjs",
+    "fsrs:legacy": "esbuild app/js/fsrs-entry.js --bundle --format=iife --target=es2020 --outfile=app/js/fsrs-engine.js"
   },
   "dependencies": {
     "@capacitor/android": "^8.1.0",
@@ -33,5 +32,8 @@
   "devDependencies": {
     "esbuild": "^0.25.0",
     "@capacitor/assets": "^3.0.5"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

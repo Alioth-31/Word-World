@@ -1,11 +1,12 @@
 # Changelog
 
-## Unreleased — 0.6.0-beta.2 integration candidate
+## 0.6.0-beta.2
 
-- Adds the passage-first learning workflow, full-screen navigation, mandatory learning-integrated football, adaptive daily and long-term planning, independent FSRS-4.5 recall modeling, transfer assessment, and general vocabulary-size screening.
-- Keeps the 148-entry pilot and its dependency-free offline build under `next/` for review. The main application, complete dictionary, Android entry, app version and legacy backup schema are unchanged.
-- Both test suites and both offline builds run from the root package. No generated previews, personal study records, historical checkpoints or APKs are committed.
-- Merge remains gated on complete-dictionary integration, cross-version migration, device testing and content rights review.
+- Integrates the full 5,530-entry dictionary and supplementary learning data into one canonical offline build for browser and Android.
+- Adds passage-first learning, adaptive daily and long-term planning, independent FSRS-4.5 recall modeling, transfer assessment, general vocabulary screening and mandatory learning-integrated football.
+- Preserves legacy due dates, matching skill definitions, bookmarks and match facts. Original legacy data remains separately recoverable; JSON backup and restore use the current interface.
+- Aligns documentation and regression checks with the real build; legacy source is retained only for compatibility and data tooling.
+- Source integration beta; physical-device, Android APK, empirical assessment and content-rights validation remain outstanding. Stable target: 0.6.0.
 
 ## 0.6.0-beta.1
 

@@ -1,19 +1,18 @@
 # Source architecture
 
-> **Integration candidate:** `next/` is a temporary branch-scoped review boundary, not a second supported application or a replacement for the complete dictionary. See [candidate architecture](../next/README.en.md). Before merging the candidate, converge to one app and verify dictionary coverage, stable keys and backup migration.
+The root package defines the integrated application version. `web/` is the canonical runtime; `app/data/` is the existing versioned content source. `app/` outside `data/` and legacy unit tests remain a compatibility reference for the 0.6.0-beta.1 upgrade, not a second supported runtime.
 
-The product is a vocabulary learner for English I. Keep one application, one real dictionary, one ordinary progress store and one canonical short-lesson queue. The football layer is optional presentation and rewards, never a competing curriculum.
-
-| Area | Files | Contract |
+| Area | Location | Contract |
 | --- | --- | --- |
-| Content | `app/data/vocabulary.js`, `exam1.js`, `abilities.js`, `exam-senses.js`; `app/js/content.js` | Stable word and skill IDs, provenance; English I word-level counts are not sense frequencies |
-| Learning | `learning-policy.js`, `adaptive-learning.js`, `exam-priority.js`, `word-lesson.js`, `word-lesson-bridge.js` | Budget, evidence, priority, session transitions; scheduler invoked only for independent tasks |
-| Memory | `fsrs-entry.js`, `fsrs-engine.js`, `srs-fallback.js`, `abilities.js` | Keep word and skill records separate; production build bundles ts-fsrs, preview may use fallback |
-| Analytics | `study-analysis.js`, `study-analysis-ui.js` | Read existing evidence; no fabricated mastery or score |
-| Optional league | `football-season.js`, `football-ui.js` | Observe the learning plan/events; no mutation of FSRS due dates; scouting uses planned order, recovery uses existing due weak tasks |
-| App composition | `app/js/app.js`, `app/index.html`, `app/style.css`, `app/styles/` | Composition, storage, navigation and feature styles. Old hidden controls are migration compatibility paths, not independent product screens |
-| Build | `scripts/build-preview.cjs`, `app/sw.js`, `package.json` | Standalone preview generated from the actual app; cache tracks full app version |
+| Canonical composition | `web/src/` | One offline HTML entry, integrated learning/navigation |
+| Content | `app/data/`, `web/data/`, `web/app/js/full-catalog.js` | 5,530 stable source IDs and exam rows retained; original extras have no fabricated ranking |
+| Learning | `web/app/js/`, `web/src/application.js` | Shared daily budget, independent task evidence, local import |
+| Memory | `web/app/js/recall-model.js` | Independent FSRS-4.5 long-term equations; migration preserves existing due dates |
+| State | `web/app/js/state-migration.js` | Legacy schema-3 remains unchanged; current schema-1 saved separately; portable backup envelope v1 |
+| Football | `web/app/js/football-*.js` | Rewards follow real study events; no enable/disable state or memory-date mutation |
+| Build | `web/build-offline.cjs`, root `package.json`, `capacitor.config.json` | Canonical offline build, identical HTML for preview and Android; missing full data fails build |
+| Verification | `tests/`, `web/tests/`, `web/validation/` | Legacy contracts, actual dictionary integrity, migration, current browser regressions |
 
-Maintain stable keys and schema-3 backup compatibility. New fields are additive; no migration of old self-ratings into objective mastery. Source modules are kept in the existing vanilla JS conventions; avoid a second parallel app. Feature CSS is loaded independently in dependency order. Keep source docs and tests; generated previews, test outputs, and intermediate ZIPs stay outside Git. The current standalone preview uses the same 5,530-word dictionary and application as the Android build, with a simplified scheduler fallback. The 36 structured focus entries are an instructional pilot, not a separate dictionary.
+Root `npm run preview` writes `output/preview.html` and `web/dist/index.html`. Root `npm run build` tests before building; the Android webDir is `web/dist`. No generated preview, APK, personal record or raw external corpus is tracked. Explicit source-data refresh remains a separate operation. The old preview can be built for recovery with `npm run preview:legacy`, writing `output/legacy-preview.html` only.
 
-Before moving paths or changing schemas, add migration and full-app integration tests. The remaining legacy navigation/DOM compatibility code should be removed only after equivalent tests for the short-lesson route exist. Data-specific source and licensing details are in DATA.md; feature rules are in the corresponding feature documentation.
+Original source definitions and all rank/count fields are retained; supplementary examples do not overwrite source definitions. Legacy skill records are transferred only when their question variants, word and skill match exactly; the original record is preserved in the legacy save and exported backup. Missing evidence must not be treated as verified mastery.
