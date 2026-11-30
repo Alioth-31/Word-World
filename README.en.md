@@ -2,7 +2,7 @@
 
 **A passage-first, offline English learning system.**
 
-`0.6.0` · Personal distribution build (pending signature and device validation) · [Changelog](CHANGELOG.md) · [Release policy](docs/RELEASES.md)
+`0.6.0` · Stable release · [Download APK](https://github.com/Alioth-31/Word-World/releases/tag/v0.6.0) · [Changelog](CHANGELOG.md) · [Release policy](docs/RELEASES.md)
 
 [简体中文](README.md) | English
 
