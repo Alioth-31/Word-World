@@ -1,5 +1,7 @@
 # Word World · 词页
 
+> **集成候选 `0.6.0-beta.2`（尚未合并）**：[新架构与离线预览](next/README.md)。主应用与完整 5,530 词词库仍为 `0.6.0-beta.1`；新架构试点保留在 `next/`，不替代 Android 应用。
+
 **考研英语一词汇学习 · 离线短课、个性化复习、可选足球联赛。**
 
 当前版本：`0.6.0-beta.1`（集成测试版 / Beta，非正式发行版）。[版本记录](CHANGELOG.md) · [发布规范](docs/RELEASES.md) · [源码架构](docs/ARCHITECTURE.md)

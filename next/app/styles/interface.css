@@ -1,0 +1,19 @@
+/* Keep primary actions prominent and secondary information grouped by task. */
+.exam-workbench{padding:15px 16px;margin:14px 0;background:#fff;border-color:#dce4e0;color:#233c33}
+.exam-workbench header small{color:#65766c}.exam-workbench h2{font-size:19px}.exam-workbench p{margin:4px 0 12px;color:#64756c}
+.exam-entries{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.exam-entries .ui-group-heading{grid-column:1/-1;font-size:12px;color:#67766e;margin:8px 0 0;font-weight:600}
+.exam-entries button{min-height:82px;align-items:flex-start;border:1px solid #e0e7e3;border-radius:11px;padding:11px 9px;gap:5px;background:#f8faf8;color:#263c34}
+.exam-entries button small{line-height:1.45;color:#607268;font-size:11px}.exam-entries button b{font-size:17px;line-height:1.2;color:#668073}.exam-entries button:disabled{opacity:1;background:#f3f5f3;color:#78867e}.exam-entries button:disabled small{color:#77837c}
+#exam-passage-start{grid-column:1/-1;min-height:59px;align-items:center}
+.ui-archive-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:#e8eeea;padding:4px;border-radius:12px;margin:0 0 14px;position:sticky;top:0;z-index:3}
+.ui-archive-nav button{border:0;border-radius:9px;background:transparent;color:#52695c;font-size:13px;font-weight:650;min-height:44px;padding:4px}
+.ui-archive-nav button[aria-pressed=true]{background:white;color:#294e3c;box-shadow:0 1px 4px #243b3014}.ui-archive-nav button:focus-visible{outline:2px solid #527fc8;outline-offset:1px}
+#my-learning-workspace .sa-heading{display:none}#my-learning-workspace .sa-tabs{margin-top:0}
+#ui-archive-ability .exam-profile,#ui-archive-evidence .exam-profile{margin-top:10px}
+.ui-response{padding:10px 12px;background:#edf1f5;border-radius:10px;margin:12px 0;color:#33475a;overflow-wrap:anywhere}.ui-response small,.ui-response strong{display:block}.ui-response small{font-size:11px;margin-bottom:3px;color:#65758a}.ui-response strong{font-size:16px;font-weight:600}
+#wl-shell[data-phase=skillFeedback] #wl-feedback{line-height:1.65;padding:12px;border-radius:10px;background:#edf3f8}#wl-shell[data-phase=skillFeedback] #wl-feedback[data-correct=false]{background:#fff3e9;color:#73401e}#wl-shell[data-phase=skillFeedback] #wl-feedback[data-correct=true]{background:#e8f2eb;color:#24593d}
+#wl-shell[data-kind=skill] .wl-main h1{font-size:clamp(19px,4.6vw,24px);line-height:1.55;letter-spacing:0}
+#wl-shell[data-kind=skill] .wl-main .wl-prompt{color:#596e83;font-size:13px;line-height:1.5}
+#wl-shell .wl-main{min-width:0}#wl-shell .wl-options button{overflow-wrap:anywhere}
+@media(max-width:350px){.exam-workbench{padding:12px}.exam-entries{gap:6px}.exam-entries button{padding:9px 7px}.exam-entries strong{font-size:13px}.ui-archive-nav button{font-size:12px}}

@@ -1,0 +1,11 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),C=require('../app/js/learning-cycle.js');
+const words=['claim','evidence','maintain','account','attribute','contribute'].map(word=>({word}));
+test('topics only use actual dictionary entries and count studied words, not mastery',()=>{const groups=C.topics(words,{claim:{},account:{}});assert.equal(groups.length,2);assert.deepEqual(groups.map(g=>g.learned),[1,1]);assert.equal(C.topics([]).length,0);});
+test('favorites are unique canonical IDs and invalid entries are discarded',()=>{assert.deepEqual(C.favorites(['claim','claim','missing','account',null],words),['claim','account']);assert.deepEqual(C.favorites(null,words),[]);});
+test('session counts do not double count due use tasks, time is existing plan estimate',()=>{assert.deepEqual(C.taskSummary({tasks:[{kind:'word',review:true},{kind:'skill',due:'2026-11-26'},{kind:'word'},{kind:'skill'}],seconds:120},{new:5},20),{review:2,fresh:1,usage:1,total:4,seconds:120,progress:25});});
+test('session progress clamps at goal and empty sessions remain zero',()=>{assert.equal(C.taskSummary({},{new:50},20).progress,100);assert.equal(C.taskSummary().total,0);});
+test('seven day activity counts new words separately from later basic reviews',()=>{const now=new Date(2026,10,26,12),a=C.activity({'2026-11-25':{new:3,reviews:5},'2026-11-26':{new:2,reviews:2},'2026-11-18':{new:50,reviews:100}},now);assert.equal(a.days.length,7);assert.equal(a.active,2);assert.equal(a.fresh,5);assert.equal(a.review,2);});
+test('self-selected lineup preserves order, ignores unknown and duplicated cards',()=>{const cards=[{id:'a',group:'rotation'},{id:'b',group:'starter'}];assert.deepEqual(C.lineup(['b','a','a','missing'],cards),[cards[1],cards[0]]);assert.deepEqual(C.lineup(null,cards),[]);});
+test('lineup is capped at eleven and does not mutate the card list',()=>{const cards=Array.from({length:20},(_,i)=>({id:String(i)}));assert.equal(C.lineup(cards.map(c=>c.id),cards).length,11);assert.equal(cards.length,20);});
+test('honors derive exclusively from career and season archives',()=>{const rows=C.honors({career:{played:7,goals:5,assists:2,saves:3},archive:[{promoted:true}]});assert.deepEqual(rows.filter(a=>a.earned).map(a=>a.id),['debut','scorer','keeper','season','promotion']);assert.equal(C.honors().filter(a=>a.earned).length,0);});

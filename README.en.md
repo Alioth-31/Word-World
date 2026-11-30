@@ -1,5 +1,7 @@
 # Word World
 
+> **Integration candidate `0.6.0-beta.2` (not merged)**: [new architecture and offline preview](next/README.en.md). The main app and complete 5,530-entry dictionary remain at `0.6.0-beta.1`; the pilot under `next/` does not replace the Android app.
+
 **An offline, vocabulary-first app for China's postgraduate English I exam, with adaptive short lessons and an optional football league.**
 
 Current version: `0.6.0-beta.1` (integration beta, not a stable release). [Changelog](CHANGELOG.md) · [Release policy](docs/RELEASES.md) · [Architecture](docs/ARCHITECTURE.md)

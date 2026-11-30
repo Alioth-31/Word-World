@@ -5,7 +5,7 @@
   "description": "Offline vocabulary study for the English I postgraduate entrance examination",
   "type": "commonjs",
   "scripts": {
-    "test": "node --test tests/*.test.cjs",
+    "test": "node --test tests/*.test.cjs && npm run test:next",
     "data": "node scripts/prepare-data.cjs",
     "fsrs": "esbuild app/js/fsrs-entry.js --bundle --format=iife --target=es2020 --outfile=app/js/fsrs-engine.js",
     "build": "npm test && npm run fsrs",
@@ -13,11 +13,13 @@
     "android:sync": "npx cap sync android",
     "android:apk": "cd android && ./gradlew assembleDebug",
     "android:assets": "capacitor-assets generate --android --assetPath assets --iconBackgroundColor \"#14272e\" --splashBackgroundColor \"#14272e\"",
-    "preview": "node scripts/build-preview.cjs",
+    "preview": "node scripts/build-preview.cjs && npm run preview:next",
     "build:refresh-data": "npm run data && npm run build",
     "data:exam1": "node scripts/build-exam1-frequency.cjs && npm run data:exam1:app",
     "eval:exam1": "node scripts/run-exam1-ranking-eval.cjs",
-    "data:exam1:app": "node scripts/build-exam1-app-data.cjs"
+    "data:exam1:app": "node scripts/build-exam1-app-data.cjs",
+    "test:next": "npm --prefix next test",
+    "preview:next": "npm --prefix next run build"
   },
   "dependencies": {
     "@capacitor/android": "^8.1.0",

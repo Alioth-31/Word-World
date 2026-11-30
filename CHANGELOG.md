@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — 0.6.0-beta.2 integration candidate
+
+- Adds the passage-first learning workflow, full-screen navigation, mandatory learning-integrated football, adaptive daily and long-term planning, independent FSRS-4.5 recall modeling, transfer assessment, and general vocabulary-size screening.
+- Keeps the 148-entry pilot and its dependency-free offline build under `next/` for review. The main application, complete dictionary, Android entry, app version and legacy backup schema are unchanged.
+- Both test suites and both offline builds run from the root package. No generated previews, personal study records, historical checkpoints or APKs are committed.
+- Merge remains gated on complete-dictionary integration, cross-version migration, device testing and content rights review.
+
 ## 0.6.0-beta.1
 
 - Consolidates the previously local short-lesson, English I vocabulary prioritization, structured sense/phrase, independent recall, adaptive time budget, and learner analytics work into the actual application.

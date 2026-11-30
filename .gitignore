@@ -30,3 +30,8 @@ local.properties
 # Local tests and caches
 coverage/
 .cache/
+
+# Personal learning records and local checkpoint archives
+backups/
+*.wordworld-backup.json
+*-checkpoint.zip

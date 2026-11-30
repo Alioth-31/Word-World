@@ -1,5 +1,7 @@
 # Source architecture
 
+> **Integration candidate:** `next/` is a temporary branch-scoped review boundary, not a second supported application or a replacement for the complete dictionary. See [candidate architecture](../next/README.en.md). Before merging the candidate, converge to one app and verify dictionary coverage, stable keys and backup migration.
+
 The product is a vocabulary learner for English I. Keep one application, one real dictionary, one ordinary progress store and one canonical short-lesson queue. The football layer is optional presentation and rewards, never a competing curriculum.
 
 | Area | Files | Contract |

@@ -1,0 +1,4 @@
+/* Secondary learning actions belong to the kickoff, not the global navigation. */
+#today .studio-task .studio-shortcuts{flex:none;width:100%;max-width:none;align-self:stretch;margin:8px 0 0!important;padding:8px 0 0!important;border-top:1px solid #ffffff20;gap:18px}
+#today .studio-task .studio-shortcuts .pg-review{min-height:44px;align-content:center}
+@media(max-height:720px){#today .studio-task .studio-shortcuts{margin-top:4px!important;padding-top:4px!important;gap:12px}}

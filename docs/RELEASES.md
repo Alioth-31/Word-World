@@ -1,5 +1,9 @@
 # Release policy
 
+## Pending integration: 0.6.0-beta.2
+
+The branch contains a reviewable `next/` source candidate. Its package version denotes a candidate, not an app release. The root package and Android build remain at `0.6.0-beta.1`. Do not merge, tag or distribute until the complete dictionary, stable identifiers, backup compatibility, Android build and device checks are verified. Root `npm test` and `npm run preview` also check the candidate; the isolated commands are `npm run test:next` and `npm run preview:next`.
+
 Use Semantic Versioning (`MAJOR.MINOR.PATCH`) for the product, independently of the data schema and vocabulary revisions. `package.json` is the source of the app version. The service worker cache follows the full app version; the backup schema stays at 3 while changes are additive. Content revisions use their own source metadata and stable IDs. Do not increment the app version for each local edit.
 
 | Channel | Purpose | Version example |

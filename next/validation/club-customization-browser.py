@@ -1,0 +1,20 @@
+from pathlib import Path
+import os, shutil
+import json
+from playwright.sync_api import sync_playwright, expect
+root=Path(__file__).resolve().parents[1]
+html=(root/'Word-World-演示存档.html').read_text()
+KEY='ww-local-football-demo'
+with sync_playwright() as pw:
+ b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH') or shutil.which('chromium'),args=['--no-sandbox'])
+ for width,height in ((320,568),(390,844),(1024,768)):
+  p=b.new_page(viewport={'width':width,'height':height},offline=True,reduced_motion='reduce');p.set_default_timeout(5000);errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
+  def load(store):
+   shim='<script>window.testStore='+json.dumps(store,ensure_ascii=False).replace('</','<\\/')+';Object.defineProperty(window,"localStorage",{value:{getItem:k=>window.testStore[k]??null,setItem:(k,v)=>window.testStore[k]=String(v),removeItem:k=>delete window.testStore[k]}});</script>'
+   p.set_content(html.replace('<head>','<head>'+shim,1));p.evaluate('document.fonts.ready')
+  load({});a=p.locator('#fc-appearance');crest=p.locator('#fc-appearance-open');match=p.locator('#fc-open');left=p.locator('[data-view=library]');right=p.locator('[data-view=profile]');assert p.locator('#pg-choose').count()==0
+  assert p.evaluate('document.documentElement.scrollHeight===innerHeight');assert height-(left.bounding_box()['y']+left.bounding_box()['height'])>=29;assert p.locator('#pg-tools').bounding_box()['y']+p.locator('#pg-tools').bounding_box()['height']+12<=left.bounding_box()['y'];assert 0<=p.locator('#pg-tools').bounding_box()['y']-(p.locator('#pg-start').bounding_box()['y']+p.locator('#pg-start').bounding_box()['height'])<=60;assert crest.bounding_box()['width']>=44
+  crest.click();expect(a).to_be_visible();expect(p.locator('#fc-dialog')).not_to_be_visible();assert a.bounding_box()['height']==height;assert a.bounding_box()['width']==width;expect(p.locator('#fc-preview-kit-name')).to_have_text('主场绿');p.locator('[data-fc-kit=away]').click();expect(p.locator('#fc-preview-kit-name')).to_have_text('客场蓝');expect(p.locator('[data-fc-kit=away]')).to_have_attribute('aria-pressed','true');assert p.evaluate('document.getElementById("fc-home").dataset.kit')=='away';assert p.evaluate('document.getElementById("fc-appearance").dataset.kit')=='away'
+  if width==390:p.screenshot(path=str(root/'dist'/'club-customization-390.png'))
+  p.locator('#fc-appearance-close').click();expect(a).not_to_be_visible();expect(crest).to_be_focused();match.click();expect(p.locator('#fc-dialog')).to_be_visible();p.locator('#fc-close').click();right.click();p.locator('#sheet-settings-tab').click();assert p.locator('#my-settings-panel [data-fc-kit],#my-settings-panel #fc-enable,#my-settings-panel .fc-rules').count()==0;p.locator('#sheet-records-tab').click();p.locator('#my-club').click();assert p.locator('#fc-club-panel [data-fc-kit]').count()==0;p.locator('#sheet-grabber').click();left.click();expect(p.locator('#library-home button',has_text='历年真题与语篇')).to_be_visible();p.locator('#sheet-grabber').click();crest.click();assert p.locator('#fc-enable,#fc-disable,#fc-settings-status').count()==0;p.locator('#fc-appearance-close').click();store=p.evaluate('window.testStore');data=json.loads(store[KEY]);assert data['football']['kit']=='away';data['football']['enabled']=False;store[KEY]=json.dumps(data,ensure_ascii=False);p.close();p=b.new_page(viewport={'width':width,'height':height},offline=True,reduced_motion='reduce');p.on('pageerror',lambda e:errors.append(str(e)));load(store);p.locator('#fc-appearance-open').click();expect(p.locator('[data-fc-kit=away]')).to_have_attribute('aria-pressed','true');p.locator('#fc-appearance-close').click();p.locator('#fc-open').click();p.locator('#fc-action').click();expect(p.locator('#pg-dialog')).to_be_visible();assert p.evaluate('JSON.parse(window.testStore["'+KEY+'"]).football.matches.length')>0;assert not p.evaluate('Object.hasOwn(JSON.parse(window.testStore["'+KEY+'"]).football,"enabled")');assert not errors,errors;assert p.evaluate('document.documentElement.scrollWidth<=innerWidth');p.close();print('PASS club customization',width,flush=True)
+ b.close()

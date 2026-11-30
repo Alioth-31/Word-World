@@ -1,0 +1,545 @@
+{
+  "schema": 1,
+  "inventory": "ww-sense-v1",
+  "corpus": "2024—2025 英语一阅读 A 四篇·公开转载初标试点",
+  "documents": [
+    {
+      "id": "2024-t2",
+      "year": 2024,
+      "section": "reading-a",
+      "source": "https://english.deyideyi.com/papers/2024-eng1/text2/",
+      "sha256": "b1371d34fa9c6396e4ee3e8787743a38aeb973190cde99c9434471972534b012",
+      "tokens": 423
+    },
+    {
+      "id": "2025-t1",
+      "year": 2025,
+      "section": "reading-a",
+      "source": "https://english.deyideyi.com/papers/2025-eng1/text1/",
+      "sha256": "d160b1a30ca473d9574be4cbc6b4700bea825e7d0f0f1f2a6783b7fe53e436e1",
+      "tokens": 423
+    },
+    {
+      "id": "2025-t3",
+      "year": 2025,
+      "section": "reading-a",
+      "source": "https://cdn.download.chinakaoyan.com/wwwfile/2024/20241222101711.pdf",
+      "sha256": "9ec910ca81e33808a8391a452b1892710f4371d69f06de6abf4efd9405f1a021",
+      "tokens": 404
+    },
+    {
+      "id": "2025-t4",
+      "year": 2025,
+      "section": "reading-a",
+      "source": "https://cdn.download.chinakaoyan.com/wwwfile/2024/20241222101711.pdf",
+      "sha256": "2012baabfbed47deed3ba0aceb756176f99f5ddedb4e59460f43fd5dc9605a93",
+      "tokens": 528
+    }
+  ],
+  "rows": [
+    {
+      "doc": "2024-t2",
+      "word": "account",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2024-t2",
+      "word": "subject",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2024-t2",
+      "word": "claim",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2024-t2",
+      "word": "decline",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2024-t2",
+      "word": "fine",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2024-t2",
+      "word": "appeal",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2024-t2",
+      "word": "observe",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2024-t2",
+      "word": "bear",
+      "candidates": 1,
+      "counts": {
+        "birth": 1
+      }
+    },
+    {
+      "doc": "2024-t2",
+      "word": "draw",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2024-t2",
+      "word": "rate",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2024-t2",
+      "word": "hold",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2024-t2",
+      "word": "figure",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2024-t2",
+      "word": "issue",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2024-t2",
+      "word": "maintain",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2024-t2",
+      "word": "benefit",
+      "candidates": 1,
+      "counts": {
+        "advantage": 1
+      }
+    },
+    {
+      "doc": "2024-t2",
+      "word": "approach",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2024-t2",
+      "word": "significant",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2024-t2",
+      "word": "evidence",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2024-t2",
+      "word": "conduct",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2024-t2",
+      "word": "address",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2025-t1",
+      "word": "account",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2025-t1",
+      "word": "subject",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2025-t1",
+      "word": "claim",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2025-t1",
+      "word": "decline",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2025-t1",
+      "word": "fine",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2025-t1",
+      "word": "appeal",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2025-t1",
+      "word": "observe",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2025-t1",
+      "word": "bear",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2025-t1",
+      "word": "draw",
+      "candidates": 1,
+      "counts": {
+        "utilize": 1
+      }
+    },
+    {
+      "doc": "2025-t1",
+      "word": "rate",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2025-t1",
+      "word": "hold",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2025-t1",
+      "word": "figure",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2025-t1",
+      "word": "issue",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2025-t1",
+      "word": "maintain",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2025-t1",
+      "word": "benefit",
+      "candidates": 1,
+      "counts": {
+        "help": 1
+      }
+    },
+    {
+      "doc": "2025-t1",
+      "word": "approach",
+      "candidates": 1,
+      "counts": {
+        "method": 1
+      }
+    },
+    {
+      "doc": "2025-t1",
+      "word": "significant",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2025-t1",
+      "word": "evidence",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2025-t1",
+      "word": "conduct",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2025-t1",
+      "word": "address",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2025-t3",
+      "word": "account",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2025-t3",
+      "word": "subject",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2025-t3",
+      "word": "claim",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2025-t3",
+      "word": "decline",
+      "candidates": 1,
+      "counts": {
+        "decrease": 1
+      }
+    },
+    {
+      "doc": "2025-t3",
+      "word": "fine",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2025-t3",
+      "word": "appeal",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2025-t3",
+      "word": "observe",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2025-t3",
+      "word": "bear",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2025-t3",
+      "word": "draw",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2025-t3",
+      "word": "rate",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2025-t3",
+      "word": "hold",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2025-t3",
+      "word": "figure",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2025-t3",
+      "word": "issue",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2025-t3",
+      "word": "maintain",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2025-t3",
+      "word": "benefit",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2025-t3",
+      "word": "approach",
+      "candidates": 1,
+      "counts": {
+        "near": 1
+      }
+    },
+    {
+      "doc": "2025-t3",
+      "word": "significant",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2025-t3",
+      "word": "evidence",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2025-t3",
+      "word": "conduct",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2025-t3",
+      "word": "address",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2025-t4",
+      "word": "account",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2025-t4",
+      "word": "subject",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2025-t4",
+      "word": "claim",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2025-t4",
+      "word": "decline",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2025-t4",
+      "word": "fine",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2025-t4",
+      "word": "appeal",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2025-t4",
+      "word": "observe",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2025-t4",
+      "word": "bear",
+      "candidates": 1,
+      "counts": {
+        "excluded": 1
+      }
+    },
+    {
+      "doc": "2025-t4",
+      "word": "draw",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2025-t4",
+      "word": "rate",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2025-t4",
+      "word": "hold",
+      "candidates": 1,
+      "counts": {
+        "grasp": 1
+      }
+    },
+    {
+      "doc": "2025-t4",
+      "word": "figure",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2025-t4",
+      "word": "issue",
+      "candidates": 1,
+      "counts": {
+        "topic": 1
+      }
+    },
+    {
+      "doc": "2025-t4",
+      "word": "maintain",
+      "candidates": 1,
+      "counts": {
+        "preserve": 1
+      }
+    },
+    {
+      "doc": "2025-t4",
+      "word": "benefit",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2025-t4",
+      "word": "approach",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2025-t4",
+      "word": "significant",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2025-t4",
+      "word": "evidence",
+      "candidates": 1,
+      "counts": {
+        "support": 1
+      }
+    },
+    {
+      "doc": "2025-t4",
+      "word": "conduct",
+      "candidates": 0,
+      "counts": {}
+    },
+    {
+      "doc": "2025-t4",
+      "word": "address",
+      "candidates": 0,
+      "counts": {}
+    }
+  ]
+}
