@@ -47,6 +47,8 @@ test('README flowcharts use Mermaid fence and remain language-specific', () => {
   for (const relative of pages[0]) {
     const markdown = fs.readFileSync(path.join(root, relative), 'utf8');
     assert.match(markdown, /```mermaid\nflowchart LR\n[\s\S]*?\n```/);
+    assert.match(markdown, /npm run preview/);
+    assert.match(markdown, /output\/preview\.html/);
     const candidate = relative === 'README.md' ? 'next/README.md' : 'next/README.en.md';
     assert.ok(localTargets(markdown).includes(candidate), `${relative}: candidate link missing`);
   }
