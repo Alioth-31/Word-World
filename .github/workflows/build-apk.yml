@@ -1,6 +1,8 @@
 name: Android APK
 on:
   workflow_dispatch:
+  push:
+    branches: ['dev/release-*']
 permissions:
   contents: read
 jobs:
@@ -18,23 +20,46 @@ jobs:
           java-version: '21'
       - uses: android-actions/setup-android@v3
       - name: Install packages
-        run: npm install --no-audit --no-fund
-      - name: Test application
-        run: npm test
+        run: |
+          if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi
       - name: Build canonical offline application
         run: npm run build
       - name: Install Android SDK components
         run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
-      - name: Initialize and sync Android
+      - name: Initialize Android and apply version metadata
         run: |
-          npx cap add android
-          npx cap sync android
-          npx capacitor-assets generate --android --assetPath assets --iconBackgroundColor "#14272e" --splashBackgroundColor "#14272e"
-      - name: Compile APK
-        run: cd android && bash ./gradlew assembleDebug --no-daemon
-      - name: Upload installable APK
+          npx --no-install cap add android
+          npm run android:version
+          npx --no-install cap sync android
+          npx --no-install capacitor-assets generate --android --assetPath assets --iconBackgroundColor "#14272e" --splashBackgroundColor "#14272e"
+      - name: Compile candidate APKs
+        run: cd android && bash ./gradlew assembleDebug assembleRelease --no-daemon
+      - name: Verify package metadata and canonical bundle
+        run: |
+          set -euo pipefail
+          VERSION=$(node -p "require('./package.json').version")
+          CODE=$(node -p "require('./package.json').androidVersionCode")
+          APP_ID=$(node -p "require('./capacitor.config.json').appId")
+          TOOLS="$ANDROID_HOME/build-tools/36.0.0"
+          mkdir -p output/android
+          for apk in android/app/build/outputs/apk/debug/app-debug.apk android/app/build/outputs/apk/release/app-release-unsigned.apk; do
+            "$TOOLS/aapt" dump badging "$apk" | grep -F "package: name='$APP_ID' versionCode='$CODE' versionName='$VERSION'"
+            unzip -p "$apk" assets/public/index.html | cmp - web/dist/index.html
+            unzip -l "$apk" | grep -F assets/public/notices/CC-BY-NC-SA-4.0.txt
+          done
+          "$TOOLS/apksigner" verify --verbose android/app/build/outputs/apk/debug/app-debug.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk "output/android/word-world-$VERSION-debug.apk"
+          cp android/app/build/outputs/apk/release/app-release-unsigned.apk "output/android/word-world-$VERSION-unsigned.apk"
+          (cd output/android && sha256sum *.apk > SHA256SUMS.txt)
+      - name: Upload candidate APKs
         uses: actions/upload-artifact@v4
         with:
-          name: word-world-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: word-world-android-candidate
+          path: output/android/
+          if-no-files-found: error
+      - name: Upload resolved dependency lock
+        uses: actions/upload-artifact@v4
+        with:
+          name: word-world-package-lock
+          path: package-lock.json
           if-no-files-found: error

@@ -2,7 +2,7 @@
 
 **以语篇为核心的离线英语学习系统。**
 
-`0.6.0-beta.2` · 集成测试版（Beta） · [版本记录](CHANGELOG.md) · [发布规范](docs/RELEASES.md)
+`0.6.0-rc.1` · 发行候选版（RC，待验收） · [版本记录](CHANGELOG.md) · [发布规范](docs/RELEASES.md)
 
 简体中文 | [English](README.en.md)
 
@@ -42,7 +42,7 @@ npm run preview
 
 打开 `output/preview.html`。Android 和浏览器预览共用 `web/dist/index.html` 的同一构建内容，不需要在线获取词库、字体或脚本。
 
-Android 调试构建需要 JDK 21、Android SDK 36 及项目依赖：`npm install`、`npm run build`，然后初始化 Capacitor Android（首次执行 `npm run android:init`），`npm run android:sync`、`npm run android:apk`。Windows 可使用 `build-android.cmd`。当前版本尚未通过移动真机及签名发布验收。
+Android 调试构建需要 JDK 21、Android SDK 36 及项目依赖：`npm install`、`npm run build`，然后初始化 Capacitor Android（首次执行 `npm run android:init`），`npm run android:sync`、`npm run android:apk`。Windows 可使用 `build-android.cmd`。发行候选版构建及签名流程见 [Android 发行说明](docs/ANDROID-RELEASE.md)。当前版本尚未通过移动真机及签名发布验收。
 
 ## 学习数据与兼容性
 

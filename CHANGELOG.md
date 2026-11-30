@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0-rc.1
+
+- Freezes the integrated 0.6.0 feature set for Android distribution validation.
+- Adds explicit native version metadata, release APK build and signature verification, packaged notices and APK/web bundle integrity checks.
+- Candidate only: device installation, persistence, accessibility, upgrade, dependency lock and content-rights review remain required before stable publication.
+
 ## 0.6.0-beta.2
 
 - Integrates the full 5,530-entry dictionary and supplementary learning data into one canonical offline build for browser and Android.

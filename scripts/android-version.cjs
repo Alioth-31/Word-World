@@ -1,0 +1,42 @@
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.resolve(__dirname, '..');
+const pkg = require('../package.json');
+const cap = require('../capacitor.config.json');
+
+function applyVersion(source, version, code, appId) {
+  if (!/^\d+\.\d+\.\d+(?:-(?:beta|rc)\.\d+)?$/.test(version) ||
+      !Number.isInteger(code) || code < 1 || code > 2100000000) {
+    throw new Error('Invalid Android version metadata');
+  }
+  if (!/^[a-z][\w]*(?:\.[a-z][\w]*)+$/.test(appId)) throw new Error('Invalid application ID');
+  const ids = [...source.matchAll(/^\s*applicationId\s*(?:=\s*)?["']([^"']+)["']\s*$/gm)];
+  if (ids.length !== 1 || ids[0][1] !== appId) throw new Error('Unexpected Android applicationId');
+  function replaceOne(text, pattern, value) {
+    if ([...text.matchAll(pattern)].length !== 1) throw new Error('Unexpected Gradle version template: ' + pattern);
+    return text.replace(pattern, (_, prefix) => prefix + value);
+  }
+  source = replaceOne(source, /^(\s*versionCode\s+(?:=\s*)?)\d+\s*$/gm, String(code));
+  source = replaceOne(source, /^(\s*versionName\s+(?:=\s*)?)["'][^"']+["']\s*$/gm, JSON.stringify(version));
+  return source;
+}
+
+function main() {
+  const file = path.join(root, 'android/app/build.gradle');
+  fs.writeFileSync(file, applyVersion(fs.readFileSync(file, 'utf8'), pkg.version, pkg.androidVersionCode, cap.appId));
+  const notices = path.join(root, 'web/dist/notices');
+  fs.mkdirSync(notices, { recursive: true });
+  for (const [source, name] of [
+    ['LICENSE', 'CODE-MIT.txt'],
+    ['app/THIRD_PARTY.txt', 'VOCABULARY-NOTICES.txt'],
+    ['app/data/LICENSE-CC-BY-NC-SA-4.0.txt', 'CC-BY-NC-SA-4.0.txt'],
+    ['web/app/assets/LICENSES.txt', 'ASSET-LICENSES.txt'],
+    ['web/docs/DATA.md', 'CURRENT-DATA.md'],
+    ['docs/DATA.md', 'SOURCE-DATA.md'],
+    ['web/docs/VOCABULARY-SIZE.md', 'VOCABULARY-SIZE.md']
+  ]) fs.copyFileSync(path.join(root, source), path.join(notices, name));
+  console.log('Android version:', pkg.version, pkg.androidVersionCode);
+}
+module.exports = { applyVersion };
+if (require.main === module) main();

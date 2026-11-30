@@ -2,7 +2,7 @@
 
 **A passage-first, offline English learning system.**
 
-`0.6.0-beta.2` · Integration beta · [Changelog](CHANGELOG.md) · [Release policy](docs/RELEASES.md)
+`0.6.0-rc.1` · Release candidate (pending validation) · [Changelog](CHANGELOG.md) · [Release policy](docs/RELEASES.md)
 
 [简体中文](README.md) | English
 
@@ -42,7 +42,7 @@ npm run preview
 
 Open `output/preview.html`. The Android web bundle and browser preview use the same generated content from `web/dist/index.html`, with no runtime downloads of vocabulary, fonts or scripts.
 
-Android debug builds require JDK 21, Android SDK 36 and the project dependencies: `npm install`, `npm run build`, then initialize Android with `npm run android:init` on the first build, `npm run android:sync`, and `npm run android:apk`. Windows users can run `build-android.cmd`. Physical-device and signed-release verification remain outstanding.
+Android debug builds require JDK 21, Android SDK 36 and the project dependencies: `npm install`, `npm run build`, then initialize Android with `npm run android:init` on the first build, `npm run android:sync`, and `npm run android:apk`. Windows users can run `build-android.cmd`. See [Android release instructions](docs/ANDROID-RELEASE.md). Physical-device and signed-release verification remain outstanding.
 
 ## Local data and upgrades
 
