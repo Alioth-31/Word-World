@@ -1,0 +1,33 @@
+name: Android signing tools
+on:
+  workflow_dispatch:
+  push:
+    branches: ['dev/release-*']
+    paths: ['.github/workflows/android-signing-tools.yml']
+permissions:
+  contents: read
+jobs:
+  tools:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Prepare official Android SDK tools
+        run: |
+          set -euo pipefail
+          sdkmanager 'build-tools;36.0.0'
+          TOOLS="$ANDROID_HOME/build-tools/36.0.0"
+          mkdir -p output/signing-tools/lib
+          cp "$TOOLS/lib/apksigner.jar" output/signing-tools/lib/
+          cp "$TOOLS/zipalign" "$TOOLS/aapt" output/signing-tools/
+          java -jar output/signing-tools/lib/apksigner.jar version
+          (cd output/signing-tools && sha256sum lib/apksigner.jar zipalign aapt > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-build-tools-36-linux
+          path: output/signing-tools/
+          retention-days: 2
+          if-no-files-found: error
