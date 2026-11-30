@@ -1,5 +1,5 @@
 {
-  "appId": "wordworld.yct",
+  "appId": "com.yct.wordworld",
   "appName": "Word World",
   "webDir": "web/dist",
   "server": {

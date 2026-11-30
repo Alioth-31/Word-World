@@ -46,7 +46,7 @@ Android debug builds require JDK 21, Android SDK 36 and the project dependencies
 
 ## Local data and upgrades
 
-The permanent Android application ID is `wordworld.yct`. Earlier development installations using `com.wordworld.kaoyan` are separate apps; use JSON backup and restore to transfer records. Regenerate an existing local native project with the old ID.
+The permanent Android application ID is `com.yct.wordworld`. Earlier development installations using `com.wordworld.kaoyan` or `wordworld.yct` are separate apps; use JSON backup and restore to transfer records. Regenerate an existing local native project with the old ID.
 
 When upgrading from `0.6.0-beta.1`, an existing legacy save is migrated if no current save exists. Matching word IDs, due dates, bookmarks, historical records and match data are retained. The original legacy save is left untouched; incompatible skill definitions are not silently treated as equivalent evidence. JSON export and import are available in Settings. Storage may differ across browsers or paths; use a backup to move records.
 

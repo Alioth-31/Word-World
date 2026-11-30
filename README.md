@@ -46,7 +46,7 @@ Android 调试构建需要 JDK 21、Android SDK 36 及项目依赖：`npm instal
 
 ## 学习数据与兼容性
 
-正式 Android 包名为 `wordworld.yct`。此前使用 `com.wordworld.kaoyan` 的测试安装与新版是不同应用，请通过设置中的 JSON 备份与恢复迁移记录；本地旧原生工程需重新生成。
+正式 Android 包名为 `com.yct.wordworld`。此前使用 `com.wordworld.kaoyan` 或 `wordworld.yct` 的测试安装与新版是不同应用，请通过设置中的 JSON 备份与恢复迁移记录；本地旧原生工程需重新生成。
 
 从旧版 `0.6.0-beta.1` 升级时，若已有旧版存档且没有新版存档，将自动迁移可对应的词条、复习日期、收藏、历史记录及比赛数据。原始旧存档保持不变；专项题定义不完全一致时不直接合并掌握证据。设置中提供 JSON 备份与恢复。不同浏览器或打开路径可能具有独立存储，请使用备份文件迁移。
 

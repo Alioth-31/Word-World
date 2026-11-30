@@ -1,16 +1,51 @@
 name: Android APK
 on:
   workflow_dispatch:
+    inputs:
+      sign_release:
+        description: Sign with the configured persistent release key
+        type: boolean
+        default: false
   push:
     branches: ['dev/release-*']
 permissions:
   contents: read
 jobs:
+  lock:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      sha: ${{ steps.lock.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Ensure committed dependency lock
+        id: lock
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -f package-lock.json ]; then
+            test "$GITHUB_REF" = refs/heads/dev/release-0.6.0
+            npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add package-lock.json
+            git commit -m 'Lock Android build dependencies for 0.6.0'
+            git push origin "HEAD:$GITHUB_REF"
+          fi
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
   build:
+    needs: lock
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.lock.outputs.sha }}
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -19,8 +54,7 @@ jobs:
           distribution: temurin
           java-version: '21'
       - name: Install packages
-        run: |
-          if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi
+        run: npm ci --no-audit --no-fund
       - name: Build canonical offline application
         run: npm run build
       - name: Install Android SDK components
@@ -55,11 +89,50 @@ jobs:
           cp android/app/build/outputs/apk/debug/app-debug.apk "output/android/word-world-$VERSION-debug.apk"
           cp android/app/build/outputs/apk/release/app-release-unsigned.apk "output/android/word-world-$VERSION-unsigned.apk"
           (cd output/android && sha256sum *.apk > SHA256SUMS.txt)
+      - name: Sign and verify release APK
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.sign_release }}
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$KEYSTORE_B64" && test -n "$KEYSTORE_PASSWORD" && test -n "$KEY_ALIAS" && test -n "$KEY_PASSWORD"
+          umask 077
+          KEYSTORE=$(mktemp "$RUNNER_TEMP/word-world.XXXXXX")
+          trap 'rm -f "$KEYSTORE" "$RUNNER_TEMP/word-world-aligned.apk"' EXIT
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$KEYSTORE"
+          TOOLS="$ANDROID_HOME/build-tools/36.0.0"
+          VERSION=$(node -p "require('./package.json').version")
+          "$TOOLS/zipalign" -P 16 -f -v 4 "output/android/word-world-$VERSION-unsigned.apk" "$RUNNER_TEMP/word-world-aligned.apk"
+          "$TOOLS/apksigner" sign --ks "$KEYSTORE" --ks-key-alias "$KEY_ALIAS" --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD --out "output/android/word-world-$VERSION.apk" "$RUNNER_TEMP/word-world-aligned.apk"
+          "$TOOLS/apksigner" verify --verbose --print-certs "output/android/word-world-$VERSION.apk" | tee output/android/SIGNATURE.txt
+          "$TOOLS/zipalign" -c -P 16 -v 4 "output/android/word-world-$VERSION.apk"
+          mkdir -p output/signed
+          mv "output/android/word-world-$VERSION.apk" output/android/SIGNATURE.txt output/signed/
+          rm -f output/android/*.idsig
+          (cd output/signed && sha256sum *.apk > SHA256SUMS.txt)
+      - name: Upload signed release candidate
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.sign_release }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: word-world-signed-apk
+          path: output/signed/
+          if-no-files-found: error
       - name: Upload candidate APKs
         uses: actions/upload-artifact@v4
         with:
           name: word-world-android-candidate
           path: output/android/
+          if-no-files-found: error
+      - name: Record build source
+        run: git rev-parse HEAD > output/build-commit.txt
+      - name: Upload build source reference
+        uses: actions/upload-artifact@v4
+        with:
+          name: word-world-build-commit
+          path: output/build-commit.txt
           if-no-files-found: error
       - name: Upload resolved dependency lock
         uses: actions/upload-artifact@v4

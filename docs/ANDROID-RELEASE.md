@@ -2,17 +2,19 @@
 
 The release preparation branch freezes features. The candidate does not constitute a stable public release.
 
-- Application ID: `wordworld.yct` (owner-selected permanent ID for the first stable release). Retain this ID, signing certificate, Capacitor origin and local-storage keys for later upgrades.
-- Previous development builds used `com.wordworld.kaoyan`. Android treats the new ID as a separate application: export a JSON backup from the old app, install the new app, and import the backup. In-place upgrading across these IDs is impossible. For a local generated Android project with the old ID, preserve any local native changes and regenerate the Android project before building.
+- Application ID: `com.yct.wordworld` (permanent reverse-domain-style ID for the first stable release). Retain this ID, signing certificate, Capacitor origin and local-storage keys for later upgrades.
+- Previous development builds used `com.wordworld.kaoyan` or `wordworld.yct`. Android treats the new ID as a separate application: export a JSON backup from the old app, install the new app, and import the backup. In-place upgrading across these IDs is impossible. For a local generated Android project with the old ID, preserve any local native changes and regenerate the Android project before building.
 - Root package metadata supplies the version name and Android version code; check previously distributed APKs before assigning a higher code.
 - JDK 21, Node.js 22 and Android SDK/build tools 36.0.0.
-- Commit the dependency lock produced by the candidate build and repeat the build with `npm ci` before stable distribution.
+- The release preparation workflow creates and commits a lock once if missing, then builds using `npm ci`. Subsequent builds must use that committed lock.
 
 ## Candidate build
 
 Run the Android APK workflow on the release branch. It builds both debug and unsigned release APKs, verifies their package metadata and exact bundled HTML, and uploads checksums and the resolved npm dependency lock. Only the debug artifact is installable without an owner-provided signature; it is for smoke testing, not stable distribution.
 
 ## Sign a release APK
+
+For CI signing, configure repository Actions secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD`. Run the Android APK workflow manually with `sign_release` enabled. The signed artifact is separate from the debug and unsigned artifacts. The key is not written to the repository and is removed from the runner after signing. The workflow does not publish a public release automatically.
 
 Keep the release keystore under the owner's control, outside the repository, with a secure backup. If an earlier distributed build uses a release key, use that same key. Do not commit keystores, passwords or generated APKs. Android SDK build-tools provide `zipalign` and `apksigner`; examples assume those binaries are on PATH:
 
