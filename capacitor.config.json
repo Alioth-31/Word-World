@@ -1,7 +1,7 @@
 {
   "appId": "com.wordworld.kaoyan",
   "appName": "Word World",
-  "webDir": "app",
+  "webDir": "web/dist",
   "server": {
     "androidScheme": "https"
   },

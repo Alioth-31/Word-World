@@ -1,28 +1,21 @@
 # Release policy
 
-Use Semantic Versioning (`MAJOR.MINOR.PATCH`) for the product, independently of the data schema and vocabulary revisions. `package.json` is the source of the app version. The service worker cache follows the full app version; the backup schema stays at 3 while changes are additive. Content revisions use their own source metadata and stable IDs. Do not increment the app version for each local edit.
+Use Semantic Versioning (`MAJOR.MINOR.PATCH`) independently of data and backup schema versions. The root `package.json` is the sole product version source. Content metadata and learning-record schemas retain their independent revisions. Never bump for individual local experiments.
 
-| Channel | Purpose | Version example |
+| Channel | Purpose | Example |
 | --- | --- | --- |
-| Development | Work in progress on a `dev/*` branch | Unreleased commits |
-| Beta | Integrated feature checkpoint; incomplete device/UX validation | `0.6.0-beta.1` |
-| Release candidate | Frozen features, full regression and install/update tests | `0.6.0-rc.1` |
-| Stable | Approved, signed/tagged release with release notes and verified upgrade path | `0.6.0` |
-| Patch | Compatible bug fix on stable series | `0.6.1` |
+| Development | Work on a `dev/*` branch | Unreleased |
+| Beta | Integrated source milestone; incomplete device validation | `0.6.0-beta.2` |
+| RC | Feature freeze; full regression and installation/update tests | `0.6.0-rc.1` |
+| Stable | Verified signed/tagged distribution and upgrade path | `0.6.0` |
+| Patch | Compatible stable-series bug fix | `0.6.1` |
 
-Minor increments introduce compatible features; major increments indicate breaking compatibility or a new major product generation. Until 1.0, explicitly document incompatible changes. Git tags should use `v` + the package version, annotated at a verified release commit. Beta/RC tags and GitHub releases must be identified as prereleases. Do not publish a debug APK as stable. Android versionCode must increase for every distributed APK, independent of SemVer; before distribution record it in the native build configuration. No APK distribution is part of this beta source integration.
+The current merged source milestone is `0.6.0-beta.2`. The stable target is `0.6.0`; no stable APK or release tag is asserted. Android versionCode must increase for each distributed APK independently of SemVer.
 
-## Merge and release gates
+## Gates
 
-1. Single coherent branch checkpoint; review changes, no experimental HTML bundles or duplicated archives in the source tree.
-2. All repository tests pass, standalone full-dictionary preview builds, assets and IDs validate, backup migration preserves old data. Open PR and verify exact head CI. Do not bypass failed checks.
-3. Beta may integrate into `main` only if source checks pass; do not label it stable. RC additionally requires real-device offline/persistence/backup/update tests, accessibility review and Android build. Stable additionally requires approval, release signing and versioned distribution artifacts.
-4. Do not auto-merge or publish future checkpoints without the owner's explicit authorization.
-
-## Planned milestones
-
-- `0.6.0-beta.1`: consolidated short lessons, English I priorities, 36 structured focus entries, independent usage practice, learning analytics and optional Word FC league. Scouts reflect the existing vocabulary order and recovery training uses due weak tasks. Source-level beta, not device-certified.
-- `0.6.0-beta.2` only if substantial beta corrections are needed; `0.6.0-rc.1` when feature work freezes.
-- `0.6.0`: stable once device and distribution gates pass.
-- `0.7.0`: vetted sense/phrase content pipeline and evidence-linked priorities; no expansion into full exam courses.
-- `1.0.0`: dependable offline use, tested upgrade/backup and content management, stable release and support policy.
+1. Review one coherent checkpoint with no personal data or generated bundles tracked; full vocabulary and identifiers must be preserved.
+2. Source checks, both legacy and current unit tests, and canonical offline build pass. Verify exact PR head CI before merging. Resolve failures, not merely suppress them.
+3. Beta integration may merge to main once source and upgrade contracts pass; RC additionally requires physical-device offline/persistence/backup/update tests, accessibility review, Android build, and data-rights review.
+4. Stable requires release approval, verified signed/tagged distribution, and release notes. Tag `v` + package version; mark beta and RC releases as prereleases. Do not publish debug APKs as stable.
+5. Do not auto-merge or publish future milestones without explicit owner authorization.

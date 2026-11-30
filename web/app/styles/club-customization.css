@@ -1,0 +1,34 @@
+/* One viewport, with room below the thumb controls. */
+.app .nav.sheet-launchers{bottom:calc(30px + env(safe-area-inset-bottom))!important;padding-bottom:0!important}
+.app:has(#today:not(.pg-active):not(.path-tools-active)):not(.pg-study-active){padding-bottom:calc(92px + env(safe-area-inset-bottom))!important}
+#today .pg-home-actions{justify-content:flex-end!important}
+#today .pg-home #fc-home{display:block!important}
+.fc-home-identity{display:flex;align-items:center;gap:12px;width:100%}
+#today .fc-home-identity #fc-open{flex:1;min-width:0;width:auto!important}
+#today .fc-appearance-trigger{flex:none;display:grid;place-items:center;min-width:48px;min-height:48px;padding:0;background:none!important;border:0!important;box-shadow:none!important;color:var(--atelier-accent);cursor:pointer}
+#today .fc-appearance-trigger .fc-emblem{color:var(--fc-kit-primary);filter:drop-shadow(0 0 9px var(--fc-kit-secondary));}
+#today .fc-appearance-trigger .fc-emblem svg{color:var(--fc-kit-secondary)}
+#today .fc-appearance-trigger:focus-visible{outline:2px solid var(--atelier-accent);outline-offset:4px}
+#fc-appearance{position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:var(--surface);color:var(--ink);overflow:hidden;box-sizing:border-box}
+#fc-appearance[open]{display:flex;flex-direction:column;animation:sheet-in .34s cubic-bezier(.17,.75,.22,1) both}
+#fc-appearance::backdrop{background:#081b20a8;animation:sheet-fade .25s ease both}
+.club-appearance-head{flex:none;text-align:center;padding-top:env(safe-area-inset-top);background:var(--surface)}
+#fc-appearance-close{display:grid;place-items:center;width:100%;height:44px;min-height:44px;border:0;background:none;box-shadow:none;color:var(--muted);cursor:pointer;padding:0}
+#fc-appearance-close svg{width:20px;height:20px}
+#fc-appearance-title{font:700 25px/1.25 var(--display);letter-spacing:-.035em;margin:0 0 18px;outline:none}
+.club-appearance-body{overflow:auto;flex:1;min-height:0;padding:0 max(var(--gutter),calc((100vw - 680px)/2)) max(32px,env(safe-area-inset-bottom));overscroll-behavior:contain}
+.club-preview{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:200px;padding:24px;background:radial-gradient(ellipse at 90% 10%,color-mix(in srgb,var(--fc-kit-primary) 80%,white),transparent 75%),linear-gradient(135deg,#101c23,var(--fc-kit-primary));color:white;overflow:hidden;transition:background .2s}
+.club-preview:after{content:'';position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(115deg,transparent 0 24px,#ffffff09 25px 26px,transparent 27px 48px);pointer-events:none}
+.club-preview-brand small{font-size:10px;letter-spacing:.10em;color:#d8e9e8}.club-preview-brand h3{font:700 clamp(26px,6vw,42px)/1.1 var(--display);margin:10px 0;color:white}.club-preview-brand p{font-size:13px;color:#e4f0ec;margin:0}
+.club-preview-art{display:flex;align-items:center;gap:8px;filter:drop-shadow(0 12px 14px #0004)}.club-preview-art .fc-emblem{width:40px;height:48px;background:none;color:var(--fc-kit-secondary)}.club-preview-art .fc-emblem svg{width:36px;height:42px}.club-preview-art .fc-shirt{width:88px;height:88px;flex:none}
+.club-choice{padding:24px 0;border-bottom:1px solid var(--divider)}.club-choice h3{font:700 18px/1.3 var(--text);margin:0 0 16px}.club-choice p{font-size:13px;line-height:1.6;color:var(--muted);margin:12px 0 0}
+.club-choice .fc-kit-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.club-choice .fc-kit-options button{display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;min-height:72px;border:0!important;background:none!important;box-shadow:none!important;color:var(--muted);padding:8px 0;border-bottom:2px solid transparent!important;font-size:13px}.club-choice .fc-kit-options button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--action)!important;font-weight:700}.club-choice .fc-kit-options i{width:30px;height:30px;border-radius:0}.club-choice .ww-setting-league{margin:0}.club-choice .fc-rules{margin-top:12px}.club-choice .fc-rules p{font-size:13px}
+@media(max-width:350px){.club-preview{padding:16px;gap:8px;min-height:160px}.club-preview-art .fc-shirt{width:64px;height:64px}.club-preview-art .fc-emblem{width:30px}.club-preview-art .fc-emblem svg{width:28px}.fc-home-identity{gap:8px}}
+@media(max-height:500px){.app .nav.sheet-launchers{bottom:calc(12px + env(safe-area-inset-bottom))!important}}
+@media(prefers-reduced-motion:reduce){#fc-appearance,#fc-appearance::backdrop,.club-preview{animation:none!important;transition:none!important}}
+#fc-appearance[data-kit=away] .fc-shirt-stripes,#fc-appearance[data-kit=third] .fc-shirt-stripes{display:none}
+#fc-appearance[data-kit=away] .fc-shirt-sash,#fc-appearance[data-kit=third] .fc-shirt-hoop{display:block}
+.club-choice .fc-kit-options button,.club-choice .ww-league-toggle{border-radius:0!important}
+.club-choice .ww-setting-league{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important}
+.club-choice .ww-league-toggle{background:transparent!important;border:0!important;border-bottom:1px solid var(--action)!important;box-shadow:none!important;color:var(--action)!important}
+#today .fc-appearance-trigger .fc-emblem svg path:first-child,.club-preview-art .fc-emblem svg path:first-child{fill:var(--fc-kit-primary)}

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.0-beta.2
+
+- Integrates the full 5,530-entry dictionary and supplementary learning data into one canonical offline build for browser and Android.
+- Adds passage-first learning, adaptive daily and long-term planning, independent FSRS-4.5 recall modeling, transfer assessment, general vocabulary screening and mandatory learning-integrated football.
+- Preserves legacy due dates, matching skill definitions, bookmarks and match facts. Original legacy data remains separately recoverable; JSON backup and restore use the current interface.
+- Aligns documentation and regression checks with the real build; legacy source is retained only for compatibility and data tooling.
+- Source integration beta; physical-device, Android APK, empirical assessment and content-rights validation remain outstanding. Stable target: 0.6.0.
+
 ## 0.6.0-beta.1
 
 - Consolidates the previously local short-lesson, English I vocabulary prioritization, structured sense/phrase, independent recall, adaptive time budget, and learner analytics work into the actual application.

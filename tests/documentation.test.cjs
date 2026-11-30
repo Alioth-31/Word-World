@@ -1,52 +1,8 @@
 'use strict';
-
-const test = require('node:test');
-const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const root = path.resolve(__dirname, '..');
-const pages = [
-  ['README.md', 'README.en.md'],
-  ['PRIVACY.md', 'PRIVACY.en.md'],
-  ['docs/DATA.md', 'docs/DATA.en.md']
-];
-
-function localTargets(markdown) {
-  const targets = [];
-  for (const match of markdown.matchAll(/!?\[[^\]]*\]\(([^\s)]+)(?:\s+"[^"]*")?\)/g)) targets.push(match[1]);
-  for (const match of markdown.matchAll(/<(?:img|a)\s+[^>]*?(?:src|href)="([^"]+)"[^>]*>/g)) targets.push(match[1]);
-  return targets.filter(x => !/^(?:https?:|mailto:|data:|#)/.test(x));
-}
-
-test('documentation offers separate Chinese and English pages', () => {
-  for (const [zh, en] of pages) {
-    const zhText = fs.readFileSync(path.join(root, zh), 'utf8');
-    const enText = fs.readFileSync(path.join(root, en), 'utf8');
-    assert.match(zhText, /\[English\]\([^)]*\.en\.md\)/, zh);
-    assert.match(enText, /\[简体中文\]\([^)]*\.md\)/, en);
-    assert.ok(!/\n## English\s*\n/.test(zhText), `${zh} still stacks both language sections`);
-    assert.ok(!/\n## 简体中文\s*\n/.test(enText), `${en} still stacks both language sections`);
-  }
-});
-
-test('local documentation links and screenshot references resolve', () => {
-  for (const files of pages) for (const relative of files) {
-    const file = path.join(root, relative);
-    const markdown = fs.readFileSync(file, 'utf8');
-    for (const link of localTargets(markdown)) {
-      const resolved = path.resolve(path.dirname(file), decodeURIComponent(link.split('#')[0]));
-      assert.ok(resolved.startsWith(root + path.sep), `${relative}: path escapes repository: ${link}`);
-      assert.ok(fs.existsSync(resolved), `${relative}: missing target ${link}`);
-      if (/\.(png|svg|jpg)$/i.test(resolved)) assert.ok(fs.statSync(resolved).size > 100, `empty image: ${link}`);
-    }
-  }
-});
-
-test('README flowcharts use Mermaid fence and remain language-specific', () => {
-  for (const relative of pages[0]) {
-    const markdown = fs.readFileSync(path.join(root, relative), 'utf8');
-    assert.match(markdown, /```mermaid\nflowchart LR\n[\s\S]*?\n```/);
-    assert.match(markdown, /npm run preview/);
-    assert.match(markdown, /output\/preview\.html/);
-  }
-});
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const root=path.resolve(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8');
+const pages=[['README.md','README.en.md'],['PRIVACY.md','PRIVACY.en.md'],['docs/DATA.md','docs/DATA.en.md'],['web/README.md','web/README.en.md']];
+function localTargets(s){return [...s.matchAll(/!?\[[^\]]*\]\(([^\s)]+)(?:\s+"[^"]*")?\)/g)].map(m=>m[1]).filter(x=>! /^(?:https?:|mailto:|data:|#)/.test(x));}
+test('bilingual documentation is separate and linked',()=>{for(const [zh,en] of pages){const a=read(zh),b=read(en);assert.match(a,/\[English\]\([^)]*\.en\.md\)/);assert.match(b,/\[简体中文\]\([^)]*\.md\)/);assert.ok(!/\n## English\s*\n/.test(a));assert.ok(!/\n## 简体中文\s*\n/.test(b));}});
+test('documented local targets exist inside the repository',()=>{for(const file of pages.flat())for(const link of localTargets(read(file))){const p=path.resolve(root,path.dirname(file),decodeURIComponent(link.split('#')[0]));assert.ok(p.startsWith(root+path.sep),link);assert.ok(fs.existsSync(p),file+': '+link);}});
+test('root README documents current version, build output and flow',()=>{const pkg=JSON.parse(read('package.json'));for(const file of pages[0]){const s=read(file);assert.ok(s.includes(pkg.version));assert.match(s,/```mermaid\nflowchart LR\n[\s\S]*?\n```/);assert.match(s,/npm run preview/);assert.match(s,/output\/preview\.html/);assert.ok(s.includes('5,530'));assert.ok(s.includes('web/dist/index.html'));}});

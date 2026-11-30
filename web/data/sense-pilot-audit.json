@@ -1,0 +1,160 @@
+{
+  "scope": "公开转载正文初标；不是官方核定文本；2025 T3/T4 PDF 提取文字，页图无法获取；不含真题原文",
+  "inventory": "ww-sense-v1",
+  "documents": [
+    {
+      "id": "2024-t2",
+      "year": 2024,
+      "section": "reading-a",
+      "source": "https://english.deyideyi.com/papers/2024-eng1/text2/",
+      "sha256": "b1371d34fa9c6396e4ee3e8787743a38aeb973190cde99c9434471972534b012",
+      "tokens": 423
+    },
+    {
+      "id": "2025-t1",
+      "year": 2025,
+      "section": "reading-a",
+      "source": "https://english.deyideyi.com/papers/2025-eng1/text1/",
+      "sha256": "d160b1a30ca473d9574be4cbc6b4700bea825e7d0f0f1f2a6783b7fe53e436e1",
+      "tokens": 423
+    },
+    {
+      "id": "2025-t3",
+      "year": 2025,
+      "section": "reading-a",
+      "source": "https://cdn.download.chinakaoyan.com/wwwfile/2024/20241222101711.pdf",
+      "sha256": "9ec910ca81e33808a8391a452b1892710f4371d69f06de6abf4efd9405f1a021",
+      "tokens": 404
+    },
+    {
+      "id": "2025-t4",
+      "year": 2025,
+      "section": "reading-a",
+      "source": "https://cdn.download.chinakaoyan.com/wwwfile/2024/20241222101711.pdf",
+      "sha256": "2012baabfbed47deed3ba0aceb756176f99f5ddedb4e59460f43fd5dc9605a93",
+      "tokens": 528
+    }
+  ],
+  "occurrences": [
+    {
+      "id": "2024-t2:322:benefit",
+      "doc": "2024-t2",
+      "index": 322,
+      "word": "benefit",
+      "surface": "benefit",
+      "sense": "advantage",
+      "paraphrase": "共同照料的间接益处",
+      "reviewer": "本轮模型初标（待独立人工复核）"
+    },
+    {
+      "id": "2024-t2:329:bear",
+      "doc": "2024-t2",
+      "index": 329,
+      "word": "bear",
+      "surface": "born",
+      "sense": "birth",
+      "paraphrase": "出生于采猎社会",
+      "reviewer": "本轮模型初标（待独立人工复核）"
+    },
+    {
+      "id": "2025-t1:20:benefit",
+      "doc": "2025-t1",
+      "index": 20,
+      "word": "benefit",
+      "surface": "benefit",
+      "sense": "help",
+      "paraphrase": "莎剧教学有助于读写与情感发展",
+      "reviewer": "本轮模型初标（待独立人工复核）"
+    },
+    {
+      "id": "2025-t1:40:approach",
+      "doc": "2025-t1",
+      "index": 40,
+      "word": "approach",
+      "surface": "approach",
+      "sense": "method",
+      "paraphrase": "排练室式教学方法",
+      "reviewer": "本轮模型初标（待独立人工复核）"
+    },
+    {
+      "id": "2025-t1:175:draw",
+      "doc": "2025-t1",
+      "index": 175,
+      "word": "draw",
+      "surface": "drew",
+      "sense": "utilize",
+      "paraphrase": "借助更广泛的词汇资源",
+      "reviewer": "本轮模型初标（待独立人工复核）"
+    },
+    {
+      "id": "2025-t3:110:approach",
+      "doc": "2025-t3",
+      "index": 110,
+      "word": "approach",
+      "surface": "approaching",
+      "sense": "near",
+      "paraphrase": "利润率接近90%",
+      "reviewer": "本轮模型初标（待独立人工复核）"
+    },
+    {
+      "id": "2025-t3:399:decline",
+      "doc": "2025-t3",
+      "index": 399,
+      "word": "decline",
+      "surface": "decline",
+      "sense": "decrease",
+      "paraphrase": "盗版规模下降",
+      "reviewer": "本轮模型初标（待独立人工复核）"
+    },
+    {
+      "id": "2025-t4:215:hold",
+      "doc": "2025-t4",
+      "index": 215,
+      "word": "hold",
+      "surface": "holding",
+      "sense": "grasp",
+      "paraphrase": "举起手机",
+      "reviewer": "本轮模型初标（待独立人工复核）"
+    },
+    {
+      "id": "2025-t4:236:evidence",
+      "doc": "2025-t4",
+      "index": 236,
+      "word": "evidence",
+      "surface": "evidence",
+      "sense": "support",
+      "paraphrase": "据此认为图书馆不再重要",
+      "reviewer": "本轮模型初标（待独立人工复核）"
+    },
+    {
+      "id": "2025-t4:261:maintain",
+      "doc": "2025-t4",
+      "index": 261,
+      "word": "maintain",
+      "surface": "maintained",
+      "sense": "preserve",
+      "paraphrase": "维持信息普遍可访问性",
+      "reviewer": "本轮模型初标（待独立人工复核）"
+    },
+    {
+      "id": "2025-t4:271:bear",
+      "doc": "2025-t4",
+      "index": 271,
+      "word": "bear",
+      "surface": "born",
+      "sense": "excluded",
+      "paraphrase": "born-digital 作为复合词，排除于独立 bear 词元统计",
+      "reviewer": "本轮模型初标（待独立人工复核）"
+    },
+    {
+      "id": "2025-t4:506:issue",
+      "doc": "2025-t4",
+      "index": 506,
+      "word": "issue",
+      "surface": "issue",
+      "sense": "topic",
+      "paraphrase": "真实性鉴别的问题",
+      "reviewer": "本轮模型初标（待独立人工复核）"
+    }
+  ]
+}

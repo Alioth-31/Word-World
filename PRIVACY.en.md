@@ -1,13 +1,11 @@
 # Privacy Notice
 
-**Language / 语言: [简体中文](PRIVACY.md) | English**
+[简体中文](PRIVACY.md) | English
 
-Word World does not require an account. The published code contains no advertising or telemetry analytics SDK, and the project does not operate a server for study records. Progress, word and independent usage practice evidence, bookmarks, preferences, and optional Word FC league records are stored locally on the device. Learning analytics are computed locally and are not transmitted to a project server.
+Word World requires no account, includes no advertising or analytics telemetry SDK, and has no project-operated learning-record server. Word progress, usage practice, locally imported passages, vocabulary screening, preferences and Word FC records are processed and stored on the device.
 
-- **Backups:** Export generates a JSON file. Users choose where to store or share it. Import reads a backup file selected by the user.
-- **Network:** The complete dictionary is bundled with the app; external vocabulary retrieval is needed only for an explicit data refresh. Core learning does not need an online account. Speech synthesis may use the network depending on the device or browser engine.
-- **Data retention:** Uninstalling the app or clearing its storage may delete records. Export a backup first. Automatic cross-device synchronization is not implemented. Word FC is a personal virtual league with no public leaderboard or personal-profile upload.
+- **Backup and migration:** Export/import uses JSON. Upgrades keep the legacy save and use a separate current record. Backups may include original legacy learning data; keep them private and do not commit them to a public repository.
+- **Network:** Learning requires no runtime downloads of vocabulary, fonts or scripts. Speech synthesis may use the network depending on the device. External data refresh is an explicit development operation.
+- **Retention:** Clearing browser or app data, uninstalling or changing devices can remove records. Automatic cross-device sync and public leaderboards are not implemented.
 
-This notice describes the current repository. Distributions that add remote services, analytics, or other SDKs must update the notice accordingly.
-
-[← Back to README](README.en.md)
+[Back to the project](README.en.md)

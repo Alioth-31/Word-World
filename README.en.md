@@ -1,95 +1,55 @@
 # Word World
 
-**An offline, vocabulary-first app for China's postgraduate English I exam, with adaptive short lessons and an optional football league.**
+**A passage-first, offline English learning system.**
 
-Current version: `0.6.0-beta.1` (integration beta, not a stable release). [Changelog](CHANGELOG.md) · [Release policy](docs/RELEASES.md) · [Architecture](docs/ARCHITECTURE.md)
+`0.6.0-beta.2` · Integration beta · [Changelog](CHANGELOG.md) · [Release policy](docs/RELEASES.md)
 
-**Language / 语言: [简体中文](README.md) | English**
+[简体中文](README.md) | English
 
-[![Tests](https://github.com/Alioth-31/Word-World/actions/workflows/test.yml/badge.svg)](https://github.com/Alioth-31/Word-World/actions/workflows/test.yml)
-[![MIT License](https://img.shields.io/badge/Code-MIT-344d48)](LICENSE)
-[![Android APK](https://img.shields.io/badge/Android-manual%20build-586864)](https://github.com/Alioth-31/Word-World/actions/workflows/build-apk.yml)
+[![Tests](https://github.com/Alioth-31/Word-World/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/Alioth-31/Word-World/actions/workflows/test.yml)
+[![Code: MIT](https://img.shields.io/badge/Code-MIT-344d48)](LICENSE)
 
-## Learning interface
+## Learning experience
 
-| Today | Dictionary | Study records | Profile |
-| --- | --- | --- | --- |
-| Short lessons, due reviews, daily progress, Word FC entry | Bilingual lookup, ordering, bookmarks and contextual details | Overview, trends, memory and consolidation | Study settings, backup and restore |
-
-Run the browser preview below to explore the current interface; earlier screenshots are not used to represent this version.
-
-## Overview
-
-Word World separates **dictionary lookup** from **memory practice**. A lookup shows definitions immediately; study sessions begin with active recall, followed by meaning and contextual examples, three-grade feedback, and spaced scheduling. Study progress remains on the device by default.
+The Today screen combines a personalized learning plan with Word FC matches. Full-screen navigation opens the dictionary and passages on the left, and records and settings on the right. The team crest opens club customization. Learning data stays on the device; no account or remote service is required.
 
 ```mermaid
 flowchart LR
-    A[Today's tasks] --> B[Active recall]
-    B --> C[Meaning and context]
-    C --> D[Memory rating]
-    D --> E[Scheduled review]
+    A[Adaptive daily plan] --> B[Vocabulary and passages]
+    B --> C[Retrieval and comprehension]
+    C --> D[Delayed review and transfer]
+    D --> E[Learning evidence and club growth]
+    E --> A
 ```
 
-## Features
+| Area | Features |
+| --- | --- |
+| Dictionary | Complete 5,530-entry postgraduate vocabulary dataset with preserved rankings, definitions, IPA and frequency statistics, plus original supplementary entries |
+| Passage and usage practice | Retrieval, reading comprehension, sentence structure, collocations, translation and writing self-check; local passage import |
+| Memory scheduling | Independent implementation of published FSRS-4.5 long-term equations; separates first attempts, immediate repair, delayed recall and transfer |
+| Adaptive planning | Daily capacity, review-load forecast, exam deadline and weekly adjustment |
+| Vocabulary screening | General English, 40/80 items, 0–20,000 reference word families; an uncalibrated pilot rather than a standardized score |
+| Word FC | Learning-driven matches, player collection, lineup, club customization and seasons; football is integral |
 
-- Short lessons: due reviews, new words and targeted usage practice within a personalized time budget.
-- Focused practice: recall, reveal, contextual examples, and three-grade feedback (not recalled, recalled with effort, recalled easily), with within-session retrieval repair when needed.
-- **Full vocabulary** — 5,530 authentic entries with pronunciations, meanings, source frequency counts, a 3,050-word core-list label and CET overlap information.
-- **Exam-related ranking** — composite importance, independent 2010–2025 English I body-text estimates, mixed-source counts and personal knowledge gaps remain distinct.
-- Structured usage: 36 focus entries and 41 independent pilot practice units with original teaching examples.
-- Analytics: study activity, core-word coverage, delayed recall, weak items, 7/30-day trends and scheduled workload; coverage is not mastery.
-- Optional Word FC: a virtual personal football league with seven-match seasons, 3/1/0 points, division progression, tactics, scouting, rotation-word recovery, match reports and a season XI; it never changes review scheduling.
-- Dictionary — Chinese/English search, filters, bookmarks, and word details.
-- Local records: on-device progress and JSON import/export.
-- Spaced repetition: Android builds integrate `ts-fsrs`; standalone HTML previews use a simplified fallback scheduler.
+## Run and build
 
-## What's new in this beta
+Node.js 22+; the offline preview requires no npm dependencies.
 
-- Unified daily short lessons and independent sense/collocation practice, allocating new words around the time budget and due reviews.
-- Separate English I frequency and personal knowledge-gap ordering, preserving composite importance.
-- Study records organized into overview, trends, and memory/consolidation; Word FC organized into match, season, and club.
-- Vocabulary roster tiers use actual memory evidence; scouting follows the new-word queue, and recovery practice uses existing due weak tasks.
-
-Design details: [Learning scope](docs/VOCABULARY-SCOPE.md) · [Exam vocabulary](docs/EXAM-VOCABULARY.md) · [Study analytics](docs/STUDY-ANALYSIS.md) · [Word FC](docs/FOOTBALL-LEAGUE.md) · [Interface design](docs/UI-DESIGN.md) (feature specifications in Chinese).
-
-## Browser preview
-
-Requires **Node.js 22+**. From the repository root:
-
-```bash
+```sh
 npm test
 npm run preview
 ```
 
-Open `output/preview.html`. No Android SDK is needed. The preview includes the **full 5,530-word dictionary**. Original demonstration sentences are supplementary; words, definitions, pronunciations and ranking data are primary.
+Open `output/preview.html`. The Android web bundle and browser preview use the same generated content from `web/dist/index.html`, with no runtime downloads of vocabulary, fonts or scripts.
 
-## Android build
+Android debug builds require JDK 21, Android SDK 36 and the project dependencies: `npm install`, `npm run build`, then initialize Android with `npm run android:init` on the first build, `npm run android:sync`, and `npm run android:apk`. Windows users can run `build-android.cmd`. Physical-device and signed-release verification remain outstanding.
 
-Open [GitHub Actions · Android APK](https://github.com/Alioth-31/Word-World/actions/workflows/build-apk.yml) and select **Run workflow**. Once the job succeeds, download the debug APK from that run's **Artifacts**.
+## Local data and upgrades
 
-On Windows, install Node.js 22+, JDK 21+, and the Android SDK, then run `build-android.cmd`. A successful build writes `output/word-world-debug.apk`.
+When upgrading from `0.6.0-beta.1`, an existing legacy save is migrated if no current save exists. Matching word IDs, due dates, bookmarks, historical records and match data are retained. The original legacy save is left untouched; incompatible skill definitions are not silently treated as equivalent evidence. JSON export and import are available in Settings. Storage may differ across browsers or paths; use a backup to move records.
 
-> There is currently no production APK validated on a physical device. Android builds use the committed vocabulary without fetching updated rankings. Refreshing source data is an explicit operation (`npm run build:refresh-data`) and should be reviewed before committing regenerated assets. The Android workflow must run separately: a green Tests badge **does not** establish that the APK builds successfully.
+[Privacy](PRIVACY.en.md) · [Data and licenses](docs/DATA.en.md) · [Current data notices](web/docs/DATA.md) · [Architecture](docs/ARCHITECTURE.md) · [Assessment method](web/docs/VOCABULARY-SIZE.md)
 
-## Repository layout
+## Source layout
 
-```text
-app/                   Actual application, vocabulary and offline assets
-  data/                Dictionary, exam frequency, senses and exercises
-  js/                  Learning, analytics, league and composition
-  styles/              Feature-specific styles
-assets/                Android icon assets
-scripts/               Vocabulary processing and build tools
-tests/                 Automated tests
-data/                  Exam statistics, provenance and ranking evaluation
-docs/                  Product, architecture, data and release documentation
-.github/workflows/     Tests and Android build workflows
-```
-
-## Data, license and privacy
-
-Original code is distributed under the [MIT License](LICENSE). The **bundled vocabulary is licensed under CC BY-NC-SA 4.0**, not this project's MIT license. Source frequency counts combine several English exams and are **not English I-only frequencies**. Composite importance rankings are an unvalidated learning heuristic. Independent English I counts include conservative inflection inference; an unobserved word is not necessarily absent from exams.
-
-- [Data sources and third-party licenses](docs/DATA.en.md)
-- [Privacy notice](PRIVACY.en.md)
-- [简体中文文档](README.md)
+`web/` is the sole default runtime and distribution entry. `app/data/` retains the complete dictionary and statistical assets; other `app/` files and related historical tests remain a frozen compatibility baseline, not part of the new Android or browser build. See [architecture](docs/ARCHITECTURE.md). Full exam-text redistribution rights, assessment calibration and long-term learning-effect validation remain open.
