@@ -2,6 +2,9 @@
 
 ## 0.6.0-rc.1
 
+- Replaces three authentic teaching quotations with original passages, retaining lexical targets and historical learning identifiers; makes attribution and full bundled license notices accessible in Settings.
+- Adds Android emulator installation, offline learning, persistence, backup export and version-increasing upgrade checks to release validation.
+
 - Freezes the integrated 0.6.0 feature set for Android distribution validation.
 - Adds explicit native version metadata, release APK build and signature verification, packaged notices and APK/web bundle integrity checks.
 - Candidate only: device installation, persistence, accessibility, upgrade, dependency lock and content-rights review remain required before stable publication.

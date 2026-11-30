@@ -2,7 +2,8 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=__dirname,repo=path.dirname(root),read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const version=JSON.parse(fs.readFileSync(path.join(repo,'package.json'),'utf8')).version;
-const mode={badge:'<span class="tag">英语一词汇</span>',key:'ww-v9-preview',seed:'',version};
+const escapeHtml=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const mode={licenses:escapeHtml(['LICENSE','app/THIRD_PARTY.txt','app/data/LICENSE-CC-BY-NC-SA-4.0.txt','web/app/assets/LICENSES.txt','web/docs/DATA.md','web/docs/VOCABULARY-SIZE.md'].map(p=>fs.readFileSync(path.join(repo,p),'utf8')).join('\n\n')),badge:'<span class="tag">英语一词汇</span>',key:'ww-v9-preview',seed:'',version};
 function data(){const sandbox={window:{}};for(const name of ['vocabulary.js','exam1.js','abilities.js','exam-senses.js'])vm.runInNewContext(fs.readFileSync(path.join(repo,'app/data',name),'utf8'),sandbox,{filename:name,timeout:5000});const w=sandbox.window;if(w.WORD_WORLD_META?.sample!==false)throw Error('Full vocabulary required');const C=require('./app/js/full-catalog.js');C.integrate(w.WORD_WORLD_VOCAB,w.WORD_WORLD_EXAM1,[]);const values={WordWorldFullVocabulary:w.WORD_WORLD_VOCAB,WordWorldFullExam:w.WORD_WORLD_EXAM1,WordWorldLegacyAbilities:w.WORD_WORLD_ABILITIES};return Object.entries(values).map(([k,v])=>'window.'+k+'='+JSON.stringify(v).replace(/</g,'\\u003c')+';').join('\n');}
 function expand(file,stack=[]){
  if(stack.includes(file)||! /^(src|app|data|docs)\/[\w./-]+$/.test(file)||file.split('/').includes('..'))throw Error('Invalid include: '+file);

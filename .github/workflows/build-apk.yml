@@ -126,9 +126,62 @@ jobs:
           name: word-world-package-lock
           path: package-lock.json
           if-no-files-found: error
+      - name: Prepare isolated device-test APKs
+        run: |
+          set -euo pipefail
+          TOOLS="$ANDROID_HOME/build-tools/36.0.0"
+          mkdir -p output/device
+          VERSION=$(node -p "require('./package.json').version")
+          CODE=$(node -p "require('./package.json').androidVersionCode")
+          cp "output/android/word-world-$VERSION-debug.apk" output/device/base-debug.apk
+          keytool -genkeypair -keystore "$RUNNER_TEMP/device-test.p12" -storetype PKCS12 -storepass device-test-only -keypass device-test-only -alias device-test -keyalg RSA -keysize 2048 -validity 30 -dname 'CN=CI device test only'
+          "$TOOLS/zipalign" -P 16 -f 4 "output/android/word-world-$VERSION-unsigned.apk" "$RUNNER_TEMP/device-test-aligned.apk"
+          "$TOOLS/apksigner" sign --ks "$RUNNER_TEMP/device-test.p12" --ks-key-alias device-test --ks-pass pass:device-test-only --key-pass pass:device-test-only --out output/device/test-release.apk "$RUNNER_TEMP/device-test-aligned.apk"
+          "$TOOLS/apksigner" verify --verbose --print-certs output/device/test-release.apk
+          rm -f "$RUNNER_TEMP/device-test.p12" "$RUNNER_TEMP/device-test-aligned.apk" output/device/*.idsig
+          sed -i "s/versionCode $CODE$/versionCode $((CODE+1))/" android/app/build.gradle
+          grep -E "versionCode $((CODE+1))$" android/app/build.gradle
+          (cd android && bash ./gradlew assembleDebug --no-daemon)
+          cp android/app/build/outputs/apk/debug/app-debug.apk output/device/upgrade-debug.apk
+          "$TOOLS/aapt" dump badging output/device/upgrade-debug.apk | grep -F "versionCode='$((CODE+1))'"
+      - name: Upload isolated device-test inputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: word-world-device-test-only
+          path: output/device/
+          retention-days: 2
+          if-no-files-found: error
+  device:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: word-world-device-test-only
+          path: output/device
+      - name: Install WebView test client
+        run: python -m pip install websocket-client
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Verify Android installation and upgrade
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: python web/validation/android-device.py
   publish:
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_stable && inputs.sign_release && github.ref == 'refs/heads/main' }}
-    needs: build
+    needs: [build, device]
     runs-on: ubuntu-latest
     permissions:
       contents: write
