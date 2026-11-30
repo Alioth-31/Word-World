@@ -16,6 +16,6 @@ The current merged source milestone is `0.6.0-beta.2`. The release preparation b
 
 1. Review one coherent checkpoint with no personal data or generated bundles tracked; full vocabulary and identifiers must be preserved.
 2. Source checks, both legacy and current unit tests, and canonical offline build pass. Verify exact PR head CI before merging. Resolve failures, not merely suppress them.
-3. Beta integration may merge to main once source and upgrade contracts pass; RC additionally requires physical-device offline/persistence/backup/update tests, accessibility review, Android build, and data-rights review.
+3. Beta integration may merge to main once source and upgrade contracts pass; RC additionally requires Android emulator installation and upgrade regression, physical-device offline/persistence/backup/update tests, accessibility review, Android build, and data-rights review.
 4. Stable requires release approval, verified signed/tagged distribution, and release notes. Tag `v` + package version; mark beta and RC releases as prereleases. Do not publish debug APKs as stable.
 5. Do not auto-merge or publish future milestones without explicit owner authorization.

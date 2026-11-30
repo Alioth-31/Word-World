@@ -54,4 +54,4 @@ When upgrading from `0.6.0-beta.1`, an existing legacy save is migrated if no cu
 
 ## Source layout
 
-`web/` is the sole default runtime and distribution entry. `app/data/` retains the complete dictionary and statistical assets; other `app/` files and related historical tests remain a frozen compatibility baseline, not part of the new Android or browser build. See [architecture](docs/ARCHITECTURE.md). Full exam-text redistribution rights, assessment calibration and long-term learning-effect validation remain open.
+`web/` is the sole default runtime and distribution entry. `app/data/` retains the complete dictionary and statistical assets; other `app/` files and related historical tests remain a frozen compatibility baseline, not part of the new Android or browser build. See [architecture](docs/ARCHITECTURE.md). Distribution includes derived examination counts and original practice passages, not authentic exam text. Third-party vocabulary remains noncommercial; assessment calibration and long-term learning-effect validation remain open.
