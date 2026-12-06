@@ -155,4 +155,4 @@ function buildReport(yearly,words,source) {
   });
   return {schema:1,source,scope:{years:agg.years,groups:['cloze','reading','translation_sentences'],excluded:['part B','questions','answers','explanations','writing','cloze missing words'],matching:'case-normalized surface forms plus unique candidate inflection estimate; case-distinct entries use literal spelling; no POS disambiguation',rank:'competition rank among positive counts; zero observations have null rank',annualCounts:'[exact,inferred]'},totals:agg.totals,annual:sorted.map(y=>({year:y.year,...y.totals,distinct:Object.keys(y.counts).length})),words:rows};
 }
-module.exports={countPaper,aggregate,candidates,buildReport};
+module.exports={countPaper,aggregate,candidates,buildReport,makeMatcher};

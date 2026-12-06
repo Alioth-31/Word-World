@@ -1,3 +1,4 @@
 /* Catalog controls stay within the existing open, editorial layout. */
 .pg-catalog-filter{width:100%;min-height:46px;padding:10px 4px;border:0;border-bottom:1px solid var(--divider,#d4dad5);border-radius:0;background:transparent;color:var(--ink,#17241d);font:600 14px/1.4 var(--text,system-ui);}
 .pg-catalog-rows{display:block;width:100%;min-width:0}.pg-catalog-rows .pg-list-row{width:100%;text-align:left;white-space:normal}.pg-difficulty-note{margin-top:0}.pg-difficulty-result{font:500 13px/1.6 var(--text,system-ui);color:var(--muted,#596c63);margin:0;text-align:center;}
+.pg-catalog-actions{display:flex;flex-wrap:wrap;gap:4px}.pg-catalog-actions button{width:auto}.pg-catalog-rows .pg-paper-link{margin-bottom:8px}.pg-paper-link{text-decoration:none}.pg-paper-link strong{text-decoration:underline;text-underline-offset:.18em}.pg-paper-link:focus-visible{outline:3px solid #4f82b8;outline-offset:2px}

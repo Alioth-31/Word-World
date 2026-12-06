@@ -39,7 +39,7 @@ When at least 12 valid years of English I passages are explicitly added, the for
 
 Case-normalized exact matches and unique-candidate rule-based inflection estimates are recorded separately; case-distinct entries retain their literal spelling. Phrase matches may overlap constituent words and do not cross paragraph or punctuation boundaries. Only unmatched forms are candidates for inference, and competing dictionary candidates remain unmatched. These are not POS- or sense-disambiguated lemma counts. Both ranks use competition ranking among positive counts; unobserved words have null ranks. Annual entries are stored as [exact, inferred] counts.
 
-The dataset contains 38,035 passage tokens: 26,674 exact matches, 6,686 inferred matches and 4,675 unmatched tokens, plus 20 overlapping phrase matches. Only derived counts are stored, not exam passages or explanations. The statistics are integrated as a separate offline asset for dictionary and new-word ordering; they do not replace the V2 importance formula.
+The dataset contains 38,035 passage tokens, with 26,674 exact matches, 6,686 inferred matches and 4,675 unmatched tokens, plus 20 overlapping phrase matches. The frequency file stores the derived counts and supports dictionary and new-word ordering. Exam practice and vocabulary contexts share a [separate paper asset](../web/docs/DATA.md).
 
 To reproduce, place the [pinned corpus revision](https://github.com/LIziak112/structured-kaoyan-english/tree/ce0e9ac7c48e74738ffaeb04ff7033e69ea314c9) in `sources/structured-kaoyan-english`, then run `npm run data:exam1` (or `npm run data:exam1 -- /path/to/corpus`). The script checks each file's Git blob SHA-1 and validates the expected passage structure. The upstream corpus is unofficial and may contain transcription errors.
 
@@ -57,7 +57,7 @@ An exploratory audit of inferred matches in 2010, 2015, 2020 and 2025 found 1,73
 |---|---|---|
 | [NETEMVocabulary](https://github.com/exam-data/NETEMVocabulary) | Postgraduate word lists and meanings | CC BY-NC-SA 4.0; verify original-rightsholder and attribution requirements |
 | [CETVocabulary](https://github.com/exam-data/CETVocabulary) | CET overlap labels | CC BY-NC-SA 4.0; verify original-rightsholder and attribution requirements |
-| [structured-kaoyan-english](https://github.com/LIziak112/structured-kaoyan-english) | English I passage-based frequency estimates | May include copyrighted exam material; repository terms do not necessarily grant underlying rights |
+| [structured-kaoyan-english](https://github.com/LIziak112/structured-kaoyan-english) | English I frequency estimates, textual papers and vocabulary examples | Explanations follow the upstream CC BY-NC 4.0 notice and remain attributed to their authors or publishers. Original exam materials can carry separate rights. |
 | [ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs) | Spaced repetition | MIT |
 | [Capacitor](https://github.com/ionic-team/capacitor) | Android runtime | MIT |
 | [esbuild](https://github.com/evanw/esbuild) | JavaScript bundling | MIT |

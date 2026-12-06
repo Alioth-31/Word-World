@@ -9,6 +9,30 @@
  const dict=x=>Object.assign(Object.create(null),plain(x)?x:{});
  const cap=(x,values,fallback)=>values.includes(Number(x))?Number(x):fallback;
  function defaults(){return {schema:1,progress:dict(),skills:dict(),known:dict(),timings:[],daily:dict(),evidence:[],savedWords:[],goal:20,budget:30};}
+ function wordIds(values){
+  return [...new Set(Array.isArray(values)?values.filter(id=>typeof id==='string'&&id.length>0&&id.length<=180):[])];
+ }
+ function dailyRecord(r){
+  const record={new:integer(r.new),reviews:Math.max(integer(r.new),integer(r.reviews))};
+  if(Array.isArray(r.newWords))record.newWords=wordIds(r.newWords).slice(0,record.new);
+  return record;
+ }
+ function newWordsOn(state,when){
+  const record=state.daily?.[when];
+  const stored=wordIds(record?.newWords).filter(id=>Object.hasOwn(state.progress||{},id));
+  const missing=integer(record?.new)-stored.length;
+  if(missing<=0)return stored;
+  // Older saves carry the count and evidence, but no list. Use their earliest word event.
+  const seen=new Set(),selected=new Set(stored),inferred=[];
+  for(const event of state.evidence||[]){
+   if(event?.kind!=='word'||seen.has(event.id))continue;
+   seen.add(event.id);
+   if(event.day!==when||event.delayed||selected.has(event.id)||!Object.hasOwn(state.progress||{},event.id))continue;
+   inferred.push(event.id);
+   if(inferred.length>=missing)break;
+  }
+  return [...inferred,...stored];
+ }
  function validRecord(r){return plain(r)&&date(r.due)&&(!Object.hasOwn(r,'lastReviewed')||date(r.lastReviewed));}
  function sameItem(a,b){return a&&b&&a.word===b.word&&a.skill===b.skill&&JSON.stringify(a.variants)===JSON.stringify(b.variants);}
  function legacy(raw,words,bank,oldBank){
@@ -21,7 +45,7 @@
   for(const [id,r] of Object.entries(plain(raw.abilities)?raw.abilities:{}))if(same.has(id)&&plain(r)&&validRecord(r.memory)&&integer(r.attempts)>0&&typeof r.lastCorrect==='boolean')out.skills[id]={...r.memory,attempts:r.attempts,correct:Math.min(r.attempts,integer(r.correct)),firstCorrect:r.firstCorrect===true,lastCorrect:r.lastCorrect,lastRating:r.lastCorrect?'good':'again'};
   out.evidence=(Array.isArray(raw.evidence)?raw.evidence:[]).flatMap(e=>{if(!plain(e))return [];if(e.kind==='ability')return same.has(e.id)?[e]:[];const id=mapId(e.id);return id?[{...e,id}]:[];});
   out.timings=Array.isArray(raw.timings)?raw.timings:[];
-  for(const [d,r] of Object.entries(plain(raw.daily)?raw.daily:{}))if(day(d)&&plain(r))out.daily[d]={new:integer(r.new),reviews:Math.max(integer(r.new),integer(r.reviews))};
+  for(const [d,r] of Object.entries(plain(raw.daily)?raw.daily:{}))if(day(d)&&plain(r))out.daily[d]=dailyRecord(r);
   out.goal=cap(raw.prefs.goal,[10,15,20,30,40],20);out.budget=cap(raw.prefs.budgetMinutes,[10,20,30,45,60],30);
   // Preserve completed match facts. ID changes only for the original lowercase word keys.
   const task=id=>typeof id==='string'&&id.startsWith('word:')&&mapId(id.slice(5))?'word:'+mapId(id.slice(5)):id;
@@ -36,7 +60,7 @@
   out.progress=dict(raw.progress);out.skills=dict(raw.skills);out.known=dict(raw.known);out.daily=dict(raw.daily);
   for(const [id,r] of Object.entries(out.progress))if(!validRecord(r))delete out.progress[id];
   for(const [id,r] of Object.entries(out.skills))if(!validRecord(r))delete out.skills[id];
-  for(const [d,r] of Object.entries(out.daily))if(!day(d)||!plain(r))delete out.daily[d];else out.daily[d]={new:integer(r.new),reviews:Math.max(integer(r.new),integer(r.reviews))};
+  for(const [d,r] of Object.entries(out.daily))if(!day(d)||!plain(r))delete out.daily[d];else out.daily[d]=dailyRecord(r);
   out.timings=Array.isArray(raw.timings)?raw.timings:[];out.savedWords=Array.isArray(raw.savedWords)?raw.savedWords:[];
   out.goal=cap(raw.goal,[10,15,20,30,40],20);out.budget=cap(raw.budget,[10,20,30,45,60],30);
   return out;
@@ -50,5 +74,5 @@
  }
  function decode(raw,words,bank,oldBank){const payload=plain(raw)&&raw.format==='word-world-backup'&&raw.version===1?raw.state:raw;if(payload?.schema===3)return {state:legacy(payload,words,bank,oldBank),legacy:payload};const state=current(payload);const archive=plain(raw?.legacy)&&raw.legacy.schema===3?raw.legacy:null;return {state,legacy:archive};}
  function encode(state,legacyRaw=null){let legacyData=null;try{const v=JSON.parse(legacyRaw||'null');if(plain(v)&&v.schema===3)legacyData=v;}catch{}return {format:'word-world-backup',version:1,exportedAt:new Date().toISOString(),state,...(legacyData?{legacy:legacyData}:{})};}
- return {KEY,LEGACY_KEY,defaults,load,current,legacy,decode,encode,sameItem};
+ return {KEY,LEGACY_KEY,defaults,load,current,legacy,decode,encode,sameItem,newWordsOn};
 });

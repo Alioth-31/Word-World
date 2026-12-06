@@ -87,3 +87,39 @@ body{background:#e7edf7;color:#18263c}.app{background:#f5f7fb;max-width:600px;pa
 /* @include app/styles/football-core.css */
 
 /* @include app/styles/vocabulary-size.css */
+/* @include app/styles/app-update.css */
+
+.ww-pronunciation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0;
+}
+.ww-pronunciation button {
+  min-height: 44px;
+  padding: 7px 12px;
+  border: 1px solid #cbd8df;
+  border-radius: 8px;
+  background: #fff;
+  color: #264c61;
+  font: inherit;
+  font-size: .875rem;
+}
+.ww-pronunciation button[data-playing] {
+  background: #e6eef3;
+}
+.ww-pronunciation-status {
+  flex-basis: 100%;
+  margin: 0;
+  color: #3d5260;
+  font-size: .875rem;
+  line-height: 1.45;
+}
+.ww-pronunciation-status:empty {
+  flex-basis: 0;
+  width: 0;
+}
+.ww-pronunciation-status[data-state='error'] {
+  color: #8e392f;
+}

@@ -29,6 +29,10 @@ Use the same release key for the final stable package and future upgrades. A deb
 
 ## Acceptance before stable
 
+The updater reads the latest stable release from GitHub. Publish the final APK as `word-world-<version>.apk` under tag `v<version>`. GitHub supplies the asset length and SHA-256 digest. The app verifies both before inspecting the package ID, version code and signing certificate. Keep the certificate used for 0.6.0 (`4e09ffa541c8e97036d4c07dea0fd40ec5a977fbdd25038dd8f1f5433da7d626`). The Android preparation step applies the updater bridge and its manifest entries each time a native project is generated.
+
+Before publishing, exercise cancellation and retry, the install-source settings prompt, return to the app, and the Android install confirmation. After covering the update path with the stable signing key, check vocabulary assessments, learning records and backups on the upgraded installation.
+
 Record the exact commit, dependency lock, APK checksum and certificate SHA-256. CI additionally installs the APK on an Android emulator, tests offline learning and persisted records, checks an actual versionCode-increasing debug upgrade, and signs/verifies an isolated test release with a disposable CI key. The disposable key is never used for distribution. On physical Android devices verify first launch in airplane mode, vocabulary and practice, delayed review, Word FC, background/force-stop/restart persistence, JSON export/import, file picker/share, text scaling, navigation and upgrade from the signed RC without clearing data. Review bundled third-party notices, attribution and redistribution rights; distribution is noncommercial under the bundled vocabulary terms. Resolve failures before publication.
 
 Version 0.6.0 (code 60002) passed source/browser and emulator validation and the released APK passed signature and checksum verification. For later versions increment the code. Create the release from main using the explicit publish workflow inputs. The workflow tags the verified commit and attaches only the signed APK, checksum and certificate verification record. Never publish the debug or unsigned candidate as stable.

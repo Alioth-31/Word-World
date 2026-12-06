@@ -1,0 +1,188 @@
+/* Shared representation for the offline exam bank and vocabulary contexts. */
+(function(root,factory){
+ const api=factory();
+ if(typeof module==='object'&&module.exports)module.exports=api;
+ else root.WordWorldExamWords=api;
+})(typeof window==='undefined'?null:window,function(){
+ 'use strict';
+ const types=new Set(['reading','cloze','ordering','matching','gap_fill','heading_matching',
+  'translation','translation_sentences','writing']);
+ const labels={cloze:'完形填空',ordering:'阅读 B · 排序',matching:'阅读 B · 匹配',
+  gap_fill:'阅读 B · 选句填空',heading_matching:'阅读 B · 标题匹配',
+  translation:'翻译',translation_sentences:'翻译',writing:'写作'};
+ const basicWords=new Set(('a an the and but or so yet to of in on at by for as from up out it he she we they you '+
+  'i me us him her them its their my your our his this that these those who whom whose which when where what why '+
+  'how be am is are was were been being have has had do does did not no yes can could will would shall should may '+
+  'might must some any all both each more most much many few one two three there here very also only even such '+
+  'than then just about after again among another because before between if into over same still through under whether while with '+
+  'amount back bad big case come day different down far first found give go good group high home last large life like little look low make '+
+  'name need new next now number often old own part people percent person place play point price put question read right say see show since small study '+
+  'take tell thing think time use want water way well work world write year').split(' '));
+ const basicPhrases=new Set(['according to','ought to']);
+
+ function withoutImages(text){
+  return typeof text==='string'?text.replace(/!\[([^\]]*)\]\([^)]*\)/g,'$1')
+   .replace(/<img\b[^>]*>/gi,'').trim():undefined;
+ }
+ function optionsText(options){
+  return options&&Object.fromEntries(Object.entries(options).map(([key,text])=>[key,withoutImages(text)]));
+ }
+ function textPaper(paper){
+  return {year:paper.year,exam:paper.exam,sections:paper.sections.map(section=>({
+   title:section.title,instructions:withoutImages(section.instructions),score:section.score,
+   groups:section.groups.map(group=>({
+    type:group.type,title:withoutImages(group.title),
+    visual:!!group.images?.length||group.questions?.some(q=>q.image||/!\[|<img\b/i.test(q.stem||''))||undefined,
+    passage:Array.isArray(group.passage)?group.passage.map(withoutImages):withoutImages(group.passage),
+    options:optionsText(group.options),order:group.order,
+    questions:(group.questions||[]).map(q=>({
+     number:q.number,score:q.score,stem:withoutImages(q.stem),options:optionsText(q.options),
+     answer:withoutImages(q.answer),explanation:withoutImages(q.explanation)
+    }))
+   }))
+  }))};
+ }
+
+ function clean(text){
+  return text.normalize('NFC').replace(/<\/?u>/gi,'').replace(/<[^>]*>/g,' ')
+   .replace(/\{\{\s*\d+\s*\}\}/g,' ____ ').trim();
+ }
+
+ function groupsOf(paper){
+  let reading=0,writing=0;
+  return paper.sections.flatMap(section=>(section.groups||[]).filter(group=>types.has(group.type)).map(group=>{
+   let title=labels[group.type];
+   if(group.type==='reading')title=(paper.year>=2005?'阅读 A':'阅读理解')+' · Text '+(++reading);
+   if(group.type==='writing'&&paper.year>=2005)title+=' · Part '+(++writing===1?'A':'B');
+   return {...group,heading:title,instructions:section.instructions};
+  }));
+ }
+
+ function parts(paper,year){
+  if(paper?.year!==year||paper.exam!==(year<2010?'英语':'英语一')||!Array.isArray(paper.sections)){
+   throw Error('Unexpected exam paper: '+year);
+  }
+  const result=[];
+  for(const [index,group] of groupsOf(paper).entries()){
+    const add=(raw,field)=>{
+     if(typeof raw!=='string')return;
+     const text=clean(raw);
+     if(text&&/[a-z]/i.test(text)&&!/[\u3400-\u9fff]/.test(text)){
+      result.push({type:group.type,document:index+1,field,text});
+     }
+    };
+    const body=Array.isArray(group.passage)?group.passage:[group.passage];
+    const fills=group.type==='cloze'?new Map(group.questions.map(q=>[q.number,q.options?.[q.answer]])):null;
+    for(const text of body){
+     if(fills&&typeof text==='string'){
+      add(text.replace(/\{\{\s*(\d+)\s*\}\}/g,(blank,n)=>fills.get(Number(n))||blank),'body');
+     }else add(text,'body');
+    }
+    Object.values(group.options||{}).forEach(text=>add(text,'option'));
+    for(const q of group.questions||[]){
+     add(q.stem,'stem');
+     Object.entries(q.options||{}).forEach(([letter,text])=>add(text,letter===q.answer?'answer':'option'));
+    }
+  }
+  return result;
+ }
+
+ function name(year){return year<2010?String(year):year+'-1';}
+
+ function excerpt(rows,reference){
+  const [,index,from,to,start,end]=reference;
+  const text=rows[index]?.text;
+  if(!text||from<0||from>start||start>=end||end>to||to>text.length)return null;
+  return {before:text.slice(from,start),target:text.slice(start,end),after:text.slice(end,to)};
+ }
+
+ function choices(group,question){
+  const options=question.options||group.options;
+  return options&&Object.keys(options).length?options:null;
+ }
+ function score(group,answers={}){
+  const result={correct:0,answered:0,total:0};
+  for(const question of group.questions){
+   const options=choices(group,question);
+   if(!options)continue;
+   result.total++;
+   const answer=answers[question.number];
+   if(!Object.hasOwn(options,answer))continue;
+   result.answered++;
+   if(answer===question.answer)result.correct++;
+  }
+  return result;
+ }
+
+ function rankEvidence(rank){
+  return Number.isFinite(rank)&&rank>0?Math.max(0,1-Math.log1p(rank/165)/Math.log1p(5538/165)):0;
+ }
+
+ function rankVocabulary(vocabulary,lookup,passageSize=440){
+  const limit=Math.min(28,Math.max(8,Math.round(passageSize/20)+2));
+  const ranked=Object.entries(vocabulary).map(([id,match])=>{
+   const info=lookup(id)||{},exam=info.exam;
+   const phrase=id.includes(' ');
+   const basic=basicWords.has(id.toLowerCase())||basicPhrases.has(id)||(!phrase&&['A1','A2'].includes(info.cefr));
+   const relevant=match.body>0||match.stem>=2;
+   if(basic||!relevant)return null;
+   const passageWeight=match.body?0.03+0.18*Math.min(1,Math.log2(match.body)/2.4):0;
+   const questionWeight=match.body&&(match.stem||match.answer)?0.13:0;
+   const frequency=rankEvidence(exam?.rank);
+   const importance=info.importance?rankEvidence(info.importance):0.65*frequency;
+   const expression=phrase?0.16:0;
+   const proficiency=['B2','C1','C2'].includes(info.cefr)?0.05:0;
+   const priority=0.25*frequency+0.23*importance+0.07*(exam?.years||0)/16+passageWeight+questionWeight
+    +expression+proficiency-(match.direct?0:0.05);
+   return priority>=(phrase?0.29:0.32)?{id,match,info,priority,phrase}:null;
+  }).filter(Boolean).sort((a,b)=>b.priority-a.priority||a.id.localeCompare(b.id,'en'));
+  const phrases=ranked.filter(item=>item.phrase).slice(0,Math.min(6,Math.ceil(limit/4)));
+  return [...phrases,...ranked.filter(item=>!item.phrase).slice(0,limit-phrases.length)];
+ }
+
+ function createLibrary(bank,index){
+  const papers=new Map(bank.papers.map(paper=>[paper.year,paper]));
+  const cached=new Map();
+  function references(word,groupKey){
+   const refs=Object.hasOwn(index.entries,word)?index.entries[word][1]:[];
+   const selected=Object.hasOwn(bank.vocabulary[groupKey]||{},word)?bank.vocabulary[groupKey][word].ref:null;
+   return selected?[selected,...refs.filter(ref=>ref[0]!==selected[0]||ref[1]!==selected[1])].slice(0,2):refs;
+  }
+  function context(word,alternative=0,groupKey){
+   const ref=references(word,groupKey)[alternative];
+   if(!ref)return null;
+   const year=ref[0];
+   if(!cached.has(year))cached.set(year,parts(papers.get(year),year));
+   return excerpt(cached.get(year),ref);
+  }
+  function groups(year){
+   const paper=papers.get(year);
+   return paper?groupsOf(paper).map((group,i)=>{
+    const key=year+':'+(i+1);
+    const vocabulary=bank.vocabulary[key]||{};
+    return {...group,key,title:group.heading,vocabulary,words:Object.keys(vocabulary)};
+   }):[];
+  }
+  function normalise(raw){
+   const records={};
+   for(const year of papers.keys()){
+    for(const group of groups(year)){
+     const existing=raw?.[group.key];
+     if(!existing||typeof existing!=='object')continue;
+     const answers={};
+     for(const q of group.questions){
+      const value=existing.answers?.[q.number],options=choices(group,q);
+      if(typeof value==='string'&&(options?Object.hasOwn(options,value):value.trim())){
+       answers[q.number]=value.slice(0,2000);
+      }
+     }
+     if(Object.keys(answers).length||existing.checked===true)records[group.key]={answers,checked:existing.checked===true};
+    }
+   }
+   return records;
+  }
+  return {years:[...papers.keys()].sort((a,b)=>b-a),groups,references,context,normalise};
+ }
+
+ return {parts,name,excerpt,textPaper,createLibrary,choices,score,rankVocabulary};
+});

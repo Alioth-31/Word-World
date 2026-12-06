@@ -2,7 +2,7 @@
 
 **A passage-first, offline English learning system.**
 
-`0.6.0` · Stable release · [Download APK](https://github.com/Alioth-31/Word-World/releases/tag/v0.6.0) · [Changelog](CHANGELOG.md) · [Release policy](docs/RELEASES.md)
+This source branch tracks `0.7.0-alpha.1`. The published stable version is `0.6.0`. [Download APK](https://github.com/Alioth-31/Word-World/releases/tag/v0.6.0) · [Changelog](CHANGELOG.md) · [Release policy](docs/RELEASES.md)
 
 [简体中文](README.md) | English
 
@@ -24,11 +24,11 @@ flowchart LR
 
 | Area | Features |
 | --- | --- |
-| Dictionary | Complete 5,530-entry postgraduate vocabulary dataset with preserved rankings, definitions, IPA and frequency statistics, plus original supplementary entries |
-| Passage and usage practice | Retrieval, reading comprehension, sentence structure, collocations, translation and writing self-check; local passage import |
+| Dictionary and study cards | Complete 5,530-entry base vocabulary with supplementary entries, exam context, pronunciation, and a replay of today's new words. Selected text can be bookmarked in study cards |
+| Exam and usage practice | 28 bundled textual exams with selection lookup and bookmarks, plus reading, sentence structure, collocations, translation and writing self-check |
 | Memory scheduling | Independent implementation of published FSRS-4.5 long-term equations; separates first attempts, immediate repair, delayed recall and transfer |
 | Adaptive planning | Daily capacity, review-load forecast, exam deadline and weekly adjustment |
-| Vocabulary screening | General English, 40/80 items, 0–20,000 reference word families; an uncalibrated pilot rather than a standardized score |
+| Vocabulary screening | Adaptive general English test with a first-response timer, estimates in 100-word-family increments, and a 0–20,000 word-family reference scale |
 | Word FC | Learning-driven matches, player collection, lineup, club customization and seasons; football is integral |
 
 ## Run and build
@@ -42,7 +42,7 @@ npm run preview
 
 Open `output/preview.html`. The Android web bundle and browser preview use the same generated content from `web/dist/index.html`, with no runtime downloads of vocabulary, fonts or scripts.
 
-Android debug builds require JDK 21, Android SDK 36 and the project dependencies: `npm install`, `npm run build`, then initialize Android with `npm run android:init` on the first build, `npm run android:sync`, and `npm run android:apk`. Windows users can run `build-android.cmd`. See [Android release instructions](docs/ANDROID-RELEASE.md). Physical-device and signed-release verification remain outstanding.
+Android debug builds require JDK 21, Android SDK 36 and the project dependencies. Run `npm ci` and `npm run build`, initialize Android with `npm run android:init` on the first build, then run `npm run android:sync` and `npm run android:apk`. Windows users can run `build-android.cmd`. The published 0.6.0 APK was signed and tested on an Android 35 emulator. Physical-device coverage remains limited. [Android release instructions](docs/ANDROID-RELEASE.md)
 
 ## Local data and upgrades
 
@@ -54,4 +54,4 @@ When upgrading from `0.6.0-beta.1`, an existing legacy save is migrated if no cu
 
 ## Source layout
 
-`web/` is the sole default runtime and distribution entry. `app/data/` retains the complete dictionary and statistical assets; other `app/` files and related historical tests remain a frozen compatibility baseline, not part of the new Android or browser build. See [architecture](docs/ARCHITECTURE.md). Distribution includes derived examination counts and original practice passages, not authentic exam text. Third-party vocabulary remains noncommercial; assessment calibration and long-term learning-effect validation remain open.
+`web/` is the sole default runtime and distribution entry. `app/data/` retains the complete base vocabulary and statistical assets. Other `app/` files and historical tests serve as a compatibility baseline. The development source includes textual exams, the vocabulary index, and dictionary senses under their respective terms. Assessment calibration and long-term learning-effect validation remain open. [Architecture](docs/ARCHITECTURE.md) · [Data and licenses](web/docs/DATA.md)

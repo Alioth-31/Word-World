@@ -26,6 +26,8 @@ Thumbs.db
 local.properties
 *.keystore
 *.jks
+*.p12
+*.pfx
 
 # Local tests and caches
 coverage/
