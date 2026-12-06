@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0-alpha.1 (unreleased)
+
+- Adds an adaptive vocabulary precheck, timed answers, and progress estimates with an uncertainty range.
+- Integrates 28 textual exam papers, vocabulary selected for each passage, and exam context on matching study cards.
+- Adds pronunciation, a replay of today's newly studied words, and local selection bookmarks. Detailed dictionary lookup is available in the library and exam view. Study cards reveal their gloss through the lesson flow.
+- Adds GitHub Releases update checks and an Android download path that checks APK integrity, package identity, version, and signing certificate before opening the installer.
+
 ## 0.6.0
 
 - First stable Android release of the frozen feature set with permanent ID `com.yct.wordworld` and Android version code 60002.

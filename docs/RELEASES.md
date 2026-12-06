@@ -4,7 +4,7 @@ Use Semantic Versioning (`MAJOR.MINOR.PATCH`) independently of data and backup s
 
 | Channel | Purpose | Example |
 | --- | --- | --- |
-| Development | Work on a `dev/*` branch | Unreleased |
+| Alpha | Internal development checkpoint on a `dev/*` branch | `0.7.0-alpha.1` |
 | Beta | Integrated source milestone; incomplete device validation | `0.6.0-beta.2` |
 | RC | Feature freeze; full regression and installation/update tests | `0.6.0-rc.1` |
 | Stable | Verified signed/tagged distribution and upgrade path | `0.6.0` |

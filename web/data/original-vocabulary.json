@@ -873,5 +873,200 @@
     "phonetic": "",
     "example": "The revised procedure yielded better results.",
     "exampleZh": "修订后的流程取得了更好的结果。"
-  }
+  },
+  {
+    "word": "researcher",
+    "meaning": "n. 研究人员；研究者",
+    "example": "The researchers compared results from three surveys.",
+    "exampleZh": "研究人员比较了三项调查的结果。"
+  },
+  {
+    "word": "consumer",
+    "meaning": "n. 消费者；购买或使用商品与服务的人",
+    "example": "Clearer labels can help consumers compare products.",
+    "exampleZh": "更清楚的标签有助于消费者比较商品。"
+  },
+  {
+    "word": "development",
+    "meaning": "n. 发展；开发；事态进展",
+    "example": "The development of public transport takes time.",
+    "exampleZh": "公共交通的发展需要时间。"
+  },
+  {
+    "word": "online",
+    "meaning": "adj. 在线的；网上的；adv. 在网上",
+    "example": "Readers can access the report online.",
+    "exampleZh": "读者可以在网上查阅这份报告。"
+  },
+  {
+    "word": "user",
+    "meaning": "n. 使用者；用户",
+    "example": "The software asks users to choose their own settings.",
+    "exampleZh": "这个软件请用户自行选择设置。"
+  },
+  {
+    "word": "protection",
+    "meaning": "n. 保护；防护；保障",
+    "example": "The new rules provide greater protection for workers.",
+    "exampleZh": "新规定为劳动者提供了更有力的保障。"
+  },
+  {
+    "word": "practice",
+    "meaning": "n. 练习；惯例；实践；v. 练习，从事（美式拼写）",
+    "example": "The school stopped the practice of publishing students’ scores.",
+    "exampleZh": "学校停止了公布学生成绩的做法。"
+  },
+  {
+    "word": "traditional",
+    "meaning": "adj. 传统的；惯常的",
+    "example": "The study compared traditional teaching with online lessons.",
+    "exampleZh": "这项研究比较了传统教学和在线课程。"
+  },
+  {
+    "word": "environmental",
+    "meaning": "adj. 环境的；与环境有关的",
+    "example": "The council reviewed the environmental impact of the project.",
+    "exampleZh": "市政委员会审查了该项目对环境的影响。"
+  },
+  {
+    "word": "emotional",
+    "meaning": "adj. 情感的；情绪的；感情强烈的",
+    "example": "Children need emotional support as well as practical help.",
+    "exampleZh": "孩子既需要情感支持，也需要实际帮助。"
+  },
+  {
+    "word": "happiness",
+    "meaning": "n. 幸福；快乐；满足感",
+    "example": "The survey asked people what contributed to their happiness.",
+    "exampleZh": "调查询问人们什么给他们带来了幸福感。"
+  },
+  {
+    "word": "broadband",
+    "meaning": "n. 宽带；宽带互联网接入",
+    "example": "Remote villages still lack reliable broadband.",
+    "exampleZh": "偏远村庄仍缺少可靠的宽带接入。"
+  },
+  {
+    "word": "typically",
+    "meaning": "adv. 通常；典型地",
+    "example": "Plants typically grow more slowly in winter.",
+    "exampleZh": "植物通常在冬季长得更慢。"
+  },
+  {
+    "word": "particularly",
+    "meaning": "adv. 特别；尤其",
+    "example": "The change was particularly helpful to small businesses.",
+    "exampleZh": "这项变化对小企业尤其有帮助。"
+  },
+  {
+    "word": "educational",
+    "meaning": "adj. 教育的；有教育意义的",
+    "example": "The museum offers educational activities for families.",
+    "exampleZh": "博物馆为家庭提供教育活动。"
+  },
+  {
+    "word": "assessment",
+    "meaning": "n. 评估；评价；评估结果",
+    "example": "The hospital completed an assessment of patient needs.",
+    "exampleZh": "医院完成了对患者需求的评估。"
+  },
+  {
+    "word": "workplace",
+    "meaning": "n. 工作场所；职场",
+    "example": "The rules are designed to improve safety in the workplace.",
+    "exampleZh": "这些规定旨在提高工作场所的安全性。"
+  },
+  {
+    "word": "affordable",
+    "meaning": "adj. 价格可负担的；负担得起的",
+    "example": "The scheme aims to provide affordable housing.",
+    "exampleZh": "这项计划旨在提供价格可负担的住房。"
+  },
+  {
+    "word": "organization",
+    "meaning": "n. 组织；机构；组织工作",
+    "example": "The organization represents local teachers.",
+    "exampleZh": "这个组织代表当地教师。"
+  },
+  {
+    "word": "innovative",
+    "meaning": "adj. 创新的；有创意的",
+    "example": "The team developed an innovative way to cut waste.",
+    "exampleZh": "团队想出了一种减少浪费的新方法。"
+  },
+  {
+    "word": "sustainability",
+    "meaning": "n. 可持续性；维持长期发展的能力",
+    "example": "The company published a report on the sustainability of its supply chain.",
+    "exampleZh": "这家公司发布了一份关于其供应链可持续性的报告。"
+  },
+  {
+    "word": "regulatory",
+    "meaning": "adj. 监管的；规章制度的",
+    "example": "Regulatory changes affect how banks report their risks.",
+    "exampleZh": "监管规则的变化影响银行报告风险的方式。"
+  },
+  {
+    "word": "policymaker",
+    "meaning": "n. 政策制定者；参与制定公共政策的人",
+    "example": "Policymakers used the survey to guide their decisions.",
+    "exampleZh": "政策制定者用这项调查来辅助决策。"
+  },
+  {
+    "word": "long-term",
+    "meaning": "adj. 长期的；涉及较长一段时间的",
+    "example": "The study measured the long-term effects of the policy.",
+    "exampleZh": "这项研究衡量了该政策的长期影响。"
+  },
+  {"word":"account for","meaning":"解释……的原因；占（比例）"},
+  {"word":"take into account","meaning":"把……考虑进去"},
+  {"word":"give rise to","meaning":"引发；导致"},
+  {"word":"contribute to","meaning":"促成；是……的成因之一"},
+  {"word":"stem from","meaning":"源于；起因于"},
+  {"word":"lead to","meaning":"导致；通向"},
+  {"word":"result in","meaning":"导致；造成（后接结果）"},
+  {"word":"result from","meaning":"由……造成（后接原因）"},
+  {"word":"subject to","meaning":"受……约束；有待……；易受……影响"},
+  {"word":"in response to","meaning":"回应……；因应……"},
+  {"word":"in terms of","meaning":"就……而言；从……方面看"},
+  {"word":"at the expense of","meaning":"以牺牲……为代价"},
+  {"word":"by contrast","meaning":"相比之下；相反"},
+  {"word":"on the grounds that","meaning":"理由是……；基于……这一理由"},
+  {"word":"with respect to","meaning":"关于；就……而言"},
+  {"word":"in the face of","meaning":"面对……；在……面前"},
+  {"word":"as a result","meaning":"因此；结果是"},
+  {"word":"rely on","meaning":"依靠；依赖"},
+  {"word":"benefit from","meaning":"从……获益"},
+  {"word":"appeal to","meaning":"吸引；向……呼吁"},
+  {"word":"point out","meaning":"指出"},
+  {"word":"regardless of","meaning":"不管；不顾"},
+  {"word":"engage in","meaning":"参与；从事"},
+  {"word":"cope with","meaning":"应对；设法处理"},
+  {"word":"draw on","meaning":"利用；借鉴（经验、知识或资源）"},
+  {"word":"carry out","meaning":"实施；执行"},
+  {"word":"in the long run","meaning":"从长远来看"},
+  {"word":"take on","meaning":"承担；呈现；雇用"},
+  {"word":"access to","meaning":"接触、使用或获得……的机会"},
+  {"word":"impact on","meaning":"对……的影响；对……产生影响"},
+  {"word":"call for","meaning":"要求；呼吁；需要"},
+  {"word":"draw a conclusion","meaning":"得出结论"},
+  {"word":"social media","meaning":"社交媒体"},
+  {"word":"public policy","meaning":"公共政策"},
+  {"word":"legal action","meaning":"法律行动；诉讼"},
+  {"word":"artificial intelligence","meaning":"人工智能"},
+  {"word":"economic growth","meaning":"经济增长"},
+  {"word":"carbon emissions","meaning":"碳排放"},
+  {"word":"emotional literacy","meaning":"情绪素养；识别、表达及理解情绪的能力"},
+  {"word":"historical record","meaning":"历史记录；史料"},
+  {"word":"climate change","meaning":"气候变化"},
+  {"word":"peer review","meaning":"同行评审"},
+  {"word":"streaming service","meaning":"流媒体服务"},
+  {"word":"intellectual property","meaning":"知识产权"},
+  {"word":"private sector","meaning":"私营部门；非政府部门"},
+  {"word":"public health","meaning":"公共卫生"},
+  {"word":"law enforcement","meaning":"执法；执法部门"},
+  {"word":"energy use","meaning":"能源使用；能源消耗"},
+  {"word":"digital piracy","meaning":"数字盗版；未经授权传播或使用数字内容"},
+  {"word":"illegal streaming","meaning":"未经授权的流媒体播放或传播"},
+  {"word":"streaming services","meaning":"流媒体播放服务"}
 ]

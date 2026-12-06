@@ -3,7 +3,6 @@ Word World third-party data notices
 The MIT License applies to original application code and original example sentences.
 The bundled 5,530-word vocabulary dataset is licensed under CC BY-NC-SA 4.0;
 see app/data/LICENSE-CC-BY-NC-SA-4.0.txt and docs/DATA.md.
-The original upstream exam/news passages and examples are not bundled.
 Third-party datasets may use different terms. In particular:
 
 NETEMVocabulary (https://github.com/exam-data/NETEMVocabulary)
@@ -13,8 +12,16 @@ CETVocabulary (https://github.com/exam-data/CETVocabulary)
 Data license: CC BY-NC-SA 4.0. Used for exam overlap tags.
 
 structured-kaoyan-english (https://github.com/LIziak112/structured-kaoyan-english)
-Used for aggregate exam-word occurrence counts. Some original exam and educational materials
-may carry third-party rights; the source's licensing declarations do not supersede such rights.
+Source of the bundled textual exam papers and aggregate exam-word occurrence counts.
+The source declares separate terms for exam questions and explanations:
+https://github.com/LIziak112/structured-kaoyan-english/blob/ce0e9ac7c48e74738ffaeb04ff7033e69ea314c9/LICENSE.md
+解析整理自网络公开教辅资料，著作权归原作者或出版方所有，按上游 CC BY-NC 4.0 声明使用。
+https://creativecommons.org/licenses/by-nc/4.0/
+
+Princeton WordNet, Release 3.0 (Princeton University), and Chinese Open
+Wordnet (Francis Bond and Shan Wang, 2013–2014) provide dictionary senses and
+Chinese synonyms for selected Word World and examination terms. The bundled
+index derives from their data. See web/data/WORDNET-LICENSES.txt for notices.
 
 License URL: https://creativecommons.org/licenses/by-nc-sa/4.0/
 For full attribution and other dependencies see docs/DATA.md in the source repository.

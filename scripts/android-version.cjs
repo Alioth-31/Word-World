@@ -4,9 +4,11 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const pkg = require('../package.json');
 const cap = require('../capacitor.config.json');
+const { prepareAndroidUpdater } = require('./android-update.cjs');
+const { prepareAndroidSpeech } = require('./android-speech.cjs');
 
 function applyVersion(source, version, code, appId) {
-  if (!/^\d+\.\d+\.\d+(?:-(?:beta|rc)\.\d+)?$/.test(version) ||
+  if (!/^\d+\.\d+\.\d+(?:-(?:alpha|beta|rc)\.\d+)?$/.test(version) ||
       !Number.isInteger(code) || code < 1 || code > 2100000000) {
     throw new Error('Invalid Android version metadata');
   }
@@ -25,6 +27,9 @@ function applyVersion(source, version, code, appId) {
 function main() {
   const file = path.join(root, 'android/app/build.gradle');
   fs.writeFileSync(file, applyVersion(fs.readFileSync(file, 'utf8'), pkg.version, pkg.androidVersionCode, cap.appId));
+  const mainSource = path.join(root, 'android/app/src/main');
+  prepareAndroidUpdater(mainSource, cap.appId);
+  prepareAndroidSpeech(mainSource, cap.appId);
   const notices = path.join(root, 'web/dist/notices');
   fs.mkdirSync(notices, { recursive: true });
   for (const [source, name] of [
@@ -32,6 +37,7 @@ function main() {
     ['app/THIRD_PARTY.txt', 'VOCABULARY-NOTICES.txt'],
     ['app/data/LICENSE-CC-BY-NC-SA-4.0.txt', 'CC-BY-NC-SA-4.0.txt'],
     ['web/app/assets/LICENSES.txt', 'ASSET-LICENSES.txt'],
+    ['web/data/WORDNET-LICENSES.txt', 'WORDNET-LICENSES.txt'],
     ['web/docs/DATA.md', 'CURRENT-DATA.md'],
     ['docs/DATA.md', 'SOURCE-DATA.md'],
     ['web/docs/VOCABULARY-SIZE.md', 'VOCABULARY-SIZE.md']

@@ -49,7 +49,7 @@ node scripts/prepare-data.cjs --offline
 
 统计区分大小写归一后的直接词形匹配与唯一候选规则推断（大小写有独立词条时按原拼写匹配）。词组在同一段内匹配，允许与组成词的计数重叠。规则推断仅处理词库中未直接命中的词形，存在歧义时不归并；不等同于经过词性和义项消歧的词元统计。两个排名均按正数频次降序、相同次数并列，未观察到的词排名为 null，逐年计数存为 [直接匹配次数, 推断次数]。
 
-当前结果包含 38,035 个正文英文词形，其中 26,674 次直接匹配、6,686 次规则推断、4,675 次未匹配；另有 20 次重叠词组匹配。仓库只保存派生计数，不分发试卷或解析原文。该统计已通过独立离线资源接入词库和新词排序；不替换 V2 综合重要性公式。
+当前结果包含 38,035 个正文英文词形，其中 26,674 次直接匹配、6,686 次规则推断、4,675 次未匹配，另有 20 次重叠词组匹配。词频文件保存派生计数，应用用它支持词库和新词排序。历年真题及词卡使用[独立题库资产](../web/docs/DATA.md)。
 
 复算方法：将 [语料仓库固定版本](https://github.com/LIziak112/structured-kaoyan-english/tree/ce0e9ac7c48e74738ffaeb04ff7033e69ea314c9) 放入本地 `sources/structured-kaoyan-english`，运行 `npm run data:exam1`。也可传入其他本地语料目录：`npm run data:exam1 -- /path/to/corpus`。脚本逐份验证文件内容的 Git blob SHA-1 后才统计，若来源版本或正文结构变化则停止。上游为非官方结构化数据，可能存在录入错漏。
 
@@ -67,7 +67,7 @@ node scripts/prepare-data.cjs --offline
 |---|---|---|
 | [NETEMVocabulary](https://github.com/exam-data/NETEMVocabulary) | 考研词表与释义 | CC BY-NC-SA 4.0，需核对上游版权与署名要求 |
 | [CETVocabulary](https://github.com/exam-data/CETVocabulary) | 四六级重合标签 | CC BY-NC-SA 4.0，需核对上游版权与署名要求 |
-| [structured-kaoyan-english](https://github.com/LIziak112/structured-kaoyan-english) | 英语（一）正文词频统计 | 可能包含另有版权的考试材料；仓库声明不等于原权利人授权 |
+| [structured-kaoyan-english](https://github.com/LIziak112/structured-kaoyan-english) | 英语一词频、历年文字题库与词卡原句 | 解析按上游 CC BY-NC 4.0 声明使用，归原作者或出版方；原试题权利以权利人声明为准 |
 | [ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs) | 间隔复习调度 | MIT |
 | [Capacitor](https://github.com/ionic-team/capacitor) | Android 应用容器 | MIT |
 | [esbuild](https://github.com/evanw/esbuild) | JavaScript 构建 | MIT |

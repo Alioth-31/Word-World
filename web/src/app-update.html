@@ -1,0 +1,32 @@
+<template id="app-update-about-template">
+ <details class="ww11-settings" id="app-update-about">
+  <summary>关于 Word World</summary>
+  <p class="caption">当前版本 <span id="app-update-version">{{mode:version}}</span></p>
+  <button class="ww-destination" type="button" id="app-update-check">检查更新</button>
+ </details>
+</template>
+<aside class="app-update-reminder" id="app-update-reminder" aria-label="版本更新" hidden>
+ <button type="button" id="app-update-details"></button>
+ <button type="button" id="app-update-remind-later">稍后</button>
+</aside>
+<dialog id="app-update-dialog" class="app-update-dialog" aria-labelledby="app-update-title">
+ <header>
+  <h2 id="app-update-title">软件更新</h2>
+  <button type="button" id="app-update-close" aria-label="关闭软件更新">×</button>
+ </header>
+ <p id="app-update-status" role="status"></p>
+ <div id="app-update-release" hidden>
+  <p id="app-update-size"></p>
+  <details id="app-update-notes-panel" open>
+   <summary>更新日志</summary>
+   <p id="app-update-notes"></p>
+  </details>
+ </div>
+ <progress id="app-update-progress" aria-label="安装包下载进度" max="100" value="0" hidden></progress>
+ <div class="app-update-actions">
+  <button type="button" id="app-update-action" hidden></button>
+  <button type="button" id="app-update-cancel" hidden>取消下载</button>
+  <button type="button" id="app-update-later" hidden>稍后提醒</button>
+  <a id="app-update-link" target="_blank" rel="noopener noreferrer" hidden>查看发行页</a>
+ </div>
+</dialog>

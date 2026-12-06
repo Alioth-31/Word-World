@@ -3,6 +3,12 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { applyVersion } = require('../scripts/android-version.cjs');
 const source = 'defaultConfig {\n    applicationId "com.yct.wordworld"\n    versionCode 1\n    versionName "1.0"\n}\n';
+test('current package version can be applied to Android', () => {
+  const { version, androidVersionCode } = require('../package.json');
+  const result = applyVersion(source, version, androidVersionCode, 'com.yct.wordworld');
+  assert.ok(result.includes('versionName "' + version + '"'));
+  assert.ok(result.includes('versionCode ' + androidVersionCode));
+});
 test('generated native version matches the product version', () => {
   const result = applyVersion(source, '0.6.0-rc.1', 60001, 'com.yct.wordworld');
   assert.match(result, /versionCode 60001/);

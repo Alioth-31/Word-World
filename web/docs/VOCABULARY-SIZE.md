@@ -4,12 +4,17 @@
 
 The test is independent of the NETEM/考研 corpus, word reviews, skill reviews, FSRS, match rewards and daily target counters. It measures written receptive form–meaning knowledge by asking for one Chinese definition of an English headword. It does not test production, listening, all meanings or all derivatives. The result is an approximate word-family estimate within a 20,000-family reference population, not a number of distinct word forms, an official VST score, a CEFR placement or an exam score.
 
-The model follows the frequency-stratified design of Nation & Beglar's Vocabulary Size Test, but uses an original bilingual item bank. LexTALE's recognition score and WordFAM familiarity ratings were reviewed as alternative quick measures; neither is a direct substitute for a meaning-based size estimate. The pilot bank includes four items per 1,000-family band; quick forms A and B use disjoint two-item subsets per band, and the full form uses all four. Order of items within each round and order of options are shuffled and persisted. Forms are not empirically equated. Full or repeated testing may reuse previously seen items. No correctness feedback is provided during testing. Sessions resume at the next unanswered question, including after close or reload; incomplete sessions do not create results. Completed summaries retain the latest 30 assessments.
+The pilot uses 200 original bilingual items, ten in each of 20 BNC/COCA frequency bands. Eight optional familiarity prompts choose the first formal item's band. The model uses evidence from formal meaning choices alone. Each pretest band contributes at most two prompts, which leaves questions in every band for the formal test.
+
+The formal phase starts with coverage of all 20 bands. It then chooses questions that are expected to reduce uncertainty while capping the difference in sample counts across available bands. Quick mode takes 28–52 formal questions and deep mode takes 48–100. After a quick test, a learner whose interval still exceeds the deep mode target can continue with the same answers. The first 12 answers are collected before showing a point estimate. Items and option order persist when a session resumes, including sessions from the previous adaptive bank. Learners can revise earlier responses and review the bilingual answers after submitting a report. Some reviewed items use “没有正确答案” as a correct choice or as a distractor. The latest 30 results are retained, and the prior result's words are deprioritized when sampling a new session. Version 0.6 reports and in-progress fixed forms retain their original scoring.
+
+Each new formal question shows a 15-second countdown and switches to elapsed overtime at zero. Active time pauses when the test closes or the app moves to the background. The report uses first responses for median time, median time on correct answers and the share answered within 15 seconds. The vocabulary estimate uses the submitted meaning evidence.
 
 ## Data and provenance
 
 - Paul Nation, BNC/COCA word-family lists, `basewords_130/basewrd1.txt` through `basewrd20.txt`, mirrored in https://github.com/colinfang/word-freq (main, retrieved 2026-11-30). The upstream resources page specifies Creative Commons Attribution-ShareAlike 4.0 or GPL as appropriate; the vocabulary data attribution is retained under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/. Upstream: https://www.wgtn.ac.nz/lals/resources/paul-nations-resources and https://www.wgtn.ac.nz/lals/resources/paul-nations-resources/vocabulary-lists .
 - Headword candidates were obtained from each of the 20 actual list files using a deterministic pseudorandom draw of nine uppercase ASCII headwords per band (LCG seed = band × 20173). Four were selected from each candidate set for unambiguous bilingual item writing; therefore the final bank is a curated stratified sample, not a strictly random population sample. The derived band/word bank is attributed to Nation and shared CC BY-SA 4.0. Chinese glosses and distractors are original Word World test material, not copied from the published VST. Canonical data: `app/js/vocabulary-size-data.js`.
+- The expanded bank adds six headwords per band drawn from a separate seeded sample of 36 candidates per band (Python random seed = 648371 + band). Every selected headword was checked against the corresponding source file at mirror commit `5aad988f6cacc6392ba23843c1b484c72a447e7b`, with the blob IDs below. The new bilingual choices are original and the expanded file carries the same attribution. Canonical additions are in `app/js/vocabulary-size-extra-data.js`.
 - File blob SHAs in band order:
 ```
 3042d54f46850087c76c92e93931cf17e9214b4f
@@ -36,9 +41,24 @@ cfde842737035ff6918292a05e9d5d08a7e3c842
 
 ## Estimator
 
-For N items, C correct answers, W incorrect selections, U skipped/unknown responses, C+W+U=N. Raw extrapolation is 20,000 C/N. The adjusted estimate is clamp(20,000(C-W/3)/N, 0, 20,000), rounded to the nearest 500. This is a project-specific correction for uniform random four-option guesses (a guess has expected score 0); it is not the standard VST scoring rule. Partial knowledge, answer elimination, item ambiguity, and deliberate skipping can violate this assumption. All bands have the same sample size. The result shows raw section accuracy and an indicative model sampling range using Hoeffding's bound, ±20,000(4/3)sqrt(log(40)/(2N)), under independent representative sampling assumptions, clipped to [0,20,000] and rounded outward. Because the actual bank is curated, the range is not an empirical 95% confidence interval and does not capture selection or measurement bias. The data are not suitable for high-stakes use.
+The model averages over two kinds of knowledge profiles. In the first, a logistic curve describes how mastery declines across the 20 bands. In the second, seven frequency groups can vary independently. A weak frequency prior regularizes the group estimates when observations are sparse. Both models distinguish correct, incorrect, unfamiliar and uncertain responses. A grid of guessing propensities lets the posterior account for chance success on four-choice items. Response rates and priors are pilot assumptions.
 
-Result history is saved separately. The profile exposes the latest result and a formative study suggestion; no global scheduling change or automatic word mastery credit is based on this unvalidated estimate. To integrate into future cold-start planning, first validate the item bank against a published measure, compare quick forms, estimate reliability and item discrimination, and test whether baseline scores predict actual study cost or delayed retrieval.
+The posterior mean of the sum of band mastery probabilities, each weighted by 1,000 families, gives the estimate. Selection maximizes the expected reduction in the variance of that sum subject to the coverage rules. Intervals use posterior variance plus a 550-family allowance for item-bank variation, a normal approximation, and outward rounding to 100 families. The point estimate rounds to the nearest 100 families. The displayed interval and scoring resolution describe the pilot model. Empirical precision and the effects of item wording, familiarity and guessing require learner data.
+
+For stored 0.6 forms, the original estimate is clamp(20,000(C−W/3)/N, 0, 20,000) rounded to 500 families. Here N is the number of items, C the correct count and W the wrong count. The old sampling range uses a Hoeffding bound under representative independent sampling.
+
+## Simulation
+
+Run `node web/scripts/eval-vocabulary-size.cjs 120 82873 quick` or substitute `full` and seed `631997`. An optional final argument is a directory with the previous adaptive implementation and its dependencies. Simulations use eight synthetic profiles, the same word-level responses on shared items, and 960 assessments per row.
+
+| Mode | Seed | Mean absolute error, previous → expanded | Mean interval width, previous → expanded | Coverage, previous → expanded | Mean formal items, previous → expanded |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Quick | 82873 | 950 → 883 | 5,097 → 4,674 | 96.5% → 95.8% | 42.3 → 48.3 |
+| Quick | 631997 | 937 → 837 | 5,088 → 4,682 | 96.7% → 97.1% | 42.2 → 48.6 |
+| Deep | 82873 | 883 → 738 | 4,761 → 3,914 | 96.9% → 95.9% | 68.0 → 99.4 |
+| Deep | 631997 | 863 → 709 | 4,745 → 3,919 | 97.1% → 96.7% | 68.0 → 99.2 |
+
+The irregular-frequency profile had higher error and lower coverage on the first seed, with improvement on the second seed. The simulated gains average across profiles and include the effect of longer sessions. Real learner validation requires representative items and observed response data.
 
 ## Research references
 

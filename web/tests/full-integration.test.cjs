@@ -9,3 +9,17 @@ test('actual bundled dictionary and exam rows are complete; preserve every entry
 test('legacy migration retains case-sensitive IDs, due dates, original evidence and unchanged skill definitions only',()=>{const old={schema:3,progress:{may:record,May:record,march:record,March:record,internet:record},saved:{May:true,internet:true},known:{march:true,other:true},abilities:{same:{attempts:3,correct:2,lastCorrect:true,memory:record},changed:{attempts:1,lastCorrect:true,memory:record}},prefs:{goal:30,budgetMinutes:45},daily:{'2026-11-29':{new:3,reviews:4}},evidence:[{kind:'word',id:'internet'},{kind:'ability',id:'same'},{kind:'ability',id:'changed'}],football:{kit:'away',matches:[{day:'2026-11-29',newDone:['word:internet'],reviewTargets:['word:May'],reviewDone:['word:May']}]}};const words=['may','May','march','March','Internet','other'].map(word=>({word}));const result=M.legacy(old,words,[item,{...item,id:'changed',variants:[]}],[item,{...item,id:'changed'}]);assert.equal(Object.keys(result.progress).length,5);assert.equal(result.progress.Internet.due,due);assert.equal(result.progress.Internet.attempts,4);assert.deepEqual(result.savedWords,['May','Internet']);assert.equal(result.known.other,true);assert.equal(result.skills.same.due,due);assert.equal(result.skills.changed,undefined);assert.equal(result.legacyMigration.archivedSkills,1);assert.equal(result.goal,30);assert.equal(result.budget,45);assert.equal(result.football.matches[0].newDone[0],'word:Internet');assert.deepEqual(result.evidence.map(e=>e.id),['Internet','same']);const decoded=M.decode(M.encode(result,JSON.stringify(old)),words,[item],[item]);assert.deepEqual(decoded.legacy,old);assert.equal(decoded.state.progress.May.due,due);});
 test('migration is idempotent and never overwrites existing current or legacy state',()=>{const old=JSON.stringify({schema:3,progress:{may:record},prefs:{goal:20}}),map=new Map([[M.LEGACY_KEY,old]]);const storage={getItem:k=>map.get(k)||null,setItem:(k,v)=>map.set(k,v)};const words=[{word:'may'}];const a=M.load(storage,words,[],[]);assert.equal(a.source,'legacy');const current=map.get(M.KEY);assert.equal(map.get(M.LEGACY_KEY),old);assert.equal(M.load(storage,words,[],[]).source,'current');assert.equal(map.get(M.KEY),current);map.set(M.KEY,'malformed');assert.equal(M.load(storage,words,[],[]).source,'error');assert.equal(map.get(M.KEY),'malformed');});
 test('fresh state and restored maps do not inherit vocabulary-like object keys',()=>{const state=M.current({...M.defaults(),progress:JSON.parse('{"constructor":{"due":"2026-12-10T00:00:00.000Z"}}')});assert.equal(Object.getPrototypeOf(state.progress),null);assert.equal(state.progress.constructor.due,due);assert.equal(state.progress.toString,undefined);assert.throws(()=>M.decode({schema:3,progress:{}},[],[],[]));});
+test('today’s recap keeps first-learned words separate from regular reviews across restoration',()=>{
+ const when='2026-12-07';
+ const state=M.current({...M.defaults(),progress:{older:record,earlier:record,latest:record},daily:{
+  [when]:{new:2,reviews:4,newWords:['latest','latest']}
+ },evidence:[
+  {kind:'word',id:'older',day:'2026-12-06'},
+  {kind:'word',id:'older',day:when},
+  {kind:'word',id:'earlier',day:when},
+  {kind:'word',id:'latest',day:when},
+ ]});
+ assert.deepEqual(state.daily[when].newWords,['latest']);
+ assert.deepEqual(M.newWordsOn(state,when),['earlier','latest']);
+ assert.deepEqual(M.newWordsOn(state,'2026-12-08'),[]);
+});

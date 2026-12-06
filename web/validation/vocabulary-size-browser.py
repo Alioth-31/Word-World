@@ -1,17 +1,86 @@
 from pathlib import Path
-import os, shutil
+import os
+import re
+import shutil
 from playwright.sync_api import sync_playwright, expect
-root=Path(__file__).resolve().parents[1]
-html=(root/'dist'/'index.html').read_text()
+
+root = Path(__file__).resolve().parents[1]
+html = (root / 'dist' / 'index.html').read_text(encoding='utf-8')
+
 with sync_playwright() as pw:
- b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH') or shutil.which('chromium'),args=['--no-sandbox'])
- for width,height in ((320,568),(390,844),(1024,768)):
-  p=b.new_page(viewport={'width':width,'height':height},offline=True,reduced_motion='reduce');p.set_default_timeout(5000);errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
-  p.evaluate('''()=>{const values=new Map();Object.defineProperty(window,'localStorage',{value:{getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,String(v)),removeItem:k=>values.delete(k)}})}''');p.set_content(html)
-  p.locator('[data-view="profile"]').first.click();p.locator('#vocab-size-open').click();expect(p.locator('#vocab-size-dialog')).to_be_visible();p.locator('.vs-mode').first.click();expect(p.locator('#vocab-size-step')).to_have_text('1 / 40');p.locator('.vs-unknown').click();expect(p.locator('#vocab-size-step')).to_have_text('2 / 40');word=p.locator('.vs-word').inner_text();p.locator('#vocab-size-close').click();expect(p.locator('#navigation-sheet')).to_be_visible();p.locator('#vocab-size-open').click();p.locator('.vs-primary').click();expect(p.locator('.vs-word')).to_have_text(word);assert p.evaluate('JSON.parse(localStorage.getItem(key)).vocabularySize.session.answers.length')==1
-  # Finish through actual UI. Use the correct option for remaining questions.
-  for i in range(1,40):
-   expect(p.locator('#vocab-size-step')).to_have_text(f'{i+1} / 40');idx=p.evaluate('state.vocabularySize.session.items[state.vocabularySize.session.answers.length].order.indexOf(0)');p.locator('.vs-choice').nth(idx).click()
-  expect(p.locator('.vs-score')).to_have_text('19,500');assert p.evaluate('state.vocabularySize.history.length===1 && state.vocabularySize.session===null && Object.keys(state.progress).length===0 && Object.keys(state.skills).length===0');assert p.locator('.vs-band').count()==5
-  p.locator('.vs-primary').click();expect(p.locator('.vs-history-row')).to_have_count(1);p.locator('.vs-mode').first.click();assert p.evaluate('state.vocabularySize.session.form==="B"');p.locator('#vocab-size-close').click();assert not errors,errors;p.close();print('PASS vocabulary size',width,flush=True)
- b.close()
+    browser = pw.chromium.launch(
+        executable_path=os.environ.get('CHROMIUM_PATH') or shutil.which('chromium'),
+        args=['--no-sandbox'],
+    )
+    for width, height in ((320, 568), (390, 844), (1024, 768)):
+        page = browser.new_page(viewport={'width': width, 'height': height}, offline=True, reduced_motion='reduce')
+        page.set_default_timeout(5000)
+        errors = []
+        page.on('pageerror', lambda error: errors.append(str(error)))
+        page.evaluate('''() => {
+          const values = new Map();
+          Object.defineProperty(window, 'localStorage', {value: {
+            getItem: k => values.get(k) ?? null,
+            setItem: (k, v) => values.set(k, String(v)),
+            removeItem: k => values.delete(k)
+          }});
+        }''')
+        page.set_content(html)
+        page.locator('[data-view="profile"]').first.click()
+        page.locator('#vocab-size-open').click()
+        expect(page.locator('#vocab-size-dialog')).to_be_visible()
+        page.locator('.vs-mode').first.click()
+        step = page.locator('#vocab-size-step')
+        expect(step).to_have_text('预检测 1/8')
+        page.get_by_role('button', name='认识', exact=True).click()
+        expect(step).to_have_text('预检测 2/8')
+        page.get_by_role('button', name='跳过预检测').click()
+        expect(step).to_have_text('第 1 题')
+        expect(page.locator('.vs-clock-value')).to_have_text(re.compile(r'^00:1[345]$'))
+
+        word = page.locator('.vs-word')
+        first = word.inner_text()
+        page.locator('.vs-unknown').click()
+        expect(step).to_have_text('第 2 题')
+        expect(page.locator('.vs-question-meta')).to_contain_text('收集作答样本')
+        second = word.inner_text()
+        page.locator('.vs-previous').click()
+        expect(step).to_have_text('第 1 题')
+        expect(word).to_have_text(first)
+        expect(page.locator('.vs-unknown')).to_have_attribute('aria-pressed', 'true')
+        expect(page.locator('.vs-clock')).to_have_count(0)
+        page.locator('.vs-unsure').click()
+        expect(step).to_have_text('第 2 题')
+        page.locator('#vocab-size-close').click()
+        expect(page.locator('#navigation-sheet')).to_be_visible()
+        page.locator('#vocab-size-open').click()
+        page.get_by_role('button', name=re.compile('继续检测')).click()
+        expect(word).to_have_text(second)
+        assert page.evaluate('JSON.parse(localStorage.getItem(key)).vocabularySize.session.answers[0]') == -2
+
+        max_items = page.evaluate('WordWorldVocabularySize.limits.quick.max')
+        for index in range(2, max_items + 1):
+            expect(step).to_have_text(re.compile(rf'^(第 {index} 题|完成)$'))
+            if step.inner_text() == '完成':
+                break
+            if index == 13:
+                expect(page.locator('.vs-range')).to_contain_text('估计范围')
+            page.locator('.vs-unknown').click()
+        expect(step).to_have_text('完成')
+        page.get_by_role('button', name='查看检测报告').click()
+        assert 0 <= int(re.match(r'[0-9,]+', page.locator('.vs-score').inner_text()).group().replace(',', '')) < 1000
+        assert page.evaluate('''state.vocabularySize.history.length === 1 && state.vocabularySize.session === null
+          && Object.keys(state.progress).length === 0 && Object.keys(state.skills).length === 0''')
+        expect(page.locator('.vs-band')).to_have_count(5)
+        expect(page.locator('.vs-timing')).to_contain_text('首答中位用时')
+        page.get_by_text('查看答案', exact=True).click()
+        expect(page.locator('.vs-review li').first).to_be_visible()
+        page.get_by_role('button', name='返回检测记录').click()
+        expect(page.locator('.vs-history-row')).to_have_count(1)
+        page.locator('.vs-mode').first.click()
+        expect(step).to_have_text('预检测 1/8')
+        page.locator('#vocab-size-close').click()
+        assert not errors, errors
+        page.close()
+        print('PASS vocabulary size', width, flush=True)
+    browser.close()

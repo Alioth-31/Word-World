@@ -1,5 +1,24 @@
 const test=require('node:test'),assert=require('node:assert/strict'),M=require('../app/js/passage-groups.js');
 test('original built-in passages preserve all target forms and valid questions',()=>{for(const g of M.groups){assert.ok(g.label.startsWith('原创训练'));assert.equal(g.source,undefined);assert.ok(g.cards.every(c=>M.occurs(g.text,c.term)));assert.ok(g.options[g.correct]);}});
+test('each 2024–2026 English I reading passage has a linked original study group',()=>{
+ const D=require('../app/js/exam-difficulty.js');
+ const groups=M.groups.filter(g=>g.examReference);
+ assert.deepEqual(groups.slice(0,3).map(g=>g.id),['2025-t1-s2','2024-t2-s6','2025-t3-end']);
+ assert.equal(new Set(groups.map(g=>g.id)).size,12);
+ for(const year of [2024,2025,2026]){
+  const source=M.paperSources[year],yearGroups=D.select(groups,{},String(year));
+  assert.match(source.url,/^https:\/\/(?:kaoyan\.eol\.cn|static\.kaoyan\.cn)\//);
+  assert.ok(source.publisher);
+  assert.deepEqual(yearGroups.map(g=>g.examReference.textNumber),[1,2,3,4]);
+  for(const g of yearGroups){
+   assert.ok(g.translation&&g.explanation);
+   assert.equal(new Set(g.options).size,g.options.length);
+   assert.equal(new Set(g.cards.map(c=>M.norm(c.term))).size,g.cards.length);
+  }
+ }
+ const id=groups.at(-1).id;
+ assert.equal(M.normalize({records:{[id]:{...M.fresh(),drafts:{translation:'草稿'}}}}).records[id].drafts.translation,'草稿');
+});
 test('recall checks exact surface forms, case and punctuation',()=>{const c=M.groups[0].cards[2];assert.equal(M.check(c,'Broadened.'),true);assert.equal(M.check(c,'broaden'),false);assert.equal(M.check(c,''),false);});
 test('import preserves user text and rejects absent terms and duplicates',()=>{const v={title:'Local',text:'This evidence is important for research.',terms:'evidence | 证据'};assert.equal(M.importGroup(v).cards[0].term,'evidence');assert.throws(()=>M.importGroup({...v,terms:'claim | 主张'}));assert.throws(()=>M.importGroup({...v,terms:'evidence | 证据\nEvidence | 证据'}));});
 test('resume before new groups; due reviews before new groups',()=>{let s=M.normalize(null);assert.equal(M.choose(s).id,M.groups[0].id);s.records[M.groups[1].id]=M.fresh();assert.equal(M.choose(s).id,M.groups[1].id);s.records[M.groups[1].id].complete=true;s.records[M.groups[1].id].due=new Date(0).toISOString();assert.equal(M.choose(s).id,M.groups[1].id);});

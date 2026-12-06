@@ -1,7 +1,7 @@
 {
   "name": "word-world",
   "private": true,
-  "version": "0.6.0",
+  "version": "0.7.0-alpha.1",
   "description": "Offline passage-first English learning with adaptive planning and Word FC",
   "type": "commonjs",
   "scripts": {
@@ -38,5 +38,5 @@
   "engines": {
     "node": ">=22"
   },
-  "androidVersionCode": 60002
+  "androidVersionCode": 60003
 }
