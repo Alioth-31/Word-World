@@ -1,5 +1,6 @@
 * text=auto
 /app/data/exam1.js text eol=lf
+*.md text eol=lf
 *.cmd text eol=crlf
 *.bat text eol=crlf
 *.png binary
