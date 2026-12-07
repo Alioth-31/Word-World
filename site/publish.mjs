@@ -31,7 +31,7 @@ async function verifyPublic(manifest, fetchPublic) {
   const response = await fetchPublic(manifest.downloadUrls[0], {
     redirect: 'error',
     cache: 'no-store',
-    signal: AbortSignal.timeout(60_000),
+    signal: AbortSignal.timeout(5 * 60_000),
   })
   if (!response.ok) throw new Error('Public APK download failed with HTTP ' + response.status)
   const hash = createHash('sha256')
