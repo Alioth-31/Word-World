@@ -1,0 +1,67 @@
+name: Sync official Android download
+on:
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
+    secrets:
+      WW_R2_ACCESS_KEY_ID:
+        required: true
+      WW_R2_SECRET_ACCESS_KEY:
+        required: true
+  release:
+    types: [published, released]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published stable tag (vMAJOR.MINOR.PATCH)
+        required: true
+        type: string
+      operation:
+        description: Sync a stable release or restore an archived manifest
+        type: choice
+        options: [sync, rollback]
+        default: sync
+concurrency:
+  group: word-world-official-stable
+  queue: max
+permissions:
+  contents: read
+jobs:
+  sync:
+    if: >-
+      (github.event_name == 'release' && !github.event.release.draft && !github.event.release.prerelease)
+      || (github.event_name != 'release' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: ${{ inputs.tag || github.event.release.tag_name }}
+      CLOUDFLARE_ACCOUNT_ID: '699310fd6252104f1768250439ff08c4'
+      WW_R2_ACCESS_KEY_ID: ${{ secrets.WW_R2_ACCESS_KEY_ID }}
+      WW_R2_SECRET_ACCESS_KEY: ${{ secrets.WW_R2_SECRET_ACCESS_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/heads/main
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci --prefix site --no-audit --no-fund
+      - name: Verify and sync a stable release
+        if: inputs.operation != 'rollback'
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          sdkmanager 'build-tools;36.0.0'
+          GH_DIR=$(mktemp -d "$RUNNER_TEMP/ww-release.XXXXXX")
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --dir "$GH_DIR" \
+            --pattern "word-world-${RELEASE_TAG#v}.apk" --pattern SHA256SUMS.txt
+          npm --prefix site run sync -- "$RELEASE_TAG" "$GH_DIR"
+      - name: Restore a previous stable manifest
+        if: inputs.operation == 'rollback'
+        run: npm --prefix site run sync -- "$RELEASE_TAG" --rollback

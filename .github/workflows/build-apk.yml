@@ -197,6 +197,8 @@ jobs:
   publish:
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_stable && inputs.sign_release && github.ref == 'refs/heads/main' }}
     needs: [build, device]
+    outputs:
+      tag: ${{ steps.github_release.outputs.tag }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -209,6 +211,7 @@ jobs:
           name: word-world-signed-apk
           path: release
       - name: Publish verified stable APK
+        id: github_release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -220,3 +223,12 @@ jobs:
           test -f "release/word-world-$VERSION.apk"
           git show HEAD:package-lock.json >/dev/null
           gh release create "v$VERSION" --target "$GITHUB_SHA" --title "Word World $VERSION" --notes-file docs/STABLE-RELEASE-NOTES.md "release/word-world-$VERSION.apk" release/SHA256SUMS.txt release/SIGNATURE.txt
+          printf 'tag=v%s\n' "$VERSION" >> "$GITHUB_OUTPUT"
+  sync_official:
+    needs: publish
+    uses: ./.github/workflows/sync-official-release.yml
+    with:
+      tag: ${{ needs.publish.outputs.tag }}
+    secrets:
+      WW_R2_ACCESS_KEY_ID: ${{ secrets.WW_R2_ACCESS_KEY_ID }}
+      WW_R2_SECRET_ACCESS_KEY: ${{ secrets.WW_R2_SECRET_ACCESS_KEY }}

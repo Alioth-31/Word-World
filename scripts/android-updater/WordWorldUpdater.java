@@ -30,7 +30,7 @@ import javax.net.ssl.HttpsURLConnection;
 public class WordWorldUpdater extends Plugin {
     private static final String APP_ID = "com.yct.wordworld";
     private static final String RELEASE_SIGNER = "4e09ffa541c8e97036d4c07dea0fd40ec5a977fbdd25038dd8f1f5433da7d626";
-    private static final String RELEASES = "https://github.com/Alioth-31/Word-World/releases/download/";
+    private static final String RELEASES = "https://ww.yctstudy.xyz/releases/";
     private static final int MAX_BYTES = 200 * 1024 * 1024;
     private static final long CACHE_MAX_AGE = 24 * 60 * 60 * 1000L;
     private static final long DOWNLOAD_TIMEOUT = 10 * 60 * 1000L;
@@ -82,7 +82,7 @@ public class WordWorldUpdater extends Plugin {
         int size = call.getInt("size", 0);
         int expectedCode = call.getInt("versionCode", 0);
         if (!version.matches("(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)") ||
-                !url.equals(RELEASES + "v" + version + "/word-world-" + version + ".apk")) {
+                !url.equals(RELEASES + version + "/word-world-" + version + ".apk")) {
             call.reject("The APK is outside the stable release source", "SOURCE");
             return;
         }
@@ -227,41 +227,23 @@ public class WordWorldUpdater extends Plugin {
     }
 
     private HttpsURLConnection connect(DownloadJob job, URL url) throws IOException {
-        String initial = url.toExternalForm();
-        for (int redirects = 0; redirects <= 4; redirects++) {
+        checkCanceled(job);
+        HttpsURLConnection connection = (HttpsURLConnection) url.openConnection();
+        connection.setInstanceFollowRedirects(false);
+        connection.setConnectTimeout(15000);
+        connection.setReadTimeout(15000);
+        connection.setRequestProperty("Accept-Encoding", "identity");
+        job.connection = connection;
+        boolean keep = false;
+        try {
             checkCanceled(job);
-            HttpsURLConnection connection = (HttpsURLConnection) url.openConnection();
-            connection.setInstanceFollowRedirects(false);
-            connection.setConnectTimeout(15000);
-            connection.setReadTimeout(15000);
-            connection.setRequestProperty("Accept-Encoding", "identity");
-            job.connection = connection;
-            boolean keep = false;
-            try {
-                checkCanceled(job);
-                int status = connection.getResponseCode();
-                if (status == 200) {
-                    keep = true;
-                    return connection;
-                }
-                String location = connection.getHeaderField("Location");
-                if ((status != 301 && status != 302 && status != 303 && status != 307 && status != 308) || location == null) {
-                    throw new IOException("APK server returned HTTP " + status);
-                }
-                url = new URL(url, location);
-                if (!trustedRedirect(url, initial)) throw new UpdateError("SOURCE", "Untrusted APK redirect");
-            } finally {
-                if (!keep) disconnect(job, connection);
-            }
+            int status = connection.getResponseCode();
+            if (status != 200) throw new IOException("APK server returned HTTP " + status);
+            keep = true;
+            return connection;
+        } finally {
+            if (!keep) disconnect(job, connection);
         }
-        throw new IOException("Too many APK download redirects");
-    }
-
-    private static boolean trustedRedirect(URL url, String initial) {
-        if (!"https".equals(url.getProtocol()) || url.getUserInfo() != null || url.getRef() != null ||
-                (url.getPort() != -1 && url.getPort() != 443)) return false;
-        return url.toExternalForm().equals(initial) || "release-assets.githubusercontent.com".equals(url.getHost()) ||
-            "objects.githubusercontent.com".equals(url.getHost());
     }
 
     private static void disconnect(DownloadJob job, HttpsURLConnection connection) {

@@ -4,11 +4,11 @@
   else root.WordWorldUpdate = api;
 })(typeof window === 'undefined' ? null : window, function () {
   'use strict';
-  const repository = 'Alioth-31/Word-World';
-  const github = `https://github.com/${repository}`;
-  const endpoint = `https://api.github.com/repos/${repository}/releases/latest`;
+  const official = 'https://ww.yctstudy.xyz';
+  const endpoint = `${official}/updates/android/stable.json`;
   const packageName = 'com.yct.wordworld';
   const storageKey = 'ww-app-update';
+  const source = 'ww.yctstudy.xyz';
   const interval = 6 * 3600000, retry = 15 * 60000, reminder = 24 * 3600000;
   const maxSize = 200 * 1024 * 1024;
   const stable = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
@@ -44,28 +44,11 @@
   }
 
   const apkName = version => `word-world-${version}.apk`;
-  const apkUrl = version => `${github}/releases/download/v${version}/${apkName(version)}`;
+  const apkUrl = version => `${official}/releases/${version}/${apkName(version)}`;
   const validSize = value => Number.isSafeInteger(value) && value > 0 && value <= maxSize;
 
-  function fromGitHub(release) {
-    if (release?.draft === true || release?.prerelease === true) return null;
-    if (release?.draft !== false || release.prerelease !== false || typeof release.tag_name !== 'string' || !Array.isArray(release.assets)) {
-      throw new Error('Invalid GitHub release metadata');
-    }
-    const version = release.tag_name.slice(1);
-    if (!release.tag_name.startsWith('v') || version !== version.trim() || !stable.test(version)) return null;
-    const asset = release.assets.find(item => item?.name === apkName(version) && item.state === 'uploaded' && item.browser_download_url === apkUrl(version));
-    const sha256 = typeof asset?.digest === 'string' ? /^sha256:([a-f0-9]{64})$/i.exec(asset.digest)?.[1]?.toLowerCase() : null;
-    const downloadable = validSize(asset?.size) && Boolean(sha256);
-    return {
-      version, versionCode: null, packageName, size: validSize(asset?.size) ? asset.size : null,
-      sha256: sha256 || null, changelog: typeof release.body === 'string' ? release.body.trim().slice(0, 16000) : '',
-      downloadUrls: downloadable ? [apkUrl(version)] : [], releaseUrl: `${github}/releases/tag/v${version}`
-    };
-  }
-
   function fromManifest(manifest, trustedDownload = (target, version) => target.href === apkUrl(version)) {
-    if (!manifest || typeof manifest.channel !== 'string') throw new Error('Invalid update manifest');
+    if (manifest?.schema !== 1 || typeof manifest.channel !== 'string') throw new Error('Invalid update manifest');
     if (manifest.channel !== 'stable') return null;
     const { version, versionCode, size, sha256, downloadUrls } = manifest;
     if (typeof version !== 'string' || version !== version.trim() || !stable.test(version) || manifest.packageName !== packageName ||
@@ -84,7 +67,7 @@
     return {
       version, versionCode, packageName, size, sha256: sha256.toLowerCase(), downloadUrls: [...sources],
       changelog: (Array.isArray(notes) ? notes.filter(line => typeof line === 'string').join('\n') : '').slice(0, 16000),
-      releaseUrl: `${github}/releases/tag/v${version}`
+      releaseUrl: `${official}/download/`
     };
   }
 
@@ -93,8 +76,10 @@
     const deadline = setTimeout(() => controller.abort(), 8000);
     try {
       const response = await fetch(endpoint, { credentials: 'omit', cache: 'no-store', redirect: 'error', signal: controller.signal });
-      if (!response.ok) throw new Error('GitHub release request failed');
-      return fromGitHub(await response.json());
+      if (!response.ok) throw new Error('Official release request failed');
+      const release = fromManifest(await response.json());
+      if (!release?.downloadUrls.length) throw new Error('Official APK unavailable');
+      return release;
     } finally {
       clearTimeout(deadline);
     }
@@ -104,8 +89,12 @@
     let saved = {}, inFlight;
     try {
       const state = JSON.parse(storage?.getItem(storageKey));
-      if (state && typeof state === 'object' && !Array.isArray(state)) saved = state;
+      if (state && typeof state === 'object' && !Array.isArray(state)) {
+        saved = state.source === source ? state : { deferred: state.deferred };
+      }
+
     } catch { /* Storage may be unavailable. */ }
+    saved.source = source;
     const write = () => {
       try { storage?.setItem(storageKey, JSON.stringify(saved)); } catch { /* Keep throttling in memory. */ }
     };
@@ -115,8 +104,7 @@
     try {
       const r = saved.release;
       if (r) {
-        const release = fromManifest({ ...r, channel: 'stable', versionCode: r.versionCode ?? 1, changelog: [r.changelog] });
-        if (r.versionCode == null) release.versionCode = null;
+        const release = fromManifest({ ...r, schema: 1, channel: 'stable', changelog: [r.changelog] });
         if (newer(release) && release.downloadUrls.length) remembered = release;
       }
     } catch { /* An invalid cache must not block a fresh check. */ }
@@ -149,5 +137,5 @@
     return { check, defer, shouldRemind };
   }
 
-  return { compareVersions, fromGitHub, fromManifest, createChecker };
+  return { compareVersions, fromManifest, createChecker };
 });

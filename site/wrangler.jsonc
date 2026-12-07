@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "word-world-official",
+  "account_id": "699310fd6252104f1768250439ff08c4",
+  "compatibility_date": "2026-10-14",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "ww.yctstudy.xyz", "custom_domain": true }],
+  "main": "./worker.mjs",
+  "assets": {
+    "directory": "./docs/.vitepress/dist",
+    "html_handling": "force-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/updates/android/stable.json", "/releases/*"]
+  },
+  "r2_buckets": [{ "binding": "RELEASES", "bucket_name": "word-world-releases" }]
+}

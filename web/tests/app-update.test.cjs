@@ -4,11 +4,9 @@ const test = require('node:test');
 
 const U = require('../app/js/app-update.js');
 const sha256 = 'a'.repeat(64);
-const url = 'https://github.com/Alioth-31/Word-World/releases/download/v0.7.0/word-world-0.7.0.apk';
-const github = {
-  tag_name: 'v0.7.0', draft: false, prerelease: false, body: '更新词汇量测评',
-  assets: [{ name: 'word-world-0.7.0.apk', state: 'uploaded', size: 1052416, digest: `sha256:${sha256}`, browser_download_url: url }]
-};
+const url = 'https://ww.yctstudy.xyz/releases/0.7.0/word-world-0.7.0.apk';
+const official = { schema: 1, channel: 'stable', version: '0.7.0', versionCode: 60004, packageName: 'com.yct.wordworld',
+  size: 1052416, sha256, changelog: ['更新词汇量测评'], downloadUrls: [url] };
 
 test('stable versions outrank prereleases and compare numeric identifiers numerically', () => {
   assert.equal(typeof U.compareVersions, 'function');
@@ -19,23 +17,11 @@ test('stable versions outrank prereleases and compare numeric identifiers numeri
   assert.throws(() => U.compareVersions('0.07.0', '0.7.0'));
 });
 
-test('GitHub feed accepts only the named, checksummed stable APK from this repository', () => {
-  assert.equal(typeof U.fromGitHub, 'function');
-  const release = U.fromGitHub(github);
-  assert.deepEqual(release.downloadUrls, [url]);
-  assert.equal(release.sha256, sha256);
-  assert.equal(U.fromGitHub({ ...github, draft: true }), null);
-  assert.equal(U.fromGitHub({ ...github, prerelease: true }), null);
-  assert.equal(U.fromGitHub({ ...github, tag_name: 'v0.7.0-beta.2' }), null);
-  assert.deepEqual(U.fromGitHub({ ...github, assets: [{ ...github.assets[0], digest: null }] }).downloadUrls, []);
-  assert.deepEqual(U.fromGitHub({ ...github, assets: [{ ...github.assets[0], browser_download_url: `${url}?other=1` }] }).downloadUrls, []);
-});
-
 test('manifest adapter keeps only configured HTTPS sources and validates package metadata', () => {
   assert.equal(typeof U.fromManifest, 'function');
   const mirror = 'https://updates.example.test/word-world-0.7.0.apk';
   const manifest = {
-    version: '0.7.0', versionCode: 70000, channel: 'stable', packageName: 'com.yct.wordworld',
+    ...official, versionCode: 70000,
     size: 1052416, sha256, changelog: ['更新词汇量测评'], downloadUrls: ['http://updates.example.test/a.apk', mirror, url, mirror]
   };
   assert.deepEqual(U.fromManifest(manifest, target => target.href === mirror || target.href === url).downloadUrls, [mirror, url]);
@@ -56,7 +42,7 @@ test('concurrent checks share a request, and a version-specific deferral survive
   const checker = U.createChecker(config);
   const first = checker.check();
   assert.equal(first, checker.check(true));
-  resolve(U.fromGitHub(github));
+  resolve(U.fromManifest(official));
   const result = await first;
   assert.equal(result.status, 'available');
   assert.equal((await checker.check()).status, 'skipped');
@@ -79,7 +65,7 @@ test('failed checks retry after 15 minutes and manifest versionCode protects aga
   const checker = U.createChecker({ currentVersion: '0.6.0', currentVersionCode: 60002, now: () => time,
     fetchRelease: () => {
       if (fail) throw new Error('offline');
-      return { ...U.fromGitHub(github), versionCode: 60002 };
+      return { ...U.fromManifest(official), versionCode: 60002 };
     } });
   assert.equal((await checker.check()).status, 'error');
   fail = false;
