@@ -2,7 +2,7 @@
 
 Use `MAJOR.MINOR.PATCH` in `package.json` for `main` and Android builds. Increment the minor version for compatible features and the patch version for compatible fixes. Data and backup schemas have their own versions. Group a complete version update in one pull request and use CI artifacts for test APKs.
 
-The first stable release, [v0.6.0](https://github.com/Alioth-31/Word-World/releases/tag/v0.6.0), established the `com.yct.wordworld` application ID and release certificate. Android `versionCode` increases independently of SemVer. The root `androidVersionCode` controls generated native metadata. See the [official Android download](https://ww.yctstudy.xyz/download/), the [GitHub release](https://github.com/Alioth-31/Word-World/releases/latest) and [Android release instructions](ANDROID-RELEASE.md).
+The first stable release, [v0.6.0](https://github.com/Alioth-31/Word-World/releases/tag/v0.6.0), established the `com.yct.wordworld` application ID and release certificate. Android `versionCode` increases independently of SemVer. The root `androidVersionCode` controls generated native metadata. See the [official Android download](https://wwd.yctstudy.xyz/download/), the [GitHub release](https://github.com/Alioth-31/Word-World/releases/latest) and [Android release instructions](ANDROID-RELEASE.md).
 
 ## Gates
 

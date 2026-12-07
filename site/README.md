@@ -1,6 +1,6 @@
 # Word World · 词页官网
 
-运行 `npm ci`、`npm test`、`npm run build`。从本目录执行 `npm run dev` 可以用 Wrangler 本地预览，正式部署命令是 `npm run deploy`。部署使用 `wrangler.jsonc` 绑定 `ww.yctstudy.xyz` 和私有 R2 桶 `word-world-releases`。正文与手册在 `docs/`，官网使用项目的原始应用图标。
+运行 `npm ci`、`npm test`、`npm run build`。从本目录执行 `npm run dev` 可以用 Wrangler 本地预览，正式部署命令是 `npm run deploy`。部署使用 `wrangler.jsonc` 绑定 `wwd.yctstudy.xyz` 和私有 R2 桶 `word-world-releases`。正文与手册在 `docs/`，官网使用项目的原始应用图标。
 
 ## 首次部署
 
@@ -13,7 +13,7 @@ gh release download v0.7.0 --repo Alioth-31/Word-World --dir /path/to/release --
 npm run sync -- v0.7.0 /path/to/release
 ```
 
-发布脚本检查 GitHub 正式发行状态、文件校验值、签名证书、包名及版本。它以条件写入保存 APK，通过官网直链回读完整文件，再保存历史清单并更新正式版指针。两次更新发生冲突时，后一次任务退出并保留已生效的指针。
+发布脚本检查 GitHub 正式发行状态、文件校验值、签名证书、包名及版本。它以条件写入保存 APK，通过官网直链回读完整文件，再保存历史清单并更新正式版指针。公网清单路径为 `/updates/android/stable.json`，对应私有 R2 对象 `channels/android/stable.json`。两次更新发生冲突时，后一次任务退出并保留已生效的指针。
 
 ## 后续发行和回退
 

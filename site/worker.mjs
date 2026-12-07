@@ -1,4 +1,4 @@
-import { apkCache, apkKey, apkType, feedKey, stableVersion } from './release.mjs'
+import { apkCache, apkKey, apkType, feedKey, feedObjectKey, stableVersion } from './release.mjs'
 
 const noStore = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }
 
@@ -23,7 +23,7 @@ export async function serveRelease(request, bucket, cache, ctx) {
   }
 
   if (isFeed) {
-    const item = await (isHead ? bucket.head(key) : bucket.get(key))
+    const item = await (isHead ? bucket.head(feedObjectKey) : bucket.get(feedObjectKey))
     const headers = { ...noStore, 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json; charset=utf-8' }
     if (!item) return new Response(null, { status: 503, headers })
     return new Response(item.body ?? null, { headers })

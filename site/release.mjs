@@ -1,7 +1,8 @@
-export const origin = 'https://ww.yctstudy.xyz'
+export const origin = 'https://wwd.yctstudy.xyz'
 export const project = 'Alioth-31/Word-World'
 export const githubReleases = 'https://github.com/' + project + '/releases'
 export const feedKey = 'updates/android/stable.json'
+export const feedObjectKey = 'channels/android/stable.json'
 export const apkType = 'application/vnd.android.package-archive'
 export const maxApkSize = 200 * 1024 * 1024
 export const apkCache = 'public, max-age=31536000, immutable'

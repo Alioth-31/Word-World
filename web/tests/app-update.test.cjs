@@ -4,7 +4,7 @@ const test = require('node:test');
 
 const U = require('../app/js/app-update.js');
 const sha256 = 'a'.repeat(64);
-const url = 'https://ww.yctstudy.xyz/releases/0.7.0/word-world-0.7.0.apk';
+const url = 'https://wwd.yctstudy.xyz/releases/0.7.0/word-world-0.7.0.apk';
 const official = { schema: 1, channel: 'stable', version: '0.7.0', versionCode: 60004, packageName: 'com.yct.wordworld',
   size: 1052416, sha256, changelog: ['更新词汇量测评'], downloadUrls: [url] };
 

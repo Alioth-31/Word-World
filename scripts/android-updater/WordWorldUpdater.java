@@ -30,7 +30,7 @@ import javax.net.ssl.HttpsURLConnection;
 public class WordWorldUpdater extends Plugin {
     private static final String APP_ID = "com.yct.wordworld";
     private static final String RELEASE_SIGNER = "4e09ffa541c8e97036d4c07dea0fd40ec5a977fbdd25038dd8f1f5433da7d626";
-    private static final String RELEASES = "https://ww.yctstudy.xyz/releases/";
+    private static final String RELEASES = "https://wwd.yctstudy.xyz/releases/";
     private static final int MAX_BYTES = 200 * 1024 * 1024;
     private static final long CACHE_MAX_AGE = 24 * 60 * 60 * 1000L;
     private static final long DOWNLOAD_TIMEOUT = 10 * 60 * 1000L;

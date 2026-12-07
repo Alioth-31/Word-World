@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { apkCache, apkKey, apkName, apkType, feedKey, findRelease, origin, project, stableVersion } from './release.mjs'
+import { apkCache, apkKey, apkName, apkType, feedObjectKey, findRelease, origin, project, stableVersion } from './release.mjs'
 
 const jsonType = 'application/json; charset=utf-8'
 const signer = '4e09ffa541c8e97036d4c07dea0fd40ec5a977fbdd25038dd8f1f5433da7d626'
@@ -48,7 +48,7 @@ async function verifyPublic(manifest, fetchPublic) {
 
 export async function publishStable({ storage, manifest, apk, fetchPublic = fetch, rollback = false }) {
   if (!findRelease(manifest)) throw new Error('Invalid Word World release metadata')
-  const previous = await storage.read(feedKey)
+  const previous = await storage.read(feedObjectKey)
   const active = previous ? validated(previous.bytes) : null
   const same = active?.version === manifest.version
   const highestVersionCode = Math.max(active?.versionCode ?? 0, active?.highestVersionCode ?? 0)
@@ -92,7 +92,7 @@ export async function publishStable({ storage, manifest, apk, fetchPublic = fetc
     }
   }
   const pointer = { ...manifest, highestVersionCode: Math.max(highestVersionCode, manifest.versionCode) }
-  if (!await storage.put(feedKey, formatManifest(pointer), {
+  if (!await storage.put(feedObjectKey, formatManifest(pointer), {
     match: previous?.etag ?? '*', type: jsonType, cache: 'no-store',
   })) throw new Error('Stable release changed in parallel. Recheck the active release before retrying.')
   return true

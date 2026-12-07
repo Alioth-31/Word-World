@@ -6,7 +6,7 @@ const U = require('../app/js/app-update.js');
 const stable = {
   schema: 1, channel: 'stable', packageName: 'com.yct.wordworld', version: '0.7.1', versionCode: 70001,
   size: 145, sha256: '1'.repeat(64), changelog: ['hello'],
-  downloadUrls: ['https://ww.yctstudy.xyz/releases/0.7.1/word-world-0.7.1.apk']
+  downloadUrls: ['https://wwd.yctstudy.xyz/releases/0.7.1/word-world-0.7.1.apk']
 };
 
 test('requests only the WW feed and restores its verified candidate without reaching GitHub', async t => {
@@ -15,7 +15,7 @@ test('requests only the WW feed and restores its verified candidate without reac
   const storage = { getItem: key => values.get(key), setItem: (key, value) => values.set(key, value) };
   const config = { storage, currentVersion: '0.7.0', currentVersionCode: 60004 };
   const result = await U.createChecker(config).check(true);
-  assert.equal(fetch.mock.calls[0].arguments[0], 'https://ww.yctstudy.xyz/updates/android/stable.json');
+  assert.equal(fetch.mock.calls[0].arguments[0], 'https://wwd.yctstudy.xyz/updates/android/stable.json');
   assert.equal(result.status, 'available');
   assert.deepEqual(result.release.downloadUrls, stable.downloadUrls);
   assert.equal((await U.createChecker(config).check()).release.version, '0.7.1');

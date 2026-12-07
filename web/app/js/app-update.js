@@ -4,11 +4,11 @@
   else root.WordWorldUpdate = api;
 })(typeof window === 'undefined' ? null : window, function () {
   'use strict';
-  const official = 'https://ww.yctstudy.xyz';
+  const official = 'https://wwd.yctstudy.xyz';
   const endpoint = `${official}/updates/android/stable.json`;
   const packageName = 'com.yct.wordworld';
   const storageKey = 'ww-app-update';
-  const source = 'ww.yctstudy.xyz';
+  const source = new URL(official).hostname;
   const interval = 6 * 3600000, retry = 15 * 60000, reminder = 24 * 3600000;
   const maxSize = 200 * 1024 * 1024;
   const stable = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;

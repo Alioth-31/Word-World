@@ -8,8 +8,9 @@ import { publishStable } from '../publish.mjs'
 const apk = Buffer.from('signed apk fixture')
 const version = '0.7.1'
 const key = 'releases/0.7.1/word-world-0.7.1.apk'
-const url = 'https://ww.yctstudy.xyz/' + key
-const current = 'updates/android/stable.json'
+const url = 'https://wwd.yctstudy.xyz/' + key
+const current = 'channels/android/stable.json'
+const feedPath = 'updates/android/stable.json'
 const sha256 = createHash('sha256').update(apk).digest('hex')
 const manifest = {
   schema: 1, channel: 'stable', packageName: 'com.yct.wordworld', version, versionCode: 70001,
@@ -20,7 +21,8 @@ const manifest = {
 test('web release card and Android use the exact WW artifact URL', () => {
   assert.equal(findRelease(manifest).downloadUrl, url)
   assert.equal(findRelease({ ...manifest, downloadUrls: [url + '?other=1'] }), null)
-  assert.equal(findRelease({ ...manifest, downloadUrls: [url.replace('ww.', 'other.')] }), null)
+  assert.equal(findRelease({ ...manifest, downloadUrls: [url.replace('wwd.', 'other.')] }), null)
+  assert.equal(findRelease({ ...manifest, downloadUrls: [url.replace('wwd.', 'ww.')] }), null)
   assert.equal(findRelease({ ...manifest, channel: 'beta' }), null)
 })
 
@@ -42,8 +44,8 @@ function fakeBucket() {
 
 test('public route provides an uncached manifest, immutable APK and byte ranges', async () => {
   const bucket = fakeBucket()
-  const request = (path, init) => serveRelease(new Request('https://ww.yctstudy.xyz/' + path, init), bucket)
-  const feed = await request(current, { headers: { Origin: 'https://localhost' } })
+  const request = (path, init) => serveRelease(new Request('https://wwd.yctstudy.xyz/' + path, init), bucket)
+  const feed = await request(feedPath, { headers: { Origin: 'https://localhost' } })
   assert.equal(feed.status, 200)
   assert.equal(feed.headers.get('cache-control'), 'no-store')
   assert.equal(feed.headers.get('access-control-allow-origin'), '*')
@@ -58,6 +60,7 @@ test('public route provides an uncached manifest, immutable APK and byte ranges'
   assert.equal((await request(key, { method: 'HEAD' })).headers.get('content-length'), String(apk.length))
   assert.equal((await request(key, { headers: { Range: 'bytes=999-' } })).status, 416)
   assert.equal((await request('release-manifests/0.7.1.json')).status, 404)
+  assert.equal((await request(current)).status, 404)
   assert.equal((await request(key, { method: 'PUT' })).status, 405)
 })
 
