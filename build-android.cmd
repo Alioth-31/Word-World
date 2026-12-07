@@ -9,11 +9,13 @@ if not exist "%ANDROID_HOME%\platforms" (
   goto fail
 )
 set "ANDROID_SDK_ROOT=%ANDROID_HOME%"
-if not defined JAVA_HOME if exist "%ProgramFiles%\Android\Android Studio\jbr\bin\java.exe" set "JAVA_HOME=%ProgramFiles%\Android\Android Studio\jbr"
 if defined JAVA_HOME set "PATH=%JAVA_HOME%\bin;%PATH%"
 where node >nul 2>nul || (echo Node.js 22+ required for build. & goto fail)
 where npm >nul 2>nul || (echo npm is missing. & goto fail)
-where java >nul 2>nul || (echo Java JDK 21+ required. & goto fail)
+set "java_major="
+for /f "tokens=1,2,3" %%A in ('java -XshowSettings:properties -version 2^>^&1') do if "%%A"=="java.specification.version" set "java_major=%%C"
+if not "%java_major%"=="21" (echo Word World requires JDK 21. Set JAVA_HOME to its installation directory. & goto fail)
+where javac >nul 2>nul || (echo JDK compiler missing. Set JAVA_HOME to a complete JDK 21. & goto fail)
 echo [1/5] Installing project dependencies...
 if exist package-lock.json (
   call npm ci --no-audit --no-fund || goto fail

@@ -4,21 +4,18 @@ cd /d "%~dp0.."
 where gh >nul 2>nul || (echo GitHub CLI required: https://cli.github.com/ & exit /b 1)
 where git >nul 2>nul || (echo Git required: https://git-scm.com/ & exit /b 1)
 gh auth status >nul 2>nul || (echo Please run: gh auth login & exit /b 1)
-for /f "usebackq delims=" %%I in (`gh api user --jq .login 2^>nul`) do set "GH_LOGIN=%%I"
-if "%GH_LOGIN%"=="" (echo Could not identify authenticated GitHub account. & exit /b 1)
-echo Publishing to account: %GH_LOGIN%
-choice /C YN /N /M "Publish public repository word-world? [Y/N]: "
-if errorlevel 2 exit /b 1
-if exist ".git" (echo Existing Git metadata detected. Publish from a fresh extracted archive. & exit /b 1)
-git init -b main || exit /b 1
-git add . || exit /b 1
-git -c user.name="Word World Contributors" -c user.email="contributors@word-world.invalid" commit -m "Initial open-source release" || exit /b 1
-gh repo view "%GH_LOGIN%/word-world" >nul 2>nul
-if not errorlevel 1 (
-  echo Repository exists: %GH_LOGIN%/word-world
-  git remote add origin "https://github.com/%GH_LOGIN%/word-world.git" || exit /b 1
-  git push -u origin main || exit /b 1
-) else (
-  gh repo create word-world --public --source . --remote origin --push || exit /b 1
+set "dev_branch="
+for /f "delims=" %%I in ('git branch --show-current') do set "dev_branch=%%I"
+if not "%dev_branch:~0,4%"=="dev/" (echo Switch to a dev/ branch before publishing for review. & exit /b 1)
+set "origin_url="
+for /f "delims=" %%I in ('git remote get-url --push origin') do set "origin_url=%%I"
+if /i not "%origin_url%"=="https://github.com/Alioth-31/Word-World.git" if /i not "%origin_url%"=="git@github.com:Alioth-31/Word-World.git" (echo The Git push destination does not match Alioth-31/Word-World. & exit /b 1)
+git -c credential.helper= -c "credential.helper=!gh auth git-credential" push --set-upstream origin "%dev_branch%" || exit /b 1
+set "pr_url="
+for /f "delims=" %%I in ('gh pr list --repo Alioth-31/Word-World --head "%dev_branch%" --base main --state open --json url --jq .[0].url') do set "pr_url=%%I"
+if defined pr_url (
+  echo Pull request: %pr_url%
+  exit /b 0
 )
-echo Published: https://github.com/%GH_LOGIN%/word-world
+gh pr create --repo Alioth-31/Word-World --head "%dev_branch%" --base main --fill
+exit /b %errorlevel%

@@ -2,7 +2,7 @@
 
 **A passage-first, offline English learning system.**
 
-This source branch tracks `0.7.0-alpha.1`. The published stable version is `0.6.0`. [Download APK](https://github.com/Alioth-31/Word-World/releases/tag/v0.6.0) · [Changelog](CHANGELOG.md) · [Release policy](docs/RELEASES.md)
+The current development target is `0.7.0`. The published stable version is `0.6.0`. [Download APK](https://github.com/Alioth-31/Word-World/releases/tag/v0.6.0) · [Changelog](CHANGELOG.md) · [Release policy](docs/RELEASES.md)
 
 [简体中文](README.md) | English
 

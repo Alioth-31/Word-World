@@ -2,7 +2,7 @@
 
 **以语篇为核心的离线英语学习系统。**
 
-当前源码为 `0.7.0-alpha.1` 开发版。已发行稳定版为 `0.6.0`。[下载安装包](https://github.com/Alioth-31/Word-World/releases/tag/v0.6.0) · [版本记录](CHANGELOG.md) · [发布规范](docs/RELEASES.md)
+当前开发目标为 `0.7.0`。已发行稳定版为 `0.6.0`。[下载安装包](https://github.com/Alioth-31/Word-World/releases/tag/v0.6.0) · [版本记录](CHANGELOG.md) · [发布规范](docs/RELEASES.md)
 
 简体中文 | [English](README.en.md)
 
