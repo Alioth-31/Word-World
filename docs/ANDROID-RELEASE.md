@@ -10,7 +10,7 @@ Version 0.6.0 is published as a signed [stable release](https://github.com/Aliot
 
 ## Candidate build
 
-Run the Android APK workflow on the release branch. It builds both debug and unsigned release APKs, verifies their package metadata and exact bundled HTML, and uploads checksums and the resolved npm dependency lock. Only the debug artifact is installable without an owner-provided signature; it is for smoke testing, not stable distribution.
+Run the Android APK workflow on the development branch and link the run in its pull request. It builds both debug and unsigned release APKs, verifies their package metadata and bundled HTML, and uploads checksums and the resolved npm dependency lock. Use the debug artifact for smoke testing and keep the package version in `MAJOR.MINOR.PATCH` form.
 
 ## Sign a release APK
 
