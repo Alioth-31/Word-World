@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.7.0 (unreleased)
+## 0.7.0
 
 - Adds an adaptive vocabulary precheck, timed answers, and progress estimates with an uncertainty range.
 - Integrates 28 textual exam papers, vocabulary selected for each passage, and exam context on matching study cards.
