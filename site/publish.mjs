@@ -178,11 +178,20 @@ export async function readGitHubRelease(tag, directory) {
   return { apk, manifest }
 }
 
+export async function readVerifiedRelease(tag, directory) {
+  const manifest = validated(await readFile(resolve(directory, 'verified-release.json')))
+  if ('v' + manifest.version !== tag) throw new Error('Verified manifest does not match the release tag')
+  const apk = await readFile(resolve(directory, apkName(manifest.version)))
+  return { apk, manifest }
+}
+
 async function main() {
-  const [tag, argument] = process.argv.slice(2)
-  if (!tag || !argument) throw new Error('Usage: npm run sync -- vMAJOR.MINOR.PATCH <download-directory|--rollback|--verify>')
+  const [tag, argument, directory] = process.argv.slice(2)
+  if (!tag || !argument) {
+    throw new Error('Usage: npm run sync -- vMAJOR.MINOR.PATCH <download-directory|--rollback|--verify [directory]|--publish-verified directory>')
+  }
   if (argument === '--verify') {
-    const { manifest } = await readGitHubRelease(tag, process.argv[4] ?? '.')
+    const { manifest } = await readGitHubRelease(tag, directory ?? '.')
     console.log(JSON.stringify(manifest, null, 2))
     return
   }
@@ -194,7 +203,9 @@ async function main() {
     if (!archived) throw new Error('The target release has no verified manifest in R2')
     await publishStable({ storage, manifest: validated(archived.bytes), rollback: true })
   } else {
-    const release = await readGitHubRelease(tag, argument)
+    const release = argument === '--publish-verified'
+      ? await readVerifiedRelease(tag, directory)
+      : await readGitHubRelease(tag, argument)
     await publishStable({ storage, ...release })
   }
   console.log('Verified stable Word World ' + tag)

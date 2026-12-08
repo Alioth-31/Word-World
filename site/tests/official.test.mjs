@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
+import { mkdtemp, rmdir, unlink, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import test from 'node:test'
 import { findRelease } from '../release.mjs'
 import { serveRelease } from '../worker.mjs'
-import { publishStable } from '../publish.mjs'
+import { publishStable, readVerifiedRelease } from '../publish.mjs'
 
 const apk = Buffer.from('signed apk fixture')
 const version = '0.7.1'
@@ -107,4 +110,25 @@ test('a rollback is idempotent and an old sync cannot silently reactivate its wi
   const release = JSON.parse((await storage.read(current)).bytes)
   assert.equal(release.version, version)
   assert.equal(release.highestVersionCode, 70002)
+})
+
+test('the publishing step ties its input to the verified tag and rechecks the APK bytes', async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'word-world-verified-release-'))
+  const apkFile = join(directory, 'word-world-0.7.1.apk')
+  const manifestFile = join(directory, 'verified-release.json')
+  await writeFile(apkFile, apk)
+  await writeFile(manifestFile, JSON.stringify(manifest))
+  t.after(async () => {
+    await unlink(apkFile)
+    await unlink(manifestFile)
+    await rmdir(directory)
+  })
+
+  assert.deepEqual(await readVerifiedRelease('v0.7.1', directory), { apk, manifest })
+  await assert.rejects(readVerifiedRelease('v0.7.2', directory), /tag/i)
+  await writeFile(apkFile, Buffer.alloc(apk.length, 1))
+  const altered = await readVerifiedRelease('v0.7.1', directory)
+  const storage = fakeStorage()
+  await assert.rejects(publishStable({ storage, ...altered }), /does not match/i)
+  assert.deepEqual(storage.writes, [])
 })

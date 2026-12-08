@@ -9,10 +9,14 @@
     "deploy": "npm run build && wrangler deploy",
     "sync": "node publish.mjs"
   },
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "devDependencies": {
-    "aws4fetch": "1.0.20",
     "vitepress": "1.6.4",
     "wrangler": "4.151.0"
+  },
+  "dependencies": {
+    "aws4fetch": "1.0.20"
   }
 }

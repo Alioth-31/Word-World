@@ -229,6 +229,3 @@ jobs:
     uses: ./.github/workflows/sync-official-release.yml
     with:
       tag: ${{ needs.publish.outputs.tag }}
-    secrets:
-      WW_R2_ACCESS_KEY_ID: ${{ secrets.WW_R2_ACCESS_KEY_ID }}
-      WW_R2_SECRET_ACCESS_KEY: ${{ secrets.WW_R2_SECRET_ACCESS_KEY }}
