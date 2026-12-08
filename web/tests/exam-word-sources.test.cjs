@@ -111,6 +111,54 @@ test('longer passages can show more priority vocabulary and keep useful phrases 
  assert.equal(long.length,24);
  assert.equal(long[0].id,'result in');
  assert.equal(long.some(row=>row.id==='according to'),false);
+ assert.equal(C.rankVocabulary(entries,evidence,900).length,24);
+});
+
+test('recommendations promote usable original-text chunks and trim filler without discarding index data', () => {
+ const text='The committee found evidence of faster growth. There is little room to raise prices. The plan may be at odds with the stated policy.';
+ const p=paper(2025,text);
+ const index=buildIndex([p],['committee','found','faster','little','room','at odds with','stated policy']);
+ const library=C.createLibrary({papers:[p],vocabulary:index.vocabulary},index);
+ const group=library.groups(2025)[0];
+ const ranked=C.rankVocabulary(group.vocabulary,id=>({cefr:id==='faster'?'A2':'B2',importance:145,exam:{rank:205,years:8}}),30);
+ assert.ok(ranked.some(row=>row.id==='at odds with'));
+ assert.ok(ranked.every(row=>!['found','faster','little','room'].includes(row.id)));
+ assert.ok(group.words.includes('room'));
+ assert.equal(library.context('at odds with',0,group.key).target,'at odds with');
+});
+
+test('separate sentences matter more than repeated mentions in one sentence', () => {
+ const p=paper(2024,'The claim cited evidence, evidence that few shared. Citation rules varied. Evidence would later support the narrower claim.');
+ const {vocabulary}=buildIndex([p],['claim','evidence']);
+ assert.equal(vocabulary['2024:1'].claim.bodySentences,2);
+ assert.equal(vocabulary['2024:1'].evidence.bodySentences,2);
+ const counts={body:3,stem:0,direct:3};
+ const ranked=C.rankVocabulary({acquire:{...counts,bodySentences:1},verdict:{...counts,bodySentences:3}},()=>({importance:150,exam:{rank:210,years:10}}));
+ assert.deepEqual(ranked.map(row=>row.id),['verdict','acquire']);
+});
+
+test('duplicate phrase forms share a recommendation and embedded singletons stay discoverable', () => {
+ const p=paper(2025,'The new streaming services began operating in March. The report examined the wider impact on creators.');
+ const {vocabulary}=buildIndex([p],['streaming service','streaming services','stream','impact on','impact','creator']);
+ const group=vocabulary['2025:1'];
+ const ranked=C.rankVocabulary(group,()=>({importance:150,exam:{rank:210,years:10}}));
+ assert.ok(group['streaming service']&&group['streaming services']);
+ assert.equal(ranked.filter(row=>row.id.startsWith('streaming service')).length,1);
+ assert.ok(group.impact);
+ assert.equal(ranked.some(row=>row.id==='impact'),false);
+});
+
+test('authoring adds genuine, independently glossed phrases to the bundled reading recommendations', () => {
+ const bank=require('../data/exam-papers.json');
+ const supplements=require('../data/original-vocabulary.json');
+ const index=require('../data/exam-word-sources.json');
+ const library=C.createLibrary(bank,index);
+ const target='at odds with';
+ const group=library.years.flatMap(library.groups).find(group=>group.type==='reading'&&group.vocabulary[target]?.body);
+ assert.ok(supplements.find(row=>row.word===target)?.meaning);
+ assert.ok(group);
+ assert.equal(library.context(target,0,group.key).target.toLowerCase(),target);
+ assert.ok(C.rankVocabulary(group.vocabulary,id=>supplements.find(row=>row.word===id)).some(row=>row.id===target));
 });
 
 test('a curated phrase matches the actual inflected form in the original sentence', () => {

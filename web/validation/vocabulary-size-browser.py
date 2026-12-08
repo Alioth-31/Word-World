@@ -54,7 +54,7 @@ with sync_playwright() as pw:
         page.locator('#vocab-size-close').click()
         expect(page.locator('#navigation-sheet')).to_be_visible()
         page.locator('#vocab-size-open').click()
-        page.get_by_role('button', name=re.compile('继续检测')).click()
+        page.locator('#vocab-size-dialog').get_by_role('button', name=re.compile('继续检测')).click()
         expect(word).to_have_text(second)
         assert page.evaluate('JSON.parse(localStorage.getItem(key)).vocabularySize.session.answers[0]') == -2
 
@@ -71,12 +71,26 @@ with sync_playwright() as pw:
         assert 0 <= int(re.match(r'[0-9,]+', page.locator('.vs-score').inner_text()).group().replace(',', '')) < 1000
         assert page.evaluate('''state.vocabularySize.history.length === 1 && state.vocabularySize.session === null
           && Object.keys(state.progress).length === 0 && Object.keys(state.skills).length === 0''')
+        expect(page.locator('.vs-exam h4')).to_have_text(['大学英语四级', '大学英语六级', '考研英语一', '雅思'])
+        expect(page.locator('.vs-exam-overlap').first).to_contain_text('研究分组区间之外')
+        page.get_by_text('查看研究分组', exact=True).first.click()
+        expect(page.locator('.vs-exam-study').first.get_by_role('table')).to_be_visible()
         expect(page.locator('.vs-band')).to_have_count(5)
         expect(page.locator('.vs-timing')).to_contain_text('首答中位用时')
         page.get_by_text('查看答案', exact=True).click()
         expect(page.locator('.vs-review li').first).to_be_visible()
         page.get_by_role('button', name='返回检测记录').click()
         expect(page.locator('.vs-history-row')).to_have_count(1)
+        year = page.evaluate('''() => {
+          const year = WordWorldExamLibrary.years[0];
+          for (const group of WordWorldExamLibrary.groups(year).filter(group => group.type === 'reading')) {
+            state.paperPractice[group.key] = {checked: true, answers: Object.fromEntries(group.questions.map(q => [q.number, q.answer]))};
+          }
+          return year;
+        }''')
+        page.locator('.vs-history-row').first.click()
+        expect(page.locator('.vs-exam-measured')).to_have_text(f'{year} 年 · 已核对真题 · 阅读 A 40/40 分')
+        page.get_by_role('button', name='返回检测记录').click()
         page.locator('.vs-mode').first.click()
         expect(step).to_have_text('预检测 1/8')
         page.locator('#vocab-size-close').click()

@@ -6,6 +6,6 @@ The first stable release, [v0.6.0](https://github.com/Alioth-31/Word-World/relea
 
 ## Gates
 
-1. Keep routine changes local. When the owner asks to sync a complete version update, push its development branch and open one PR against `main` for collaborators and CI to test. Include the scope and test results. Keep follow-up changes for that version in the same PR.
+1. Keep routine changes local. Start each version from the latest `main`. When the owner asks to sync a complete version update, push it to the shared `dev` branch and open one PR against `main` for collaborators and CI to test. Include the scope and test results. Keep follow-up changes for that version in the same PR.
 2. Once source checks, the offline build and CI pass, a complete development version can be published as a GitHub prerelease with a signed candidate APK. Update and retest the development branch and candidate when testing finds issues. Keep personal data and generated builds outside Git.
 3. Verify Android installation, in-place upgrade, persistence, backup/restore and bundled data notices. With owner approval, update `main` to the verified commit. Promote an existing prerelease when its tag and APK match that exact commit. Otherwise publish the verified build as `vMAJOR.MINOR.PATCH`. Keep the Android package ID and signing certificate and increase `versionCode` for each new distributed APK.

@@ -88,6 +88,8 @@ body{background:#e7edf7;color:#18263c}.app{background:#f5f7fb;max-width:600px;pa
 
 /* @include app/styles/vocabulary-size.css */
 /* @include app/styles/app-update.css */
+/* @include app/styles/checkin-share.css */
+.daily-checkin { margin-top: 8px; }
 
 .ww-pronunciation {
   display: flex;

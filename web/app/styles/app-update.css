@@ -34,3 +34,18 @@
 #app-update-progress { width: 100%; accent-color: #276a49; }
 .app-update-actions { display: flex; flex-wrap: wrap; gap: 4px 8px; margin-top: 12px; }
 #app-update-action { border-radius: 6px; background: #214b39; color: white; }
+.app-update-indicator { position: relative; }
+.app-update-dot {
+  display: inline-block;
+  margin-inline-start: .45em;
+  width: .55rem;
+  height: .55rem;
+  border-radius: 50% !important;
+  background: #d04443;
+}
+.sheet-launchers .app-update-dot {
+  position: absolute;
+  top: 7px;
+  right: 6px;
+  box-shadow: 0 0 0 2px #fff;
+}

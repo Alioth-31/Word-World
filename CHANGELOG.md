@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.0
+
+- Let players rename their club, import a local crest and pick two kit colors from the existing appearance screen.
+- Order new words using the latest vocabulary assessment and exam relevance. Expand priority phrases drawn from authentic exam passages and cap each recommendation list at 24 entries.
+- Show the vocabulary estimate to the nearest word family, with an uncertainty interval rounded outward to hundreds. Include published score references and an English I reading score from completed past-paper work.
+- Add a shareable study check-in image, update badges and optional Android daily study notifications.
+
 ## 0.7.0
 
 - Adds an adaptive vocabulary precheck, timed answers, and progress estimates with an uncertainty range.

@@ -23,5 +23,10 @@ Wordnet (Francis Bond and Shan Wang, 2013–2014) provide dictionary senses and
 Chinese synonyms for selected Word World and examination terms. The bundled
 index derives from their data. See web/data/WORDNET-LICENSES.txt for notices.
 
+Paul Nation's BNC/COCA word-family lists provide the frequency bands for the
+vocabulary assessment and the study-word index. The adapted data is under
+CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).
+https://www.wgtn.ac.nz/lals/resources/paul-nations-resources/vocabulary-lists
+
 License URL: https://creativecommons.org/licenses/by-nc-sa/4.0/
 For full attribution and other dependencies see docs/DATA.md in the source repository.

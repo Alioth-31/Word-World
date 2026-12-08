@@ -2,7 +2,7 @@
 
 **A passage-first, offline English learning system.**
 
-Current version `0.7.0`. [Download the latest stable APK](https://github.com/Alioth-31/Word-World/releases/latest) · [Changelog](CHANGELOG.md) · [Release policy](docs/RELEASES.md)
+Source version `0.8.0`. Latest stable version `0.7.0`. [Download the latest stable APK](https://github.com/Alioth-31/Word-World/releases/latest) · [Changelog](CHANGELOG.md) · [Release policy](docs/RELEASES.md)
 
 [简体中文](README.md) | English
 
@@ -25,11 +25,12 @@ flowchart LR
 | Area | Features |
 | --- | --- |
 | Dictionary and study cards | Complete 5,530-entry base vocabulary with supplementary entries, exam context, pronunciation, and a replay of today's new words. Selected text can be bookmarked in study cards |
-| Exam and usage practice | 28 bundled textual exams with selection lookup and bookmarks, plus reading, sentence structure, collocations, translation and writing self-check |
+| Exam and usage practice | 28 bundled textual exams, priority words and phrases from the original passages, selection lookup and bookmarks, reading, sentence structure, translation and writing self-check |
 | Memory scheduling | Independent implementation of published FSRS-4.5 long-term equations; separates first attempts, immediate repair, delayed recall and transfer |
-| Adaptive planning | Daily capacity, review-load forecast, exam deadline and weekly adjustment |
-| Vocabulary screening | Adaptive general English test with a first-response timer, estimates in 100-word-family increments, and a 0–20,000 word-family reference scale |
-| Word FC | Learning-driven matches, player collection, lineup, club customization and seasons; football is integral |
+| Adaptive planning | New words ordered by vocabulary assessment and exam relevance. Daily plans account for review load, exam deadlines and weekly adjustments |
+| Vocabulary screening | Adaptive test with an estimate shown to the nearest word family, an interval rounded outward to hundreds, first-response timing and exam score references |
+| Check-ins and reminders | Save or share a study check-in image. Android supports optional daily task notifications and badges for stable updates |
+| Word FC | Learning-driven matches, player collection, lineup and seasons, with custom team names, crests and kit colors |
 
 ## Run and build
 

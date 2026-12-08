@@ -82,6 +82,7 @@
     const mass = components.reduce((sum, c) => sum + c.weight, 0);
     const mean = components.reduce((sum, c) => sum + c.mean * c.weight, 0) / mass;
     let variance = 0, flexibleWeight = 0;
+    const bandMastery = Array(20).fill(0);
     const likelihoods = new Float64Array(80), covariances = new Float64Array(80);
     for (const component of components) {
       const { structure, localFits } = component;
@@ -92,6 +93,7 @@
         const group = groupOf[band];
         const local = localFits?.[group];
         const mastery = local ? local.mean : structure.mastery[band];
+        bandMastery[band] += weight * mastery;
         const localCovariance = local ? (groups[group][1] - groups[group][0] + 1) * local.variance : 0;
         for (let outcome = 0; outcome < 4; outcome++) {
           const event = structure.base[outcome] + structure.change[outcome] * mastery;
@@ -110,7 +112,7 @@
       }
       return value;
     });
-    return { mean, variance, gain, flexibleWeight };
+    return { mean, variance, gain, flexibleWeight, bandMastery };
   }
 
   return { fit, sections };

@@ -1,6 +1,6 @@
 (function (root) {
   'use strict';
-  root.WordWorldVocabularySizeUI = { mount({ read, save }) {
+  root.WordWorldVocabularySizeUI = { mount({ read, save, onComplete = () => {} }) {
     const V = root.WordWorldVocabularySize, $ = id => document.getElementById(id);
     const dialog = $('vocab-size-dialog'), body = $('vocab-size-body');
     const entry = $('vocab-size-open'), summary = $('vocab-size-summary');
@@ -246,6 +246,7 @@
         save();
         refresh();
         result(record);
+        onComplete(record);
       }
       if (session.version !== V.VERSION) return submit();
       clear('完成', 1);
@@ -256,6 +257,56 @@
         body.append(button('继续加测，缩小范围', () => advance(() => V.extend(session)), 'vs-quiet'));
       }
       body.append(button('‹ 上一题', () => advance(() => V.goBack(session)), 'vs-previous'));
+    }
+
+    function referenceLink([label, url]) {
+      const link = node('a', label);
+      link.href = url;
+      if (!root.Capacitor?.isNativePlatform?.()) link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      return link;
+    }
+
+    function examPanel(range) {
+      const panel = node('section', undefined, 'vs-exams');
+      const readingA = V.readingAScore(read().paperPractice, root.WordWorldExamLibrary, root.WordWorldExamWords?.score);
+      panel.append(node('h3', '考试分数参考'),
+        node('p', '各项成绩以对应考试或完整模考为准。词汇研究采用不同的测验，样本范围供对照。', 'vs-copy'));
+      for (const exam of V.examReferences(range)) {
+        const card = node('section', undefined, 'vs-exam');
+        card.append(node('h4', exam.name), node('p', exam.scale, 'vs-exam-scale'),
+          node('p', exam.guidance, 'vs-exam-guide'));
+        if (exam.id === 'english-i' && readingA) {
+          card.append(node('p', `${readingA.year} 年 · 已核对真题 · 阅读 A ${readingA.points}/40 分`, 'vs-exam-measured'));
+        }
+        if (exam.study) {
+          const { rows, note, link } = exam.study;
+          const scores = rows.filter(row => row.overlaps).map(row => row.score);
+          const details = node('details', undefined, 'vs-exam-study');
+          const table = node('table');
+          const header = table.createTHead().insertRow();
+          for (const heading of ['样本总分', '词族范围']) {
+            const cell = node('th', heading);
+            cell.scope = 'col';
+            header.append(cell);
+          }
+          const entries = table.createTBody();
+          for (const row of rows) {
+            const entry = entries.insertRow();
+            if (row.overlaps) entry.dataset.overlaps = 'true';
+            entry.append(node('td', row.score), node('td', interval(row.range)));
+          }
+          if (scores.length) card.append(node('p', `重叠样本的总分档 · ${scores.join('、')}`, 'vs-exam-overlap'));
+          else card.append(node('p', '本次词族范围位于研究分组区间之外。', 'vs-exam-overlap'));
+          details.append(node('summary', '查看研究分组'), node('p', note, 'vs-exam-guide'), table, referenceLink(link));
+          card.append(details);
+        }
+        const links = node('div', undefined, 'vs-exam-links');
+        links.append(...exam.links.map(referenceLink));
+        card.append(links);
+        panel.append(card);
+      }
+      return panel;
     }
 
     function result(record) {
@@ -277,7 +328,8 @@
       axis.append(node('span', '0'), node('span', fmt(V.MAX)));
       overview.append(node('p', '估计词汇量', 'vs-metric-label'), figure,
         node('p', `${modelRange ? '模型估计范围' : '抽样参考范围'} ${interval(record.range)}`, 'vs-range'), scale, axis);
-      body.append(overview, node('p', `${record.total} 题 · 正确 ${record.correct} · 错误 ${record.wrong} · ${adaptive ? '不认识' : '跳过'} ${record.unknown}${adaptive ? ` · 不确定 ${record.unsure}` : ''}`, 'vs-copy'));
+      if (record.bandMastery?.length === 20) overview.append(node('p', '点估计按个位显示，以百位取整的范围表示不确定性。', 'vs-note'));
+      body.append(overview, node('p', `${record.total} 题 · 正确 ${record.correct} · 错误 ${record.wrong} · ${adaptive ? '不认识' : '跳过'} ${record.unknown}${adaptive ? ` · 不确定 ${record.unsure}` : ''}`, 'vs-copy'), examPanel(record.range));
       if (record.timing?.timed > 0) {
         const { medianMs, correctMedianMs, timed, withinLimit } = record.timing;
         const time = ms => Number.isFinite(ms) ? `${(ms / 1000).toFixed(1)} 秒` : '—';

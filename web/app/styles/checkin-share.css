@@ -1,0 +1,83 @@
+dialog.checkin-share {
+ width: min(460px, calc(100% - 32px));
+ max-width: none;
+ max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+ box-sizing: border-box;
+ margin: auto;
+ padding: 18px;
+ overflow: auto;
+ border: 1px solid #cbd9cc;
+ border-radius: 22px;
+ background: #faf9f4;
+ color: #173a2f;
+ box-shadow: 0 22px 88px #09252147;
+}
+dialog.checkin-share::backdrop {
+ background: #0b251fb8;
+}
+.checkin-share > header {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 10px;
+ margin-bottom: 12px;
+}
+.checkin-share h2 {
+ margin: 0;
+ font-size: clamp(1.15rem, 4vw, 1.4rem);
+}
+.checkin-share .checkin-image {
+ display: block;
+ width: min(100%, 326px, 52dvh);
+ height: auto;
+ margin: 0 auto 16px;
+ border-radius: 13px;
+ background: #103a31;
+}
+.checkin-share .checkin-image[hidden] {
+ display: none;
+}
+.checkin-share .checkin-actions {
+ display: grid;
+ grid-template-columns: repeat(2, minmax(0, 1fr));
+ gap: 8px;
+}
+.checkin-share button {
+ min-height: 44px;
+ padding: 7px 10px;
+ border: 1px solid #c4d6cb;
+ border-radius: 12px;
+ background: #fff;
+ color: #163d30;
+ font: inherit;
+ font-weight: 650;
+ cursor: pointer;
+}
+.checkin-share .checkin-close {
+ flex: none;
+}
+.checkin-share button.checkin-primary {
+ border-color: #163d30;
+ background: #163d30;
+ color: #fff;
+}
+.checkin-share button:focus-visible {
+ outline: 2px solid #396c59;
+ outline-offset: 2px;
+}
+.checkin-share button:disabled {
+ opacity: .62;
+ cursor: default;
+}
+.checkin-share .checkin-status {
+ min-height: 1.4em;
+ margin: 8px 0 0;
+ color: #3c5d50;
+ font-size: .84rem;
+}
+@media (max-width: 380px) {
+ dialog.checkin-share {
+  padding: 14px;
+  border-radius: 17px;
+ }
+}

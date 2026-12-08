@@ -17,8 +17,12 @@
   'than then just about after again among another because before between if into over same still through under whether while with '+
   'amount back bad big case come day different down far first found give go good group high home last large life like little look low make '+
   'name need new next now number often old own part people percent person place play point price put question read right say see show since small study '+
-  'take tell thing think time use want water way well work world write year').split(' '));
- const basicPhrases=new Set(['according to','ought to']);
+  'take tell thing think time use want water way well work world write year '+
+  'across already around became become book bring called change children during early enough face family feel find finish follow friend '+
+  'get happen help human idea keep kind know later learn let long million move other paper probably really room run school seem simple simply '+
+  'something sometimes start student today together too try turn understand until without young yourself themselves').split(' '));
+ const basicPhrases=new Set(['according to','a lot of','air conditioning','ice cream','in the','living room','no longer','one of','ought to']);
+ const phraseFamilies=new Map([['streaming services','streaming service']]);
 
  function withoutImages(text){
   return typeof text==='string'?text.replace(/!\[([^\]]*)\]\([^)]*\)/g,'$1')
@@ -119,25 +123,42 @@
  }
 
  function rankVocabulary(vocabulary,lookup,passageSize=440){
-  const limit=Math.min(28,Math.max(8,Math.round(passageSize/20)+2));
+  const limit=Math.min(24,Math.max(4,Math.round(passageSize/20)+2));
+  const hasPassage=passageSize>0;
   const ranked=Object.entries(vocabulary).map(([id,match])=>{
    const info=lookup(id)||{},exam=info.exam;
    const phrase=id.includes(' ');
-   const basic=basicWords.has(id.toLowerCase())||basicPhrases.has(id)||(!phrase&&['A1','A2'].includes(info.cefr));
-   const relevant=match.body>0||match.stem>=2;
+   const key=id.toLowerCase();
+   const basic=phrase?basicPhrases.has(key):basicWords.has(key)||['A1','A2'].includes(info.cefr);
+   const relevant=match.body>0||(!hasPassage&&match.stem>0);
    if(basic||!relevant)return null;
-   const passageWeight=match.body?0.03+0.18*Math.min(1,Math.log2(match.body)/2.4):0;
-   const questionWeight=match.body&&(match.stem||match.answer)?0.13:0;
+   const repetition=match.body?0.05+0.14*Math.min(1,Math.log2(match.body)/2.4):0;
+   const spread=match.bodySentences>1?0.08*Math.min(1,(match.bodySentences-1)/2):0;
+   const questionWeight=match.stem||match.answer?0.13:0;
    const frequency=rankEvidence(exam?.rank);
    const importance=info.importance?rankEvidence(info.importance):0.65*frequency;
-   const expression=phrase?0.16:0;
+   const expression=phrase?0.28:0;
    const proficiency=['B2','C1','C2'].includes(info.cefr)?0.05:0;
-   const priority=0.25*frequency+0.23*importance+0.07*(exam?.years||0)/16+passageWeight+questionWeight
-    +expression+proficiency-(match.direct?0:0.05);
+   const priority=0.23*frequency+0.2*importance+0.07*(exam?.years||0)/16+repetition+spread+questionWeight
+    +expression+proficiency-(match.direct?0:0.035);
    return priority>=(phrase?0.29:0.32)?{id,match,info,priority,phrase}:null;
   }).filter(Boolean).sort((a,b)=>b.priority-a.priority||a.id.localeCompare(b.id,'en'));
-  const phrases=ranked.filter(item=>item.phrase).slice(0,Math.min(6,Math.ceil(limit/4)));
-  return [...phrases,...ranked.filter(item=>!item.phrase).slice(0,limit-phrases.length)];
+  const seen=new Set();
+  const phrases=ranked.filter(item=>{
+   if(!item.phrase)return false;
+   const family=phraseFamilies.get(item.id)||item.id;
+   if(seen.has(family))return false;
+   seen.add(family);
+   return true;
+  }).slice(0,Math.min(8,Math.ceil(limit/3)));
+  const words=ranked.filter(item=>!item.phrase&&!coveredByPhrase(item.match,phrases));
+  return [...phrases,...words.slice(0,limit-phrases.length)];
+ }
+
+ function coveredByPhrase(match,phrases){
+  if(match.body!==1||match.stem||match.answer||!match.ref)return false;
+  const [year,part,,,start,end]=match.ref;
+  return phrases.some(({match:{ref}})=>ref&&ref[0]===year&&ref[1]===part&&ref[4]<=start&&end<=ref[5]);
  }
 
  function createLibrary(bank,index){

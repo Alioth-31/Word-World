@@ -134,6 +134,19 @@
 .vs-timing dl div { padding: 10px 8px; background: #edf2e9; border-radius: 8px; }
 .vs-timing dt { color: #415a4c; font-size: .72rem; line-height: 1.3; }
 .vs-timing dd { color: #214b39; font-size: .95rem; margin: 5px 0 0; font-weight: 680; font-variant-numeric: tabular-nums; }
+.vs-exams { margin: 12px 0 24px; }
+.vs-exam { border-top: 1px solid #d7dfd7; padding: 12px 0 8px; }
+.vs-exam h4 { margin: 0 0 2px; font-size: .95rem; }
+#vocab-size-body .vs-exam-scale { margin: 0 0 6px; font-size: .8rem; color: #52695c; }
+#vocab-size-body .vs-exam-guide { font-size: .82rem; line-height: 1.55; color: #43584e; }
+#vocab-size-body .vs-exam-overlap, #vocab-size-body .vs-exam-measured { margin-top: 7px; color: #21563c; font-size: .83rem; font-weight: 650; }
+.vs-exam-study { margin-top: 6px; font-size: .82rem; }
+.vs-exam-study summary { cursor: pointer; padding-block: 8px; }
+.vs-exam-study table { width: 100%; border-collapse: collapse; margin: 8px 0 0; font-variant-numeric: tabular-nums; }
+.vs-exam-study th, .vs-exam-study td { padding: 5px 8px; text-align: start; }
+.vs-exam-study tr[data-overlaps] { color: #18472e; background: #e4eee4; font-weight: 650; }
+.vs-exam-links { display: flex; flex-wrap: wrap; gap: 0 14px; }
+.vs-exam a { display: inline-flex; align-items: center; min-height: 36px; color: #21563c; font-size: .8rem; }
 @media(max-height:600px) {
   .vs-question-meta { min-height: 64px; }
   #vocab-size-body .vs-options { gap: 5px; }

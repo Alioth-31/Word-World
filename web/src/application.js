@@ -774,12 +774,33 @@ window.WordWorldPassageGroupsUI={mount};})();
 /* @include app/js/passage-practice-data.js */
 /* @include app/js/football-path.js */
 /* @include app/js/daily-adaptive.js */
+/* @include app/js/vocabulary-size-data.js */
+/* @include app/js/vocabulary-size-extra-data.js */
+/* @include app/js/vocabulary-size-legacy.js */
+/* @include app/js/vocabulary-size-estimator.js */
+/* @include app/js/vocabulary-size.js */
+/* @include app/js/vocabulary-size-ui.js */
+/* @data data/study-word-bands.json */
+/* @include app/js/study-vocabulary.js */
+/* @include app/js/checkin-share.js */
+/* @include app/js/daily-reminders-ui.js */
 const $=id=>document.getElementById(id),L=WordWorldLesson,A=WordWorldAdaptive,words=WWPreviewWords,skills=WWPreviewSkills,day=()=>new Date().toLocaleDateString('sv-SE'),key='{{mode:key}}';
 /* @include app/js/state-migration.js */
 const Migration=WordWorldStateMigration;let localStore;try{localStore=window.localStorage;}catch{}const restored=Migration.load(localStore,words,skills,WordWorldLegacyAbilities,key);let state=restored.state,storageBlocked=restored.source==='error';
+state.vocabularySize=WordWorldVocabularySize.normalize(state.vocabularySize);
 state.timings=WordWorldAdaptive.normalize(state.timings);state.evidence=WordWorldLearning.normalizeEvidence(state.evidence);state.football=WordWorldFootball.normalize(state.football);/* @mode seed */
 const Exam=WordWorldExamPractice,Lex=WordWorldLexical;state.lexicalErrors=Lex.normalize(state.lexicalErrors,Exam.bank);state.senseCorpus=WordWorldSenseCorpus.normalize(state.senseCorpus);state.transfer=Exam.normalizeAttempts(state.transfer);state.contextTransfer=WordWorldContextTransfer.normalize(state.contextTransfer);const Cycle=WordWorldCycle;state.savedWords=Cycle.favorites(state.savedWords,words);const E=WordWorldExamPriority,row=w=>WWPreviewExam.get(w.word)||WordWorldExamWordSources.supplementalExam[w.word],examInfo=w=>E.info(w,row),sense=id=>Object.hasOwn(WordWorldExamSenses,id)?WordWorldExamSenses[id]:null;let sortMode='personal',activeView='today';
-const daily=()=>state.daily[day()]??=( {new:0,reviews:0});const wordsById=new Map(words.map(w=>[w.word,w]));const word=id=>wordsById.get(id);const bySkill=id=>skills.find(s=>s.id===id);const due=()=>words.filter(w=>state.progress[w.word]&&Date.parse(state.progress[w.word].due)<=Date.now()).map(w=>({...w,due:state.progress[w.word].due}));const orderedWords=E.order(words,row);const fresh=()=>orderedWords.filter(w=>!state.progress[w.word]);const skillRows=()=>{const rows=L.selectSkills({bank:skills,records:state.skills,progress:id=>state.progress[id],priority:id=>E.score(word(id),row),now:new Date()});const due=rows.filter(s=>s.due),catalog=new Set(words.map(w=>w.word)),fresh=rows.filter(s=>!s.due&&Lex.eligible(s,state.progress,catalog));const priority=s=>s.dimension==='output'?0:s.dimension==='form'?1:s.dimension==='context'?2:s.dimension==='corpusUse'?3:s.dimension==='contrast'?4:s.dimension==='family'?5:6;const sorted=fresh.sort((a,b)=>Number(state.skills['exam-output-'+a.word]!=null)-Number(state.skills['exam-output-'+b.word]!=null)||priority(a)-priority(b)||E.score(word(a.word),row)-E.score(word(b.word),row)||a.id.localeCompare(b.id));return [...due,...MP.orderSkills(Lex.priority(sorted,state,Exam.bank),MP.abilityProfile(state.evidence,skills))];};
+const daily=()=>state.daily[day()]??=( {new:0,reviews:0});const wordsById=new Map(words.map(w=>[w.word,w]));const word=id=>wordsById.get(id);const bySkill=id=>skills.find(s=>s.id===id);const due=()=>words.filter(w=>state.progress[w.word]&&Date.parse(state.progress[w.word].due)<=Date.now()).map(w=>({...w,due:state.progress[w.word].due}));const orderedWords=E.order(words,row);const fresh=()=>personalVocabulary().filter(w=>!state.progress[w.word]);const skillRows=()=>{const rows=L.selectSkills({bank:skills,records:state.skills,progress:id=>state.progress[id],priority:id=>E.score(word(id),row),now:new Date()});const due=rows.filter(s=>s.due),catalog=new Set(words.map(w=>w.word)),fresh=rows.filter(s=>!s.due&&Lex.eligible(s,state.progress,catalog));const priority=s=>s.dimension==='output'?0:s.dimension==='form'?1:s.dimension==='context'?2:s.dimension==='corpusUse'?3:s.dimension==='contrast'?4:s.dimension==='family'?5:6;const sorted=fresh.sort((a,b)=>Number(state.skills['exam-output-'+a.word]!=null)-Number(state.skills['exam-output-'+b.word]!=null)||priority(a)-priority(b)||E.score(word(a.word),row)-E.score(word(b.word),row)||a.id.localeCompare(b.id));return [...due,...MP.orderSkills(Lex.priority(sorted,state,Exam.bank),MP.abilityProfile(state.evidence,skills))];};
+let lastVocabularyReport,personalOrder=orderedWords;
+function personalVocabulary(){
+ const report=state.vocabularySize.history[0];
+ if(report!==lastVocabularyReport){
+  lastVocabularyReport=report;
+  const profile=report&&WordWorldStudyVocabulary.profile(report,WordWorldVocabularySize.review(report));
+  personalOrder=WordWorldStudyVocabulary.order(orderedWords,WordWorldStudyWordBands,profile);
+ }
+ return personalOrder;
+}
 function save(){if(storageBlocked)return false;try{localStorage.setItem(key,JSON.stringify(state));return true}catch{$('status').textContent='浏览器未允许保存学习记录，请导出备份。';return false}}function track(kind,seconds){state.timings=A.record(state.timings,kind,day(),seconds)}
 /* @include app/js/memory-policy.js */
 const MP=WordWorldMemoryPolicy;
@@ -833,12 +854,14 @@ function plan(only=false,manual=false){const p=planning(only);if(manual)p.strict
 function lessonTasks(only=false,manual=false,continuingKind){
  return continuingKind==='skill'?[]:wordPlan(only,manual).tasks;
 }
+let syncDailyTools=()=>{},offerCheckin=()=>{};
 function renderDailyAdaptive(){
  const p=wordPlan(),prefs=RM.settings(state.roadmap,day());
  $('adaptive-today').textContent='今日词汇 · 已学 '+daily().new+'/'+p.goal+' 个新词 · '+p.due.length+' 个词待复习';
  $('roadmap-home-note').textContent=prefs.exam?'距考试 '+Math.max(0,RM.offset(day(),prefs.exam))+' 天':'按记忆情况安排学习与复习';
  $('adaptive-today').title='今日词汇建议 '+Math.ceil(p.target/60)+' 分钟，已用 '+Math.round(p.spent/60)+' 分钟。';
- $('adaptive-reason').textContent='今日学习和复习根据词汇记忆记录安排。';
+ $('adaptive-reason').textContent=lastVocabularyReport?'新词顺序结合最近一次词汇测评和真题重要性。':'今日学习和复习根据词汇记忆记录安排。';
+ syncDailyTools(p);
  save();
 }
 function resetAdaptiveDay(){const a=dayInputs(),prev=a.d,next=DA.create(state,day(),state.budget,state.goal,a.baseDebt+a.groupDebt);state.adaptiveDays[day()]={...next,assigned:prev.assigned,linked:prev.linked,spent:prev.spent};}
@@ -882,7 +905,7 @@ function resetLibrary(){libraryScope=null;libraryPage=1;$('search').value='';$('
 const sheetNav=WordWorldSheets.mount({navigate:v=>navigate(v),view:()=>activeView,overview:()=>footballUI.overview()});
 function navigate(v){const previous=activeView;if(previous!==v&&previous==='today'&&$('today').classList.contains('path-tools-active'))closeTools();activeView=v;if($('detail').open)$('detail').close();$('today').hidden=false;for(const n of ['library','profile'])$(n).hidden=n!==v;if(previous!==v)footballUI.onNavigate(v);render();sheetNav.sync(v,previous);}
 const footballUI=WordWorldFootballUI.mount({read:()=>state.football,evidence:()=>state.evidence,analysis:()=>WordWorldStudyAnalysis.summarize({words,bank:skills,state,exam:w=>examInfo(w).exam,isPolysemy:id=>sense(id)?.kind==='polysemy',today:day()}),rosterData:()=>({words:[...words,...WordWorldFootballPath.catalog([...WordWorldPassageGroups.groups,...(state.passageGroups?.custom||[])])],state}),openWord:id=>{if(id.startsWith("ctx:")){openContextPlayer(id);return;}navigate("library");const w=word(id);if(w)detail(w)},scope:"基础词与语篇词块",focusReview:tasks=>ui.start(tasks),day,plan:matchPlan,save,navigate,renderLearning:()=>{analysisUI.render();examUI.refresh();lexUI.refresh();renderSentenceEvidence()},study:()=>{navigate("today");matchAction()}});
-let sheetLessonOrigin=null;const ui=WordWorldLessonUI.mount({onStart:()=>{if(activeView!=='today'){sheetLessonOrigin={view:activeView,scroll:$('sheet-content').scrollTop};navigate('today');}footballUI.startLesson();},matchFeedback:footballUI.feedback,matchHighlight:footballUI.highlight,openRewards:footballUI.openRewards,word,examInfo,sense,question:id=>{const s=bySkill(id);return s?{...s.variants[(state.skills[id]?.attempts||0)%s.variants.length],explanation:s.explanation}:null},recordWord(id,rating,seconds,assisted=false){footballUI.begin();const prev=state.progress[id];state.progress[id]=schedule(prev,rating);if(!prev)noteNewWord(id);daily().reviews++;WordWorldLearning.appendEvidence(state.evidence,{kind:'word',id,day:day(),at:new Date().toISOString(),result:rating,delayed:!!prev&&WordWorldLearning.delayed(prev,new Date()),gapMs:WordWorldLearning.gap(prev,new Date()),assisted});track(prev?'wordReview':'newWord',seconds);footballUI.event({kind:'word',id:'word:'+id,fresh:!prev,verified:true});save()},recordSkill(id,response,seconds){footballUI.begin();const s=bySkill(id),prev=state.skills[id],q=s.variants[(prev?.attempts||0)%s.variants.length],correct=Exam.check(q,response);if(s.dimension)Lex.log(state,s,q,response,correct,'practice',new Date(),prev?Date.now()-Date.parse(prev.lastReviewed):0);state.skills[id]=schedule(prev,correct?'good':'again','ability');WordWorldLearning.appendEvidence(state.evidence,WordWorldLearning.abilityEvent(s,prev?{...prev,memory:prev}:null,{lastCorrect:correct},new Date(),day()));track(prev?'abilityReview':'newAbility',seconds);footballUI.event({kind:'skill',id:'skill:'+id,fresh:!prev,verified:true});save()},recordRepair(seconds){track('repair',seconds);save()},nextTasks:kind=>lessonTasks(false,false,kind),onClose:()=>{if(sheetLessonOrigin){const o=sheetLessonOrigin;sheetLessonOrigin=null;navigate(o.view);$('sheet-content').scrollTop=o.scroll;}else render();}});
+let sheetLessonOrigin=null;const ui=WordWorldLessonUI.mount({onStart:()=>{if(activeView!=='today'){sheetLessonOrigin={view:activeView,scroll:$('sheet-content').scrollTop};navigate('today');}footballUI.startLesson();},matchFeedback:footballUI.feedback,matchHighlight:footballUI.highlight,openRewards:footballUI.openRewards,word,examInfo,sense,question:id=>{const s=bySkill(id);return s?{...s.variants[(state.skills[id]?.attempts||0)%s.variants.length],explanation:s.explanation}:null},recordWord(id,rating,seconds,assisted=false){footballUI.begin();const prev=state.progress[id];state.progress[id]=schedule(prev,rating);if(!prev)noteNewWord(id);daily().reviews++;WordWorldLearning.appendEvidence(state.evidence,{kind:'word',id,day:day(),at:new Date().toISOString(),result:rating,delayed:!!prev&&WordWorldLearning.delayed(prev,new Date()),gapMs:WordWorldLearning.gap(prev,new Date()),assisted});track(prev?'wordReview':'newWord',seconds);footballUI.event({kind:'word',id:'word:'+id,fresh:!prev,verified:true});save()},recordSkill(id,response,seconds){footballUI.begin();const s=bySkill(id),prev=state.skills[id],q=s.variants[(prev?.attempts||0)%s.variants.length],correct=Exam.check(q,response);if(s.dimension)Lex.log(state,s,q,response,correct,'practice',new Date(),prev?Date.now()-Date.parse(prev.lastReviewed):0);state.skills[id]=schedule(prev,correct?'good':'again','ability');WordWorldLearning.appendEvidence(state.evidence,WordWorldLearning.abilityEvent(s,prev?{...prev,memory:prev}:null,{lastCorrect:correct},new Date(),day()));track(prev?'abilityReview':'newAbility',seconds);footballUI.event({kind:'skill',id:'skill:'+id,fresh:!prev,verified:true});save()},recordRepair(seconds){track('repair',seconds);save()},nextTasks:kind=>lessonTasks(false,false,kind),onClose:()=>{if(sheetLessonOrigin){const o=sheetLessonOrigin;sheetLessonOrigin=null;navigate(o.view);$('sheet-content').scrollTop=o.scroll;}else{render();offerCheckin();}}});
 const examUI=WordWorldExamPracticeUI.mount({read:()=>state,skills,day,save,track,plan:planning,contextPlan,study:tasks=>ui.start(tasks),onClose:()=>render()});$("exam-passage-start").onclick=()=>enterPassage(null,true);
 const lexUI=WordWorldLexicalUI.mount({read:()=>state,save,plan,study:tasks=>ui.start(tasks),word,openWord:id=>{navigate("library");detail(word(id));}});
 const Path=WordWorldStudyPath;state.contextUnits=Path.normalize(state.contextUnits);
@@ -892,7 +915,7 @@ function relatedTraining(g){const tasks=relatedTasks(g);if(tasks.length)ui.start
 function openTools(){ $('pg-extra').hidden=false;$('today').classList.add('path-tools-active');window.scrollTo(0,0);}
 function closeTools(){ $('pg-extra').hidden=true;$('today').classList.remove('path-tools-active');window.scrollTo(0,0);}
 let passageOrigin=null;function enterPassage(g,papers=false){passageOrigin=activeView==='today'&&!$('today').classList.contains('path-tools-active')?null:{view:activeView,scroll:activeView==='today'?window.scrollY:$('sheet-content').scrollTop,tools:$('today').classList.contains('path-tools-active')};navigate('today');closeTools();if(g)pgUI.start(g);else if(papers)pgUI.openPapers();else pgUI.menu();}
-function closePassage(){const origin=passageOrigin;passageOrigin=null;if(origin){navigate(origin.view);if(origin.tools)openTools();if(origin.view==='today')window.scrollTo(0,origin.scroll);else $('sheet-content').scrollTop=origin.scroll;}else render();}
+function closePassage(){const origin=passageOrigin;passageOrigin=null;if(origin){navigate(origin.view);if(origin.tools)openTools();if(origin.view==='today')window.scrollTo(0,origin.scroll);else $('sheet-content').scrollTop=origin.scroll;}else{render();offerCheckin();}}
 const FP=WordWorldFootballPath,F=WordWorldFootball,FC=WordWorldFootballCollection;
 function pathMatchStart(g,r){const path=FP.objective(g,r);if(!path)return;const base=matchPlan(),remaining=Math.max(0,base.remaining-DA.estimate(g,r,base.costs,state.passageTiming||[])),due=path.mode==='recruit'&&remaining>0?base.due.filter(x=>x.cost<=remaining):[];F.start(state.football,day(),{...base,path,due,remaining});save();footballUI.refresh();}
 function pathMatchFinish(g,r){const s=state.football,m=F.current(s,day());if(!m||m.closed||!FP.eligibleCompletion(m.path,g,r))return null;const before=FC.matchSnapshot(m,F);if(!F.record(s,day(),{kind:'passage',id:m.path.id,fresh:m.path.mode==='recruit'}))return null;m.pathResult={correct:r.last.correct,total:r.last.total,quiz:r.last.quiz};const h=FC.matchHighlight(before,FC.matchSnapshot(m,F),s.openedPacks);if(h)h.detail=(m.path.mode==='recruit'?'语篇任务完成':'到期语篇复习完成')+' · 首次提取 '+r.last.correct+'/'+r.last.total+(F.score(m).complete?' · 联赛 +3 分':'');save();footballUI.refresh();return h;}
@@ -924,17 +947,24 @@ favoritesSection.previousElementSibling?.remove();
 libraryLink.after(favoritesSection);
 document.querySelector('.app').append($('detail'),$('exam-dialog'));const profile=$('my-overview'),learning=profile.querySelector('.ww-personal-learning'),hub=profile.querySelector('.ww-club-hub'),hubHeading=hub.previousElementSibling;hubHeading.remove();learning.prepend(hub);learning.append($('pg-personal'));$('my-learning-workspace').prepend(learning.querySelector('.ww-week'));
 const destinations=$('my-overview').querySelector('.ww-destination-list'),destinationHeading=destinations.previousElementSibling;profile.prepend(destinationHeading,destinations);const settingsPanel=$('my-settings-panel');settingsPanel.prepend($('my-roadmap'));$('my-settings').hidden=true;const archive=$('my-learning-workspace');const context=document.createElement('section');context.className='path-personal';context.id='path-archive-context';context.textContent='语篇学习记录';archive.prepend(context);$('pg-review').onclick=()=>pgUI.review();$('pg-base-review').onclick=()=>{const tasks=lessonTasks(true,true);if(tasks.length)ui.start(tasks);};
+const checkinShare=WordWorldCheckinShare.mount({read:()=>state,day});
+const checkinButton=$('daily-checkin');
+checkinButton.onclick=()=>checkinShare.open();
+const reminderState=(p=wordPlan())=>({day:day(),completed:p.tasks.length===0});
+const dailyReminders=WordWorldDailyReminders.mount(settingsPanel,reminderState);
+syncDailyTools=p=>{
+ checkinButton.hidden=!checkinShare.available();
+ dailyReminders.sync(reminderState(p));
+};
+offerCheckin=()=>{
+ const today=day();
+ if(state.lastCheckinPrompt===today||document.querySelector('dialog[open]')||!reminderState().completed)return;
+ if(checkinShare.open()){state.lastCheckinPrompt=today;save();}
+};
 const analysisUI=WordWorldStudyAnalysisUI.mount({read:()=>({words,bank:skills,state,exam:w=>examInfo(w).exam,isPolysemy:id=>sense(id)?.kind==='polysemy',today:day()}),scope:words.length+' 词 · 完整考研词库与补充词',open:id=>{navigate('library');$('search').value=id;$('focus-filter').checked=false;renderWords();detail(word(id))},study:()=>{navigate('today');ui.start(lessonTasks(),true)},review:()=>{navigate('today');ui.start(lessonTasks(true))},focusReview:tasks=>ui.start(tasks)});
 document.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{sortMode=b.dataset.sort;libraryPage=1;$('sort-label').textContent=b.textContent;$('sort-panel').open=false;document.querySelectorAll('[data-sort]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));if($('detail').open)$('detail').close();renderWords()});$('date').textContent=new Intl.DateTimeFormat('zh-CN',{month:'long',day:'numeric',weekday:'long'}).format(new Date());$('start').onclick=()=>ui.start(lessonTasks(),true);$('review-only').onclick=()=>ui.start(lessonTasks(true));$('browse').onclick=()=>navigate('library');$('search').oninput=()=>{if($('detail').open)$('detail').close();libraryScope=null;libraryPage=1;$('focus-filter').checked=false;renderWords()};$('focus-filter').onchange=()=>{if($('detail').open)$('detail').close();libraryPage=1;renderWords()};document.querySelectorAll('[data-library-scope]').forEach(b=>b.onclick=()=>openLibraryScope(b.dataset.libraryScope));$('library-back').onclick=()=>{resetLibrary();renderWords();$('sheet-content').scrollTop=0};$('library-clear').onclick=()=>{resetLibrary();renderWords();$('search').focus()};$('library-prev').onclick=()=>{libraryPage--;renderWords();$('library-result-title').scrollIntoView({block:'start'})};$('library-next').onclick=()=>{libraryPage++;renderWords();$('library-result-title').scrollIntoView({block:'start'})};$('goal').onchange=()=>{state.goal=Number($('goal').value);resetAdaptiveDay();save();render()};$('budget').onchange=()=>{state.budget=Number($('budget').value);resetAdaptiveDay();save();render()};document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{navigate(b.dataset.view);if(b.dataset.view==='profile')footballUI.overview();});window.addEventListener('keydown',e=>{if(!e.defaultPrevented&&e.key==='Escape'&&ui.isOpen()&&!$('navigation-sheet').open)ui.close()});for(const b of document.querySelectorAll('[data-archive]'))b.onclick=()=>{const v=b.dataset.archive;for(const x of document.querySelectorAll('[data-archive]'))x.setAttribute('aria-pressed',String(x===b));$('record-learning-panel').hidden=v!=='overview';$('ui-archive-ability').hidden=v!=='ability';$('ui-archive-evidence').hidden=v!=='evidence';};render();
 
-/* @include app/js/vocabulary-size-data.js */
-/* @include app/js/vocabulary-size-extra-data.js */
-/* @include app/js/vocabulary-size-legacy.js */
-/* @include app/js/vocabulary-size-estimator.js */
-/* @include app/js/vocabulary-size.js */
-/* @include app/js/vocabulary-size-ui.js */
-state.vocabularySize=WordWorldVocabularySize.normalize(state.vocabularySize);
-WordWorldVocabularySizeUI.mount({read:()=>state,save});
+WordWorldVocabularySizeUI.mount({read:()=>state,save,onComplete:render});
 
 /* @include app/js/app-update.js */
 /* @include app/js/app-update-ui.js */

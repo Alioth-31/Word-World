@@ -9,7 +9,10 @@ const C = require('../web/app/js/exam-word-sources.js');
 const segmenter = new Intl.Segmenter('en',{granularity:'sentence'});
 const tokenPattern = /[A-Za-z]+(?:['’‐‑-][A-Za-z]+)*/g;
 const tokenKey = text=>text.toLowerCase().replace(/’/g,"'").replace(/[‐‑]/g,'-');
-const phraseVerbs=new Set('account appeal associate benefit call carry contribute cope deal depend draw engage give lead point rely result rule stem take work'.split(' '));
+const phraseVerbs=new Set(('account appeal associate attribute benefit break build call carry comply contribute cope '+
+ 'deal depend distinguish draw engage expose focus give lead look point raise range reach rely respond result rule '+
+ 'serve stem take turn work').split(' '));
+const pluralPhrases=new Set(['stock market','streaming service']);
 const historicalPapers = new Map([
  [1998,'1250985f4bd9763f5a3ca847e9164229e28f8c58'],
  [1999,'bc3cbabffb6cd0afbb0a6945d348e0118bac465b'],
@@ -68,10 +71,20 @@ function buildIndex(papers,words) {
     for(const base of heads){
      for(const phrase of matcher.phrases.get(base)||[]){
       const following=tokens.slice(i,i+phrase.parts.length);
-      if(following.length!==phrase.parts.length||!following.every((item,k)=>!k||
-       tokenKey(item[0])===phrase.parts[k]&&/^\s+$/.test(part.text.slice(following[k-1].index+following[k-1][0].length,item.index))))continue;
+      if(following.length!==phrase.parts.length)continue;
+      let inflected=base!==head;
+      const matched=following.every((item,k)=>{
+       if(!k)return true;
+       const previous=following[k-1],surface=tokenKey(item[0]);
+       if(!/^\s+$/.test(part.text.slice(previous.index+previous[0].length,item.index)))return false;
+       if(surface===phrase.parts[k])return true;
+       if(k!==following.length-1||!pluralPhrases.has(phrase.word)||!surface.endsWith('s')||!candidates(surface).has(phrase.parts[k]))return false;
+       inflected=true;
+       return true;
+      });
+      if(!matched)continue;
       const final=following.at(-1);
-      add(phrase.word,final.index+final[0].length,base!==head);
+      add(phrase.word,final.index+final[0].length,inflected);
      }
     }
 
@@ -91,10 +104,17 @@ function buildIndex(papers,words) {
      }
      if(!documents.has(document))documents.set(document,new Map());
      const pool=documents.get(document);
-     if(!pool.has(word))pool.set(word,{body:0,stem:0,answer:0,option:0,direct:0,rank:-1});
+     if(!pool.has(word))pool.set(word,{body:0,stem:0,answer:0,option:0,direct:0,rank:-1,bodySentences:0,lastBodySentence:null});
      const record=pool.get(word);
      record[part.field]++;
      if(!inflected)record.direct++;
+     if(part.field==='body'){
+      const sentenceKey=`${partIndex}:${cursor}`;
+      if(record.lastBodySentence!==sentenceKey){
+       record.bodySentences++;
+       record.lastBodySentence=sentenceKey;
+      }
+     }
      const preferred=(part.field==='body'?100:part.field==='stem'?50:part.field==='answer'?35:0)
       +(complete?18:0)+(inflected?0:15)+(sentence?.score||0);
      if(preferred>record.rank)Object.assign(record,{rank:preferred,ref,field:part.field});
@@ -116,7 +136,9 @@ function buildIndex(papers,words) {
   if(examples.length===2)stats.second++;
  }
  const vocabulary=Object.fromEntries([...documents].map(([key,terms])=>[
-  key,Object.fromEntries([...terms].map(([word,{rank,...record}])=>[word,record]))
+  key,Object.fromEntries([...terms].map(([word,{rank,lastBodySentence,bodySentences,...record}])=>[
+   word,bodySentences>1?{...record,bodySentences}:record
+  ]))
  ]));
  return {stats,entries,vocabulary};
 }

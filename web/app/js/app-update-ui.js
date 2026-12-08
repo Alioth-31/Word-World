@@ -12,6 +12,24 @@
     const version = $('app-update-version'), status = $('app-update-status');
     const progress = $('app-update-progress'), action = $('app-update-action');
     const cancel = $('app-update-cancel'), later = $('app-update-later'), link = $('app-update-link');
+    const signals = [document.querySelector('.sheet-launchers [data-view=profile]'), $('sheet-settings-tab'), $('app-update-check')]
+      .filter(Boolean).map(control => {
+        const dot = document.createElement('span');
+        dot.className = 'app-update-dot';
+        dot.hidden = true;
+        dot.setAttribute('aria-hidden', 'true');
+        const label = control.getAttribute('aria-label') || control.textContent.trim();
+        control.append(dot);
+        control.classList.add('app-update-indicator');
+        return {control,dot,label};
+      });
+    function indicate(candidate) {
+      const available = !!candidate?.downloadUrls.length;
+      for (const {control,dot,label} of signals) {
+        dot.hidden = !available;
+        control.setAttribute('aria-label', available ? label + '，有版本更新' : label);
+      }
+    }
     let release, downloading = false, ready = false, installing = false, checking = false, restoring = false, remind = false;
     const checker = (async () => {
       let currentVersion = version.textContent.trim(), currentVersionCode = 0;
@@ -80,6 +98,7 @@
       status.textContent = '正在检查更新…';
       const result = await (await checker).check(true);
       checking = false;
+      indicate(result.release);
       if (result.release) {
         showRelease(result.release, result.status === 'error');
         return;
@@ -93,6 +112,7 @@
       const controller = await checker;
       const result = await controller.check();
       if (dialog.open || checking || downloading || ready || installing || restoring) return;
+      indicate(result.release);
       if (!result.release?.downloadUrls.length || !controller.shouldRemind(result.release)) {
         remind = false;
         banner.hidden = true;

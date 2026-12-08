@@ -15,7 +15,8 @@ function expand(file,stack=[]){
     'data/original-vocabulary.json':'WordWorldOriginalVocabulary',
     'data/exam-word-sources.json':'WordWorldExamWordSources',
     'data/exam-papers.json':'WordWorldExamPapers',
-    'data/word-lookup.json':'WordWorldLookupData'
+    'data/word-lookup.json':'WordWorldLookupData',
+    'data/study-word-bands.json':'WordWorldStudyWordBands'
    };
    if(!Object.hasOwn(globals,value))throw Error('Unknown data source');
    return 'window.'+globals[value]+'='+JSON.stringify(JSON.parse(read(value))).replace(/</g,'\\u003c')+';';

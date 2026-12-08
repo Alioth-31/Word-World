@@ -24,6 +24,81 @@
   const placementChoices = ['known', 'unknown', 'unsure'];
   const clamp = value => Math.min(MAX, Math.max(0, value));
   const fitted = new WeakMap();
+  const cetScoring = ['官方计分', 'https://cet.neea.edu.cn/html1/folder/19081/5124-1.htm'];
+  const cetSyllabus = ['官方样卷与大纲', 'https://cet.neea.edu.cn/xhtml1/folder/16113/1588-1.htm'];
+  const examData = [
+    {
+      id: 'cet4', name: '大学英语四级', scale: 'CET-4 · 710 分制',
+      guidance: '报道分按常模换算。用整卷记录听力、阅读、写作与翻译表现。',
+      links: [cetScoring, cetSyllabus],
+      study: {
+        note: 'Wang 与 Du（2014）按真实四级成绩分组，每组 30 名软件专业学生。右列是各组双语词汇测验均值上下各一个标准差，按百位外取整。',
+        link: ['四级样本研究 · 表 2', 'https://ccsenet.org/journal/index.php/ijel/article/download/40678/23318#page=3'],
+        rows: [['350–425', 4200, 6100], ['490–510', 5200, 7800], ['580–660', 6000, 8800]]
+      }
+    },
+    {
+      id: 'cet6', name: '大学英语六级', scale: 'CET-6 · 710 分制',
+      guidance: '徐继明（2020）调查 208 名此前未通过六级的研一学生，六级平均 410.5 分。样本接受性词汇量均值为 4,220 个，采用该研究的词汇层级测试口径。',
+      links: [cetScoring, cetSyllabus, [
+        '六级样本研究',
+        'https://bkqksj.oss-cn-beijing.aliyuncs.com/document/%E6%96%87%E6%B8%8A%28%E9%AB%98%E4%B8%AD%E7%89%88%29/202005/9a41d37e4c01587318430e9152207428.pdf#page=2'
+      ]]
+    },
+    {
+      id: 'english-i', name: '考研英语一', scale: '201 英语（一） · 100 分制',
+      guidance: '阅读 A 共 20 题，每题 2 分，可用真题正确题数核算这 40 分。总分还需按整卷核对其他题型。',
+      links: [
+        ['教育部考试科目规定', 'https://www.moe.gov.cn/srcsite/A15/moe_778/s3261/202609/t20260923_1451734.html'],
+        ['英语一真题与答案', 'https://kaoyan.eol.cn/shiti/yingyu/202312/t20231226_2551123.shtml']
+      ]
+    },
+    {
+      id: 'ielts', name: '雅思', scale: 'IELTS · 0–9 分制',
+      guidance: '总分取听读写说四科平均后按半分档报告。学术类阅读答对 23 或 30 题时，官方给出的平均对应档为 6 或 7 分。',
+      links: [
+        ['官方评分说明', 'https://ielts.org/take-a-test/your-results/ielts-scoring-in-detail'],
+        ['官方练习', 'https://ielts.org/take-a-test/preparation-resources/sample-test-questions']
+      ],
+      study: {
+        note: '伦敦国王学院预科生样本按雅思总分分组。右列为词汇测验均值上下各一个标准差，按百位外取整。8.5 分组的样本只有 5 人。',
+        link: ['雅思样本研究 · 图 4', 'https://www.reading.ac.uk/inform/-/media/project/functions/inform/documents/inform-issue18-2018.pdf#page=9'],
+        rows: [
+          ['5.5', 4500, 7300], ['6.0', 4900, 8300], ['6.5', 5500, 8300], ['7.0', 6100, 10300],
+          ['7.5', 7700, 11300], ['8.0', 9200, 11800], ['8.5', 10200, 12000]
+        ]
+      }
+    }
+  ];
+
+  function examReferences(range) {
+    const validRange = Array.isArray(range) && range.length === 2 && range.every(Number.isFinite) &&
+      range[0] >= 0 && range[0] <= range[1] && range[1] <= MAX;
+    return examData.map(({ study, ...exam }) => {
+      if (!study) return exam;
+      const rows = study.rows.map(([score, low, high]) => ({
+        score, range: [low, high], overlaps: validRange && range[0] <= high && low <= range[1]
+      }));
+      return { ...exam, study: { ...study, rows } };
+    });
+  }
+
+  function readingAScore(records, library, scoreGroup) {
+    if (!records || !Array.isArray(library?.years) || typeof library.groups !== 'function' || typeof scoreGroup !== 'function') return null;
+    for (const year of library.years) {
+      if (year < 2010) continue;
+      const reading = library.groups(year).filter(group => group.type === 'reading');
+      if (reading.length !== 4) continue;
+      const scores = reading.map(group => {
+        const record = records[group.key];
+        return record?.checked === true ? scoreGroup(group, record.answers ?? {}) : null;
+      });
+      if (scores.every(score => score?.total === 5 && score.answered === 5)) {
+        return { year, points: 2 * scores.reduce((sum, score) => sum + score.correct, 0) };
+      }
+    }
+    return null;
+  }
 
   function shuffle(items, random) {
     const copy = items.slice();
@@ -123,7 +198,8 @@
     const margin = 1.96 * Math.sqrt(posterior.variance + .55 ** 2) * 1000;
     const point = posterior.mean * 1000;
     const range = [Math.floor(clamp(point - margin) / 100) * 100, Math.ceil(clamp(point + margin) / 100) * 100];
-    const value = { key, point, range, gain: posterior.gain, flexibleWeight: posterior.flexibleWeight, observations };
+    const { gain, flexibleWeight, bandMastery } = posterior;
+    const value = { key, point, range, gain, flexibleWeight, bandMastery, observations };
     fitted.set(session, value);
     return value;
   }
@@ -131,7 +207,7 @@
   function estimate(session) {
     if (session?.version !== VERSION || !validSession(session) || !session.answers.length) return null;
     const { point, range } = fit(session);
-    return { point: Math.round(point / 100) * 100, range: [...range] };
+    return { point: Math.round(point), range: [...range] };
   }
 
   function addQuestion(session, word) {
@@ -179,6 +255,13 @@
         entry => entry === null || (isTime(entry?.ms) && isChoice(entry.choice))));
   }
 
+  function validItem(item) {
+    if (!byWord.has(item?.word)) return false;
+    const none = noneItems.has(item.word) ? item.none === 0 || item.none === 3 : item.none === -1;
+    return none && Array.isArray(item.order) && item.order.length === 4 && new Set(item.order).size === 4 &&
+      item.order.every(index => Number.isInteger(index) && index >= 0 && index < 4);
+  }
+
   function validSession(session) {
     if (session?.version === legacy.VERSION) return legacy.validSession(session);
     if (session?.version !== VERSION || !['quick', 'full'].includes(session.mode) || typeof session.started !== 'string' || !Number.isFinite(Date.parse(session.started)) ||
@@ -196,11 +279,9 @@
     if (session.phase === 'placement') return items.length === 0 && placement.words.length === placement.answers.length + 1;
     if (!items.length) return false;
     return items.every(item => {
-      if (!byWord.has(item?.word) || used.has(item.word)) return false;
+      if (!validItem(item) || used.has(item.word)) return false;
       used.add(item.word);
-      const none = noneItems.has(item.word) ? item.none === 0 || item.none === 3 : item.none === -1;
-      return none && Array.isArray(item.order) && item.order.length === 4 && new Set(item.order).size === 4 &&
-        item.order.every(index => Number.isInteger(index) && index >= 0 && index < 4);
+      return true;
     });
   }
 
@@ -274,7 +355,7 @@
   function score(session, now = new Date()) {
     if (session?.version === legacy.VERSION) return legacy.score(session, now);
     if (!validSession(session) || session.phase !== 'formal' || session.cursor !== session.items.length || session.answers.length !== session.items.length) return null;
-    const { observations, range, point } = fit(session), total = observations.length;
+    const { observations, range, point, bandMastery } = fit(session), total = observations.length;
     const mode = limits[session.mode];
     if (total < mode.min || (total < mode.max && range[1] - range[0] > mode.width)) return null;
     const outcomes = [0, 0, 0, 0];
@@ -286,17 +367,20 @@
     });
     return {
       version: VERSION, mode: session.mode, started: session.started, at: now.toISOString(),
-      total, correct, wrong, unknown, unsure, estimate: Math.round(point / 100) * 100, range: [...range], sections,
+      total, correct, wrong, unknown, unsure, estimate: Math.round(point), range: [...range], sections,
+      bandMastery: [...bandMastery],
       timing: timingSummary(session),
       answers: session.answers.slice(), items: session.items.map(item => ({ ...item, order: [...item.order] }))
     };
   }
 
   function review(result) {
-    if (!isAdaptiveReport(result.version) || !Array.isArray(result.items) || !Array.isArray(result.answers)) return [];
+    if (!isAdaptiveReport(result?.version) || !['quick', 'full'].includes(result.mode) ||
+        !Array.isArray(result.items) || !Array.isArray(result.answers)) return [];
     return result.items.slice(0, limits[result.mode].max).flatMap((item, index) => {
-      const question = byWord.get(item?.word), answer = result.answers[index];
-      if (!question || !Array.isArray(item.order) || !isChoice(answer)) return [];
+      const answer = result.answers[index];
+      if (!validItem(item) || !isChoice(answer)) return [];
+      const question = byWord.get(item.word);
       return [{
         word: question.word, pos: question.pos, meaning: question.options[0],
         answer: answer === -1 ? '不认识' : answer === -2 ? '不确定' :
@@ -348,5 +432,5 @@
   }
 
   return { VERSION, PREVIEW_VERSION, MAX, RESPONSE_LIMIT_MS, bank, limits, isAdaptiveReport, create, validSession, skipPlacement, answerPlacement, question, answer, goBack,
-    elapsed, recordElapsed, estimate, score, review, canExtend, extend, normalize, finish };
+    elapsed, recordElapsed, estimate, score, review, canExtend, extend, normalize, finish, examReferences, readingAScore };
 });

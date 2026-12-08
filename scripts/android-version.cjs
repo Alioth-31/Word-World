@@ -6,6 +6,7 @@ const pkg = require('../package.json');
 const cap = require('../capacitor.config.json');
 const { prepareAndroidUpdater } = require('./android-update.cjs');
 const { prepareAndroidSpeech } = require('./android-speech.cjs');
+const { prepareAndroidReminders } = require('./android-reminders.cjs');
 
 function applyVersion(source, version, code, appId) {
   if (!/^\d+\.\d+\.\d+(?:-(?:alpha|beta|rc)\.\d+)?$/.test(version) ||
@@ -30,6 +31,7 @@ function main() {
   const mainSource = path.join(root, 'android/app/src/main');
   prepareAndroidUpdater(mainSource, cap.appId);
   prepareAndroidSpeech(mainSource, cap.appId);
+  prepareAndroidReminders(mainSource, cap.appId);
   const notices = path.join(root, 'web/dist/notices');
   fs.mkdirSync(notices, { recursive: true });
   for (const [source, name] of [

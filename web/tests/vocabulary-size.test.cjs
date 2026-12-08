@@ -30,6 +30,38 @@ test('each frequency band has ten distinct word families with four distinct choi
   assert.ok(V.bank.every(item => new Set(item.options).size === 4));
 });
 
+test('exam references retain gaps and overlapping cohorts instead of estimating personal scores', () => {
+  const exams = V.examReferences([6200, 6800]);
+  assert.deepEqual(exams.map(exam => exam.id), ['cet4', 'cet6', 'english-i', 'ielts']);
+  assert.deepEqual(exams[0].study.rows.filter(row => row.overlaps).map(row => row.score), ['490–510', '580–660']);
+  assert.equal(exams[1].study, undefined);
+  assert.equal(exams[2].study, undefined);
+  assert.deepEqual(exams[3].study.rows.filter(row => row.overlaps).map(row => row.score), ['5.5', '6.0', '6.5', '7.0']);
+  for (const range of [[0, 3000], [13000, 15000], [6800, 6200], null]) {
+    assert.ok(V.examReferences(range).every(exam => !exam.study?.rows.some(row => row.overlaps)));
+  }
+});
+
+test('English I reports points only for the latest year with all reading A answers checked', () => {
+  const { score } = require('../app/js/exam-word-sources.js');
+  const library = {
+    years: [2026, 2025, 2024, 2009],
+    groups: year => Array.from({ length: 4 }, (_, index) => ({
+      type: 'reading', key: `${year}:${index + 1}`,
+      questions: Array.from({ length: 5 }, (_, i) => ({ number: 21 + 5 * index + i, options: { A: 'x', B: 'y' }, answer: 'A' }))
+    }))
+  };
+  const draft = (group, checked) => ({ checked, answers: Object.fromEntries(group.questions.map((q, i) => [q.number, i ? 'A' : 'B'])) });
+  const records = Object.fromEntries(library.years.flatMap(year => library.groups(year).map(group => [group.key, draft(group, true)])));
+  records['2026:1'].checked = false;
+  delete records['2025:4'].answers[40];
+  assert.deepEqual(V.readingAScore(records, library, score), { year: 2024, points: 32 });
+  records['2026:1'].checked = true;
+  assert.deepEqual(V.readingAScore(records, library, score), { year: 2026, points: 32 });
+  assert.equal(V.readingAScore(Object.fromEntries(library.groups(2009).map(group => [group.key, draft(group, true)])), library, score), null);
+  assert.equal(V.readingAScore({}, library, score), null);
+});
+
 test('a completed quick test with an unresolved interval can keep its answers and continue', () => {
   const {session, result} = finish('quick', (q, item) => bank.get(q.word).band % 2 === 0 ? item.order.indexOf(0) : -1);
   const past = snapshot(session.answers);
@@ -74,14 +106,21 @@ test('quick and full assessments sample every band and can stop before the limit
 
 test('responses update estimates from uneven difficulty, guesses and uncertainty', () => {
   const knownAll = finish('quick', (_, item) => item.order.indexOf(0)).result;
-  const familiar = finish('quick', (question, item) => bank.get(question.word).band <= 6 ? item.order.indexOf(0) : -2).result;
+  const { session, result: familiar } = finish('quick', (question, item) => bank.get(question.word).band <= 6 ? item.order.indexOf(0) : -2);
   const guesses = finish('quick', (_, item) => item.order.indexOf(2)).result;
   assert.ok(knownAll.estimate > 19000);
   assert.equal(knownAll.range[1], 20000);
   assert.ok(familiar.estimate > 4500 && familiar.estimate < 8000);
   assert.ok(familiar.unsure > 0);
   assert.equal(familiar.unknown, 0);
-  assert.equal(familiar.estimate % 100, 0);
+  assert.equal(familiar.bandMastery.length, 20);
+  assert.ok(familiar.bandMastery.every(value => Number.isFinite(value) && value >= 0 && value <= 1));
+  assert.ok(familiar.bandMastery[0] > familiar.bandMastery[19]);
+  const expected = Math.round(1000 * familiar.bandMastery.reduce((sum, value) => sum + value, 0));
+  assert.equal(familiar.estimate, expected);
+  assert.equal(V.estimate(session).point, expected);
+  assert.notEqual(expected % 100, 0);
+  assert.ok(familiar.range.every(value => value % 100 === 0));
   assert.ok(guesses.estimate < 2000);
   assert.ok(familiar.sections.every(section => section.n > 0));
 });
@@ -150,6 +189,16 @@ test('finishing saves a result once and rejects corrupted stored sessions', () =
   const malformed = formal();
   malformed.items[0].order = [0, 0, 1, 2];
   assert.equal(V.normalize({ session: malformed }).session, null);
+});
+
+test('answer review skips missing or malformed history data', () => {
+  assert.deepEqual(V.review(), []);
+  assert.deepEqual(V.review({ version: V.VERSION, mode: 'unknown', items: [], answers: [] }), []);
+  const { result } = finish('quick', () => -1);
+  const entries = V.review(result);
+  assert.equal(entries.length, result.total);
+  result.items[0].order = [];
+  assert.deepEqual(V.review(result), entries.slice(1));
 });
 
 test('version 0.6 histories and in-progress forms still load and score', () => {
