@@ -2,7 +2,7 @@
 
 **以语篇为核心的离线英语学习系统。**
 
-当前版本 `0.7.0`。[下载最新正式版](https://github.com/Alioth-31/Word-World/releases/latest) · [版本记录](CHANGELOG.md) · [发布规范](docs/RELEASES.md)
+当前版本 `0.7.0`。[词页官网与下载](https://wwd.yctstudy.xyz/download/) · [GitHub 备用下载](https://github.com/Alioth-31/Word-World/releases/latest) · [版本记录](CHANGELOG.md) · [发布规范](docs/RELEASES.md)
 
 简体中文 | [English](README.en.md)
 

@@ -2,7 +2,7 @@
 
 **A passage-first, offline English learning system.**
 
-Current version `0.7.0`. [Download the latest stable APK](https://github.com/Alioth-31/Word-World/releases/latest) · [Changelog](CHANGELOG.md) · [Release policy](docs/RELEASES.md)
+Current version `0.7.0`. [Official download](https://wwd.yctstudy.xyz/download/) · [GitHub releases](https://github.com/Alioth-31/Word-World/releases/latest) · [Changelog](CHANGELOG.md) · [Release policy](docs/RELEASES.md)
 
 [简体中文](README.md) | English
 

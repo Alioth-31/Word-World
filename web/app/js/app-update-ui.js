@@ -112,7 +112,32 @@
     }
 
     async function download() {
-      if (downloading || !release) return;
+      if (downloading || checking || !release) return;
+      const requested = release;
+      checking = true;
+      status.textContent = '正在确认正式版本…';
+      setAction('', null);
+      const verified = await (await checker).check(true);
+      checking = false;
+      if (verified.status === 'error') {
+        status.textContent = '暂时无法确认正式版本，请检查网络后重试。';
+        setAction('重新下载', download);
+        return;
+      }
+      if (verified.status !== 'available') {
+        release = null;
+        remind = false;
+        banner.hidden = true;
+        later.hidden = link.hidden = true;
+        $('app-update-release').hidden = true;
+        status.textContent = '该更新已停止分发。';
+        return;
+      }
+      if (verified.release.versionCode !== requested.versionCode || verified.release.sha256 !== requested.sha256) {
+        await showRelease(verified.release);
+        return;
+      }
+      release = verified.release;
       downloading = true;
       status.textContent = '正在下载安装包…';
       progress.value = 0;
