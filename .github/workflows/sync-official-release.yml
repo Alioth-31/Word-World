@@ -109,6 +109,7 @@ jobs:
         with:
           artifact-ids: ${{ needs.verify.outputs.artifact }}
           path: ${{ runner.temp }}/ww-release
+          merge-multiple: true
       - name: Check the verified files
         if: inputs.operation != 'rollback'
         working-directory: ${{ runner.temp }}/ww-release
