@@ -59,7 +59,13 @@ jobs:
             echo "The release tag must point to a commit already included in main." >&2
             exit 1
           fi
-          sdkmanager 'build-tools;36.0.0'
+          export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          TOOLS="$ANDROID_HOME/build-tools/36.0.0"
+          if [[ ! -x "$TOOLS/apksigner" || ! -x "$TOOLS/aapt" ]]; then
+            SDKMANAGER=$(command -v sdkmanager || true)
+            if [[ -z "$SDKMANAGER" ]]; then SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"; fi
+            "$SDKMANAGER" 'build-tools;36.0.0'
+          fi
           GH_DIR=$(mktemp -d "$RUNNER_TEMP/ww-release.XXXXXX")
           APK="word-world-${RELEASE_TAG#v}.apk"
           gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --dir "$GH_DIR" \
