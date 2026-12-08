@@ -38,5 +38,5 @@
   "engines": {
     "node": ">=22"
   },
-  "androidVersionCode": 60005
+  "androidVersionCode": 60006
 }

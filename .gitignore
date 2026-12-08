@@ -37,3 +37,6 @@ coverage/
 backups/
 *.wordworld-backup.json
 *-checkpoint.zip
+.wrangler/
+site/docs/.vitepress/cache/
+site/docs/public/word-world.png

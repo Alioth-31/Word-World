@@ -1,0 +1,22 @@
+name: Queue official Android download sync
+on:
+  release:
+    types: [published, released]
+permissions: {}
+jobs:
+  dispatch:
+    if: "!github.event.release.draft && !github.event.release.prerelease"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Start the sync workflow on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          gh workflow run sync-official-release.yml --repo "$GITHUB_REPOSITORY" --ref main \
+            -f tag="$RELEASE_TAG" -f operation=sync
