@@ -6,19 +6,17 @@ Version 0.6.0 is published as a signed [stable release](https://github.com/Aliot
 - Previous development builds used `com.wordworld.kaoyan` or `wordworld.yct`. Android treats the new ID as a separate application: export a JSON backup from the old app, install the new app, and import the backup. In-place upgrading across these IDs is impossible. For a local generated Android project with the old ID, preserve any local native changes and regenerate the Android project before building.
 - Root package metadata supplies the version name and Android version code; check previously distributed APKs before assigning a higher code.
 - JDK 21, Node.js 22 and Android SDK/build tools 36.0.0.
-- The dependency lock is committed; all CI builds use `npm ci`.
+- Use the committed dependency lock with `npm ci` to restore the local build environment.
 
 ## Candidate build
 
-Run the Android APK workflow on `dev` and link the run in its pull request. It builds both debug and unsigned release APKs, verifies their package metadata and bundled HTML, and uploads checksums and the resolved npm dependency lock. Use the debug artifact for smoke testing and keep the package version in `MAJOR.MINOR.PATCH` form.
+Build the candidate APK locally from the checked `dev` commit. Run `npm run build` and `npm run android:sync`, then run `gradlew.bat assembleRelease --no-daemon` in `android/` on Windows. Use `./gradlew` on macOS or Linux. GitHub Actions runs the source checks for the pull request.
 
-For a complete version, a locally signed APK can be attached to a GitHub prerelease on the verified development commit. After testing and owner approval, update `main` to that commit and promote the release with the same verified APK. Tag a new candidate if the source or APK changes after publication.
+For a complete version, verify the local package and upload it to the GitHub prerelease for that development commit. Link the prerelease in the pull request. After testing and owner approval, update `main` to that commit and promote the release with the same verified APK. Tag a new candidate if the source or APK changes after publication.
 
 ## Sign a release APK
 
-On Windows, run `powershell -ExecutionPolicy Bypass -File scripts/setup-android-signing.ps1` once after installing GitHub CLI and a JDK. This creates or reuses an owner-held PKCS12 key in the user home directory, sets the four encrypted repository secrets without printing their contents, and refuses to replace a configured key when the local key is missing. It then starts the signed candidate build (default release branch, override with `-Ref`). Alternatively configure repository Actions secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD`. Run the Android APK workflow manually with `sign_release` enabled. The signed artifact is separate from the debug and unsigned artifacts. The key is not written to the repository and is removed from the runner after signing. The workflow only publishes if manually dispatched on main with both `sign_release` and `publish_stable` enabled, a stable SemVer version, and a successfully verified signed artifact. Enabling publication constitutes confirmation that physical-device and data-rights acceptance has been recorded. Never enable publication for RC builds.
-
-Keep the release keystore under the owner's control, outside the repository, with a secure backup. If an earlier distributed build uses a release key, use that same key. Do not commit keystores, passwords or generated APKs. Android SDK build-tools provide `zipalign` and `apksigner`; examples assume those binaries are on PATH:
+Sign locally with the existing owner-controlled release key so the resulting APK can upgrade an installed release. Keep the key, credentials and backups outside the repository. Upload only the verified APK and release verification files to GitHub. The Android SDK Build Tools provide `zipalign` and `apksigner`.
 
 ```sh
 zipalign -P 16 -f -v 4 word-world-0.6.0-unsigned.apk aligned.apk
@@ -35,6 +33,6 @@ The updater reads the latest stable release from GitHub. Publish the final APK a
 
 Before publishing, exercise cancellation and retry, the install-source settings prompt, return to the app, and the Android install confirmation. After covering the update path with the stable signing key, check vocabulary assessments, learning records and backups on the upgraded installation.
 
-Record the exact commit, dependency lock, APK checksum and certificate SHA-256. CI additionally installs the APK on an Android emulator, tests offline learning and persisted records, checks an actual versionCode-increasing debug upgrade, and signs/verifies an isolated test release with a disposable CI key. The disposable key is never used for distribution. On physical Android devices verify first launch in airplane mode, vocabulary and practice, delayed review, Word FC, background/force-stop/restart persistence, JSON export/import, file picker/share, text scaling, navigation and upgrade from the signed RC without clearing data. Review bundled third-party notices, attribution and redistribution rights; distribution is noncommercial under the bundled vocabulary terms. Resolve failures before publication.
+Record the exact commit, dependency lock, APK checksum and certificate SHA-256. Verify installation and a versionCode-increasing upgrade on a local Android emulator. On physical Android devices verify first launch in airplane mode, vocabulary and practice, delayed review, Word FC, background and restart persistence, JSON export/import, file picker/share, text scaling, navigation and in-place upgrade. Review the bundled third-party notices and redistribution terms before publication.
 
-Version 0.6.0 (code 60002) passed source/browser and emulator validation and the released APK passed signature and checksum verification. For later versions increment the code. Create the release from main using the explicit publish workflow inputs. The workflow tags the verified commit and attaches only the signed APK, checksum and certificate verification record. Never publish the debug or unsigned candidate as stable.
+For later versions, increase the versionCode. After final approval, create or promote the GitHub Release from the verified commit on `main`. Attach the locally built and signed APK, checksum and certificate verification record.
