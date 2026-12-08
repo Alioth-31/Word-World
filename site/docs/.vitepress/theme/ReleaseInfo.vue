@@ -44,10 +44,6 @@ onMounted(load)
           <a class="release-download" :href="release.downloadPath" download>官网下载 APK</a>
           <a class="release-backup" :href="release.backupUrl">GitHub 备用下载</a>
         </p>
-        <details>
-          <summary>查看 APK 校验值</summary>
-          <p class="release-hash">SHA-256 <code>{{ release.sha256 }}</code></p>
-        </details>
       </template>
     </template>
     <p v-else-if="status === 'loading'" role="status">正在读取正式版本信息…</p>

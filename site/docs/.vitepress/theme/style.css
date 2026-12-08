@@ -56,10 +56,6 @@
   text-decoration: none;
 }
 
-.release-hash {
-  overflow-wrap: anywhere;
-}
-
 @media (min-width: 768px) {
   .VPNavBarSearch.search {
     justify-content: flex-end;
