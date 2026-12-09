@@ -2,6 +2,8 @@
 
 ## 0.8.0
 
+- Reject damaged learning records during backup import and preserve previous local archives if the replacement cannot be saved.
+- Correct scoring for question 6 of the 2013 English I cloze passage.
 - Let players rename their club, import a local crest and pick two kit colors from the existing appearance screen.
 - Order new words using the latest vocabulary assessment and exam relevance. Expand priority phrases drawn from authentic exam passages and cap each recommendation list at 24 entries.
 - Show the vocabulary estimate to the nearest word family, with an uncertainty interval rounded outward to hundreds. Include published score references and an English I reading score from completed past-paper work.

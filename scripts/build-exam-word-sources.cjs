@@ -143,6 +143,17 @@ function buildIndex(papers,words) {
  return {stats,entries,vocabulary};
 }
 
+function correctPaper(paper) {
+ if(paper.year!==2013)return paper;
+ const group=paper.sections.flatMap(section=>section.groups).find(item=>item.type==='cloze');
+ const question=group?.questions.find(item=>item.number===6);
+ // The pinned source key says B (for), while its explanation and the answer
+ // text identify D (on). Keep option order stable for saved answers.
+ if(question?.options?.B!=='for'||question.options.D!=='on'||!['B','D'].includes(question.answer))throw Error('Unexpected 2013 cloze question 6');
+ question.answer='D';
+ return paper;
+}
+
 function generate(folder) {
  const root=path.resolve(__dirname,'..');
  const manifest=require('../data/exam1-source.json');
@@ -158,7 +169,7 @@ function generate(folder) {
   const expected=known.get(year);
   const blob=createHash('sha1').update('blob '+buffer.length+'\0').update(buffer).digest('hex');
   if(blob!==expected)throw Error('Source revision mismatch: '+name);
-  return C.textPaper(JSON.parse(buffer.toString('utf8')));
+  return correctPaper(C.textPaper(JSON.parse(buffer.toString('utf8'))));
  });
  const {stats,entries,vocabulary}=buildIndex(papers,words);
  const base=new Set(sandbox.window.WORD_WORLD_VOCAB.map(item=>item.word));
@@ -193,4 +204,4 @@ if(require.main===module) {
  if(!process.argv[2])throw Error('Pass the local directory of the pinned corpus');
  generate(path.resolve(process.argv[2]));
 }
-module.exports={buildIndex};
+module.exports={buildIndex,correctPaper};

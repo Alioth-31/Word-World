@@ -65,6 +65,75 @@
   out.goal=cap(raw.goal,[10,15,20,30,40],20);out.budget=cap(raw.budget,[10,20,30,45,60],30);
   return out;
  }
+ // Import must reject damaged learning records before the normal migration can
+ // discard invalid entries or fill defaults. Existing local-load behavior stays separate.
+ function importDate(value){
+  const match=typeof value==='string'&&/^(\d{4}-\d{2}-\d{2})(?:$|T)/.exec(value);
+  if(!match||!date(value))return false;
+  const calendar=new Date(match[1]+'T00:00:00.000Z');
+  return Number.isFinite(calendar.getTime())&&calendar.toISOString().slice(0,10)===match[1];
+ }
+ function validateImport(raw){
+  if(!plain(raw))throw Error('学习存档格式不兼容');
+  const records=(map,path)=>{
+   if(!plain(map))throw Error(path+' 格式不兼容');
+   for(const [id,record] of Object.entries(map)){
+    const label=path+'.'+id;
+    if(!plain(record))throw Error(label+' 格式不兼容');
+    for(const field of ['due','lastReviewed']){
+     if((field==='due'||Object.hasOwn(record,field))&&!importDate(record[field]))throw Error(label+'.'+field+' 日期无效');
+    }
+    for(const field of ['attempts','reviews','reps','interval']){
+     if(Object.hasOwn(record,field)&&(!Number.isFinite(record[field])||record[field]<0))throw Error(label+'.'+field+' 数值无效');
+    }
+    if(Object.hasOwn(record,'recallModel')){
+     const model=record.recallModel;
+     if(!plain(model)||model.version!=='fsrs-4.5-ww1'||!Number.isFinite(model.stability)||model.stability<.01||model.stability>36500||!Number.isFinite(model.difficulty)||model.difficulty<1||model.difficulty>10||!importDate(model.anchor)||(model.delayedUpdates!==undefined&&(!Number.isSafeInteger(model.delayedUpdates)||model.delayedUpdates<0)))throw Error(label+'.recallModel 格式不兼容');
+    }
+   }
+  };
+  if(raw.schema===1){
+   records(raw.progress,'progress');records(raw.skills,'skills');
+   if(raw.known!==undefined&&!plain(raw.known))throw Error('known 格式不兼容');
+   for(const field of ['savedWords','timings','evidence','importedLegacyArchives','importedRawArchives'])if(raw[field]!==undefined&&!Array.isArray(raw[field]))throw Error(field+' 格式不兼容');
+   if(raw.savedWords?.some(id=>typeof id!=='string'||!id||id.length>180))throw Error('savedWords 格式不兼容');
+   if(raw.importedLegacyArchives?.some(item=>!plain(item)||item.schema!==3))throw Error('importedLegacyArchives 格式不兼容');
+   if(raw.importedRawArchives?.some(item=>typeof item!=='string'))throw Error('importedRawArchives 格式不兼容');
+  }
+  else if(raw.schema===3){
+   records(raw.progress,'progress');
+   for(const field of ['saved','known'])if(raw[field]!==undefined&&!plain(raw[field]))throw Error(field+' 格式不兼容');
+   if(raw.abilities!==undefined){
+    if(!plain(raw.abilities))throw Error('abilities 格式不兼容');
+    for(const [id,ability] of Object.entries(raw.abilities)){
+     if(!plain(ability))throw Error('abilities.'+id+' 格式不兼容');
+     if(Object.hasOwn(ability,'memory'))records({[id]:ability.memory},'abilities');
+    }
+   }
+  }else throw Error('学习存档格式不兼容');
+  if(raw.evidence!==undefined){
+   if(!Array.isArray(raw.evidence)||raw.evidence.length>5000)throw Error('evidence 格式不兼容');
+   for(const [index,event] of raw.evidence.entries()){
+    const kind=event?.kind,validKind=(kind==='word'&&['again','hard','good','easy'].includes(event.result))||
+     (kind==='ability'&&['context','collocation','spelling'].includes(event.skill)&&typeof event.correct==='boolean'&&Number.isSafeInteger(event.variant)&&event.variant>=0)||
+     (kind==='diagnostic'&&['unknown','partial','accurate'].includes(event.result))||(kind==='familiar'&&event.result==='known');
+    if(!plain(event)||typeof event.id!=='string'||!event.id||event.id.length>180||!day(event.day)||!importDate(event.day)||!importDate(event.at)||!validKind)throw Error('evidence.'+index+' 格式不兼容');
+   }
+  }
+  if(raw.timings!==undefined){
+   if(!Array.isArray(raw.timings)||raw.timings.length>4000)throw Error('timings 格式不兼容');
+   const kinds=['wordReview','newWord','abilityReview','newAbility','materialReview','diagnostic','repair'];
+   for(const [index,timing] of raw.timings.entries())if(!plain(timing)||!kinds.includes(timing.kind)||!day(timing.day)||!importDate(timing.day)||!Number.isFinite(timing.seconds)||timing.seconds<2||timing.seconds>180)throw Error('timings.'+index+' 格式不兼容');
+  }
+  if(raw.daily!==undefined){
+   if(!plain(raw.daily))throw Error('daily 格式不兼容');
+   for(const [id,entry] of Object.entries(raw.daily)){
+    if(!day(id)||!importDate(id)||!plain(entry))throw Error('daily.'+id+' 格式不兼容');
+    for(const field of ['new','reviews'])if(Object.hasOwn(entry,field)&&(!Number.isSafeInteger(entry[field])||entry[field]<0))throw Error('daily.'+id+'.'+field+' 数值无效');
+    if(Object.hasOwn(entry,'newWords')&&(!Array.isArray(entry.newWords)||entry.newWords.some(word=>typeof word!=='string'||!word||word.length>180)||new Set(entry.newWords).size!==entry.newWords.length||entry.newWords.length>integer(entry.new)))throw Error('daily.'+id+'.newWords 格式不兼容');
+   }
+  }
+ }
  function load(storage,words,bank,oldBank,key=KEY){
   let raw,old;
   try{raw=storage.getItem(key);old=storage.getItem(LEGACY_KEY);if(raw)return {state:current(JSON.parse(raw)),source:'current'};
@@ -72,7 +141,18 @@
    return {state:defaults(),source:'fresh'};
   }catch(error){return {state:defaults(),source:'error',error:String(error)};}
  }
- function decode(raw,words,bank,oldBank){const payload=plain(raw)&&raw.format==='word-world-backup'&&raw.version===1?raw.state:raw;if(payload?.schema===3)return {state:legacy(payload,words,bank,oldBank),legacy:payload};const state=current(payload);const archive=plain(raw?.legacy)&&raw.legacy.schema===3?raw.legacy:null;return {state,legacy:archive};}
- function encode(state,legacyRaw=null){let legacyData=null;try{const v=JSON.parse(legacyRaw||'null');if(plain(v)&&v.schema===3)legacyData=v;}catch{}return {format:'word-world-backup',version:1,exportedAt:new Date().toISOString(),state,...(legacyData?{legacy:legacyData}:{})};}
- return {KEY,LEGACY_KEY,defaults,load,current,legacy,decode,encode,sameItem,newWordsOn};
+ function decode(raw,words,bank,oldBank){const payload=plain(raw)&&raw.format==='word-world-backup'&&raw.version===1?raw.state:raw;validateImport(payload);if(payload?.schema===3)return {state:legacy(payload,words,bank,oldBank),legacy:payload};const state=current(payload);const archive=plain(raw?.legacy)&&raw.legacy.schema===3?raw.legacy:null;return {state,legacy:archive};}
+ function writeImport(storage,key,result){
+  let next=result.state;
+  const priorRaw=storage.getItem(key);let prior=null,unreadable=null;
+  if(priorRaw){try{prior=JSON.parse(priorRaw);current(prior);validateImport(prior);}catch{unreadable=priorRaw;prior=null;}}
+  const combine=(...lists)=>{const seen=new Set(),out=[];for(const list of lists)for(const item of list||[]){const id=JSON.stringify(item);if(!seen.has(id)){seen.add(id);out.push(item);}}return out;};
+  const archives=combine(Array.isArray(prior?.importedLegacyArchives)?prior.importedLegacyArchives:[],next.importedLegacyArchives,result.legacy?[result.legacy]:[]);
+  const rawArchives=combine(Array.isArray(prior?.importedRawArchives)?prior.importedRawArchives:[],next.importedRawArchives,unreadable?[unreadable]:[]);
+  if(archives.length||rawArchives.length)next={...next,...(archives.length?{importedLegacyArchives:archives}:{}),...(rawArchives.length?{importedRawArchives:rawArchives}:{})};
+  // One write leaves both the previous active record and separate legacy key intact on failure.
+  storage.setItem(key,JSON.stringify(next));
+ }
+ function encode(state,legacyRaw=null){let legacyData=null;try{const v=JSON.parse(legacyRaw||'null');if(plain(v)&&v.schema===3)legacyData=v;}catch{}if(!legacyData&&Array.isArray(state.importedLegacyArchives))legacyData=state.importedLegacyArchives.at(-1)||null;return {format:'word-world-backup',version:1,exportedAt:new Date().toISOString(),state,...(legacyData?{legacy:legacyData}:{})};}
+ return {KEY,LEGACY_KEY,defaults,load,current,legacy,decode,encode,writeImport,sameItem,newWordsOn};
 });

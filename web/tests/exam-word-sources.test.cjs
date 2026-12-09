@@ -188,6 +188,32 @@ test('paper scoring uses per-question and shared choices and excludes subjective
  assert.deepEqual(C.score({questions:[{number:1,answer:'Sample response'}]},{1:'Sample response'}),{correct:0,answered:0,total:0});
 });
 
+test('2013 cloze scoring agrees with the verified answer text and question explanations', () => {
+ const bank=require('../data/exam-papers.json');
+ const group=bank.papers.find(p=>p.year===2013).sections.flatMap(s=>s.groups).find(g=>g.type==='cloze');
+ const expected=['grants','external','picture','For example','fearful','on','if','test','success','chosen',
+  'otherwise','conducted','rated','took','then','marked','before','drop','undo','necessary'];
+ const options=[
+  ['grants','submits','transmits','delivers'],['minor','external','crucial','objective'],
+  ['issue','vision','picture','moment'],['Above all','On average','In principle','For example'],
+  ['fond','fearful','capable','thoughtless'],['in','for','to','on'],['if','until','though','unless'],
+  ['test','emphasize','share','promote'],['decision','quality','status','success'],['found','studied','chosen','identified'],
+  ['otherwise','defensible','replaceable','exceptional'],['inspired','expressed','conducted','secured'],
+  ['assigned','rated','matched','arranged'],['put','got','took','gave'],['instead','then','ever','rather'],
+  ['selected','passed','marked','introduced'],['below','after','above','before'],['jump','float','fluctuate','drop'],
+  ['achieve','undo','maintain','disregard'],['necessary','possible','promising','helpful']
+ ];
+ assert.equal(group.questions.length,20);
+ for(const q of group.questions){
+  assert.deepEqual(Object.values(q.options),options[q.number-1],`options for question ${q.number}`);
+  assert.equal(q.options[q.answer],expected[q.number-1],`question ${q.number}`);
+  assert.match(q.explanation,new RegExp('答案：\\*\\*\\s*'+q.answer+'\\)'));
+ }
+ const q6=group.questions.find(q=>q.number===6);
+ assert.equal(C.score({questions:[q6]},{6:'D'}).correct,1);
+ assert.equal(C.score({questions:[q6]},{6:'B'}).correct,0);
+});
+
 test('the bundled corpus includes all 28 papers and reconstructs every indexed sentence locally', () => {
  const bank=require('../data/exam-papers.json');
  const index=require('../data/exam-word-sources.json');
