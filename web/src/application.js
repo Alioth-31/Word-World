@@ -835,8 +835,10 @@ function validateExamSave(data){
 const restored=Migration.load(localStore,words,skills,WordWorldLegacyAbilities,key,{persistLegacy:false,validateExtra:validateExamSave});
 const stateWrites=WordWorldLocalWrites.createWriter({storage:localStore,key,locks:navigator.locks,singleInstance:window.Capacitor?.isNativePlatform?.()===true});
 let state=restored.state,storageBlocked=restored.source==='error';
-const unsupportedSession=state.activeSession&&!Study.restore(state.activeSession);
-if(unsupportedSession)delete state.activeSession;
+const restoredSession=Study.restore(state.activeSession);
+const unsupportedSession=state.activeSession&&!restoredSession;
+if(restoredSession)state.activeSession=restoredSession;
+else if(unsupportedSession)delete state.activeSession;
 state.vocabularySize=WordWorldVocabularySize.normalize(state.vocabularySize);
 state.timings=WordWorldAdaptive.normalize(state.timings);state.evidence=WordWorldLearning.normalizeEvidence(state.evidence);state.football=WordWorldFootball.normalize(state.football);/* @mode seed */
 const Exam=WordWorldExamPractice,Lex=WordWorldLexical;state.lexicalErrors=Lex.normalize(state.lexicalErrors,Exam.bank);state.senseCorpus=WordWorldSenseCorpus.normalize(state.senseCorpus);state.transfer=Exam.normalizeAttempts(state.transfer);state.contextTransfer=WordWorldContextTransfer.normalize(state.contextTransfer);const Cycle=WordWorldCycle;state.savedWords=Cycle.favorites(state.savedWords,words);const E=WordWorldExamPriority,row=w=>WWPreviewExam.get(w.word)||WordWorldExamWordSources.supplementalExam[w.word],examInfo=w=>E.info(w,row),sense=id=>Object.hasOwn(WordWorldExamSenses,id)?WordWorldExamSenses[id]:null;let sortMode='personal',activeView='today';

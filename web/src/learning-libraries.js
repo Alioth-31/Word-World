@@ -481,14 +481,15 @@ window.WordWorldExamLibrary=WordWorldExamWords.createLibrary(WordWorldExamPapers
    visible('wl-match-feedback',false);
    $('wl-result').querySelector('.wl-result-stats').hidden=true;
    const result=active.results;
-   const evidence=[
-    '已记录 '+result.independent+' 项',
-    '即时纠错 '+result.corrections+' 项',
-    result.delayed?'延迟回忆 '+result.delayedCorrect+' / '+result.delayed+' 项成功':'本组暂无延迟回忆'
-   ];
+   const evidence=['已记录 '+result.independent+' 项'];
+   if(result.repairRecalled)evidence.push('即时纠错成功 '+result.repairRecalled+' 项');
+   if(result.repairMissed)evidence.push('仍没想起 '+result.repairMissed+' 项');
+   const unknown=result.corrections-result.repairRecalled-result.repairMissed;
+   if(unknown)evidence.push('旧记录有 '+unknown+' 项纠错未记结果');
+   evidence.push(result.delayed?'延迟回忆 '+result.delayedCorrect+' / '+result.delayed+' 项成功':'本组暂无延迟回忆');
    if(result.skipped)evidence.push('已跳过 '+result.skipped+' 个变化的学习项');
    const next=api.nextReview?.(session.tasks);
-   txt('wl-result-note',evidence.join(' · ')+'。'+(result.corrections?'刚纠正的词会在到期后再测。':'')+(next?'本组最早复习时间为 '+next+'。':''));
+   txt('wl-result-note',evidence.join('。')+'。'+(next?'本组最早复习时间为 '+next+'。':''));
    $('wl-next').textContent='回到今日';
    visible('wl-next',true);
    transfer.hidden=!api.nextContext?.();
@@ -571,7 +572,8 @@ window.WordWorldExamLibrary=WordWorldExamWords.createLibrary(WordWorldExamPapers
   visible('wl-explanation',true);
   if(active&&session.phase==='graded'){
    const response=active.feedback.response;
-   const note=t.repair?'已记录这次即时纠错。':response==='again'?'稍后在组末再回想一次。':'已保存，之后按到期时间继续复习。';
+   const repairFeedback={again:'这次仍没想起，之后按到期时间复习。',hard:'这次费力想起，之后按到期时间复习。',good:'这次已想起，之后按到期时间复习。'};
+   const note=t.repair?repairFeedback[response]:response==='again'?'稍后在组末再回想一次。':'已保存，之后按到期时间继续复习。';
    txt('wl-feedback',note);
    $('wl-next').textContent='继续';
    visible('wl-next',true);

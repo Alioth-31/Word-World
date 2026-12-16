@@ -19,4 +19,40 @@ test('weak details include all distinct words rather than limiting to legacy fiv
 test('repeated difficulty requires distinct delayed failure days and currently unresolved failure',()=>{const s=A.summarize({...base,state:{progress:{account:{lastRating:'again'},issue:{lastRating:'good'},fine:{lastRating:'again'}},evidence:[word('account','again','2026-11-24'),word('account','again','2026-11-25'),word('issue','again','2026-11-24'),word('issue','again','2026-11-25'),word('fine','again'),word('fine','again','2026-11-25',{at:'2026-11-25T06:00:00Z'}),word('fine','again','2026-11-23',{delayed:false})]}});assert.equal(s.recurrent,1);assert.equal(s.weakDetails[0].word,'account');assert.equal(s.weakDetails[0].repeatDays,2);assert.equal(s.weakDetails[1].repeatDays,1)});
 test('focused tasks contain only currently wrong AND due targets, including separate senses, not early or unrelated tasks',()=>{const s=A.summarize({...base,state:{progress:{account:{lastRating:'again',due:'2026-11-25'},issue:{lastRating:'good',due:'2026-11-25'},fine:{lastRating:'again',due:'2026-11-29'}},abilities:{'a-explain':{memory:{due:'2026-11-25'},lastCorrect:false},'a-ratio':{memory:{due:'2026-11-29'},lastCorrect:false},'a-coll':{memory:{due:'2026-11-25'},lastCorrect:true},'f-spell':{memory:{due:'2026-11-25'},lastCorrect:true}}}});assert.deepEqual(s.weakTasks.map(t=>t.id),['word:account','skill:a-explain']);assert.equal(s.weakDetails.find(w=>w.word==='fine').due,false);assert.equal(s.due,5)});
 test('elapsed interval bins use newest measured independent word event only; never infer old missing intervals',()=>{const day=86400000,s=A.summarize({...base,state:{evidence:[word('account','again','2026-11-24',{gapMs:day}),word('account','good','2026-11-25',{gapMs:4*day}),word('issue','again','2026-11-25',{gapMs:8*day}),word('fine','good'),word('May','good','2026-11-25',{gapMs:day,assisted:true})]}});assert.deepEqual(s.intervals.map(x=>[x.total,x.correct]),[[0,0],[1,1],[1,0]])});
-test('current workload counts already due, later today and future dates separately; excludes invalid timestamps and beyond horizon',()=>{const s=A.summarize({...base,state:{progress:{account:{due:'2026-11-25T10:00:00Z'},issue:{due:'2026-11-26T20:00:00Z'},fine:{due:'2026-11-27T10:00:00Z'},May:{due:'broken'}},abilities:{'a-explain':{memory:{due:'2026-11-27T10:00:00Z'}},'a-ratio':{memory:{due:'2027-01-01T00:00:00Z'}}}}});assert.deepEqual(s.workload.slice(0,3).map(x=>[x.words,x.usages]),[[1,0],[1,0],[1,1]]);assert.equal(s.workload.reduce((n,d)=>n+d.words+d.usages,0),4)});
+for (const [zone, bins, nextMidnight] of [
+    ['UTC', [[1,0],[1,0],[1,1]], '2026-11-27T00:00:00.000Z'],
+    ['Asia/Shanghai', [[1,0],[0,0],[2,1]], '2026-11-26T16:00:00.000Z'],
+]) {
+    test(`current workload follows local calendar dates in ${zone}`, () => {
+        const originalTZ = process.env.TZ;
+        process.env.TZ = zone;
+        try {
+            const state = {
+                progress:{
+                    account:{due:'2026-11-25T10:00:00Z'},
+                    issue:{due:'2026-11-26T20:00:00Z'},
+                    fine:{due:'2026-11-27T10:00:00Z'},
+                    May:{due:'broken'},
+                },
+                abilities:{
+                    'a-explain':{memory:{due:'2026-11-27T10:00:00Z'}},
+                    'a-ratio':{memory:{due:'2027-01-01T00:00:00Z'}},
+                },
+            };
+            const input = {words,bank,now};
+            const {workload} = A.summarize({...input,state});
+            assert.deepEqual(workload.slice(0,3).map(day=>[day.words,day.usages]),bins);
+            assert.equal(workload.reduce((sum,day)=>sum+day.words+day.usages,0),4);
+
+            const beforeMidnight = new Date(Date.parse(nextMidnight)-1).toISOString();
+            const {workload:boundary} = A.summarize({...input,state:{
+                progress:{account:{due:beforeMidnight}},
+                abilities:{'a-explain':{memory:{due:nextMidnight}}},
+            }});
+            assert.deepEqual(boundary.slice(0,3).map(day=>[day.words,day.usages]),[[0,0],[1,0],[0,1]]);
+        } finally {
+            if (originalTZ === undefined) delete process.env.TZ;
+            else process.env.TZ = originalTZ;
+        }
+    });
+}

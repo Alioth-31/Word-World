@@ -4,7 +4,8 @@
     else root.WordWorldStudySession = api;
 })(typeof window === 'undefined' ? null : window, function() {
     'use strict';
-    const statistics = () => ({independent:0, delayed:0, delayedCorrect:0, corrections:0, skipped:0});
+    const statistics = () => ({independent:0, delayed:0, delayedCorrect:0, corrections:0,
+        repairRecalled:0, repairMissed:0, skipped:0});
     const phases = ['probe','answer','graded','retry','repairJudge','skillFeedback'];
     const isDue = (record, now) => Date.parse(record?.due) <= now;
     const reviewOrder = (a,b) => Date.parse(a.due)-Date.parse(b.due) ||
@@ -16,12 +17,17 @@
 
     function restore(raw) {
         const lesson = raw?.lesson;
+        const saved = raw?.results;
+        // Older groups recorded the number of repair attempts without their outcomes.
+        const results = saved && saved.repairRecalled === undefined && saved.repairMissed === undefined
+            ? {...saved, repairRecalled:0, repairMissed:0} : saved;
         if (raw?.v !== 1 || typeof raw.id !== 'string' || !raw.id || !Number.isFinite(Date.parse(raw.createdAt)) ||
             !Array.isArray(lesson?.tasks) || !lesson.tasks.length || lesson.tasks.length > 12 ||
             !Number.isSafeInteger(lesson.index) || lesson.index < 0 || lesson.index > lesson.tasks.length ||
             !phases.includes(lesson.phase) || !Array.isArray(raw.applied) ||
             raw.applied.some(id => typeof id !== 'string') || raw.applied.length > 12 ||
-            Object.keys(statistics()).some(key => !Number.isSafeInteger(raw.results?.[key]) || raw.results[key] < 0)) return null;
+            Object.keys(statistics()).some(key => !Number.isSafeInteger(results?.[key]) || results[key] < 0) ||
+            results.repairRecalled+results.repairMissed>results.corrections) return null;
         const taskIDs=new Set();
         let main=0;
         for(const task of lesson.tasks){
@@ -46,7 +52,7 @@
             if(expected==='skill'&&typeof raw.feedback.response!=='string'&&!Number.isInteger(raw.feedback.response))return null;
             if(expected!=='skill'&&!['again','hard','good'].includes(raw.feedback.response))return null;
         }
-        return raw;
+        return results===saved ? raw : {...raw, results};
     }
 
     function advance(active, before, next, event) {
@@ -56,7 +62,11 @@
         if (!task || active.applied.includes(task.id)) return null;
         const results = {...active.results};
         if (event.kind === 'skip') results.skipped++;
-        if (event.kind === 'repair') results.corrections++;
+        if (event.kind === 'repair') {
+            results.corrections++;
+            if (event.response === 'again') results.repairMissed++;
+            else results.repairRecalled++;
+        }
         if (event.kind === 'word' || event.kind === 'skill') {
             results.independent++;
             if (event.delayed) {
