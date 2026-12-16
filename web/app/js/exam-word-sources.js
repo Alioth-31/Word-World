@@ -181,7 +181,9 @@
    return paper?groupsOf(paper).map((group,i)=>{
     const key=year+':'+(i+1);
     const vocabulary=bank.vocabulary[key]||{};
-    return {...group,key,title:group.heading,vocabulary,words:Object.keys(vocabulary)};
+    const correction=year===2013&&group.type==='cloze'&&group.questions.find(q=>q.number===6);
+    const contentRevision=correction?.answer==='D'&&correction.options?.D==='on'&&correction.options?.B==='for'?'2013-cloze-2':undefined;
+    return {...group,key,title:group.heading,vocabulary,words:Object.keys(vocabulary),contentRevision};
    }):[];
   }
   function normalise(raw){
@@ -190,6 +192,10 @@
     for(const group of groups(year)){
      const existing=raw?.[group.key];
      if(!existing||typeof existing!=='object')continue;
+     if(group.contentRevision&&existing.contentRevision&&existing.contentRevision!==group.contentRevision){
+      records[group.key]={answers:{},checked:false,contentRevision:group.contentRevision,historical:existing};
+      continue;
+     }
      const answers={};
      for(const q of group.questions){
       const value=existing.answers?.[q.number],options=choices(group,q);
@@ -197,12 +203,41 @@
        answers[q.number]=value.slice(0,2000);
       }
      }
-     if(Object.keys(answers).length||existing.checked===true)records[group.key]={answers,checked:existing.checked===true};
+     if(Object.keys(answers).length||existing.checked===true||existing.historical){
+      const checked=existing.checked===true;
+      records[group.key]={answers,checked};
+      if(typeof existing.checkedAt==='string')records[group.key].checkedAt=existing.checkedAt;
+      if(group.contentRevision){
+       const target=records[group.key];
+       target.contentRevision=group.contentRevision;
+       if(existing.rescored===true||(!existing.contentRevision&&checked&&answers[6]))target.rescored=true;
+       if(existing.historical&&typeof existing.historical==='object')target.historical=existing.historical;
+      }
+     }
     }
    }
    return records;
   }
-  return {years:[...papers.keys()].sort((a,b)=>b-a),groups,references,context,normalise};
+  function importIssue(raw){
+   if(raw===undefined)return null;
+   const map=value=>value&&typeof value==='object'&&!Array.isArray(value);
+   if(!map(raw))return 'paperPractice';
+   for(const [key,record] of Object.entries(raw)){
+    const prefix='paperPractice.'+key;
+    const group=groups(Number(key.split(':')[0])).find(g=>g.key===key);
+    if(!group||!map(record)||!map(record.answers)||
+       (record.checked!==undefined&&typeof record.checked!=='boolean'))return prefix;
+    // An unknown historical revision remains readable as an archive.
+    if(group.contentRevision&&record.contentRevision&&record.contentRevision!==group.contentRevision)continue;
+    for(const [number,value] of Object.entries(record.answers)){
+     const q=group.questions.find(question=>String(question.number)===number);
+     const options=q&&choices(group,q);
+     if(!q||typeof value!=='string'||!value.trim()||value.length>2000||(options&&!Object.hasOwn(options,value)))return prefix+'.answers.'+number;
+    }
+   }
+   return null;
+  }
+  return {years:[...papers.keys()].sort((a,b)=>b-a),groups,references,context,normalise,importIssue};
  }
 
  return {parts,name,excerpt,textPaper,createLibrary,choices,score,rankVocabulary};

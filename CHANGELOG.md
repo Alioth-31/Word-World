@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0
+
+- Resume a study group from Today. Your place and scores are saved together, and the summary reports immediate corrections separately from delayed recall.
+- Preview changes to studied words and bookmarks before restoring a backup. If the local records change while the preview is open, review the new counts before confirming.
+- Show when a saved 2013 English I cloze score uses the corrected answer, while retaining the original selections.
+- Keep daily vocabulary reminders active when a time limit leaves reviews unfinished.
+
 ## 0.8.0
 
 - Reject damaged learning records during backup import and preserve previous local archives if the replacement cannot be saved.

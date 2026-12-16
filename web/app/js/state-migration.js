@@ -68,12 +68,12 @@
  // Import must reject damaged learning records before the normal migration can
  // discard invalid entries or fill defaults. Existing local-load behavior stays separate.
  function importDate(value){
-  const match=typeof value==='string'&&/^(\d{4}-\d{2}-\d{2})(?:$|T)/.exec(value);
+  const match=typeof value==='string'&&/^(\d{4}-\d{2}-\d{2})(?:T(?:[01]\d|2[0-3]):[0-5]\d(?:[:][0-5]\d(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:?\d{2}))?$/.exec(value);
   if(!match||!date(value))return false;
   const calendar=new Date(match[1]+'T00:00:00.000Z');
   return Number.isFinite(calendar.getTime())&&calendar.toISOString().slice(0,10)===match[1];
  }
- function validateImport(raw){
+ function validateImport(raw,{startup=false}={}){
   if(!plain(raw))throw Error('学习存档格式不兼容');
   const records=(map,path)=>{
    if(!plain(map))throw Error(path+' 格式不兼容');
@@ -94,6 +94,10 @@
   };
   if(raw.schema===1){
    records(raw.progress,'progress');records(raw.skills,'skills');
+   if(!startup&&raw.activeSession!=null){
+    const sessions=typeof module==='object'&&module.exports?require('./study-session.js'):window.WordWorldStudySession;
+    if(!sessions.restore(raw.activeSession))throw Error('activeSession 学习组格式不兼容');
+   }
    if(raw.known!==undefined&&!plain(raw.known))throw Error('known 格式不兼容');
    for(const field of ['savedWords','timings','evidence','importedLegacyArchives','importedRawArchives'])if(raw[field]!==undefined&&!Array.isArray(raw[field]))throw Error(field+' 格式不兼容');
    if(raw.savedWords?.some(id=>typeof id!=='string'||!id||id.length>180))throw Error('savedWords 格式不兼容');
@@ -133,26 +137,86 @@
     if(Object.hasOwn(entry,'newWords')&&(!Array.isArray(entry.newWords)||entry.newWords.some(word=>typeof word!=='string'||!word||word.length>180)||new Set(entry.newWords).size!==entry.newWords.length||entry.newWords.length>integer(entry.new)))throw Error('daily.'+id+'.newWords 格式不兼容');
    }
   }
+  if(raw.adaptiveDays!==undefined){
+   if(!plain(raw.adaptiveDays))throw Error('adaptiveDays 每日计划格式不兼容');
+   for(const [id,plan] of Object.entries(raw.adaptiveDays)){
+    const path='adaptiveDays.'+id;
+    if(!day(id)||!importDate(id)||!plain(plan)||!Number.isFinite(plan.target)||plan.target<0||
+       !Number.isSafeInteger(plan.newLimit)||plan.newLimit<0||!plain(plan.assigned))throw Error(path+' 每日计划格式不兼容');
+    for(const [key,assignment] of Object.entries(plan.assigned)){
+     if(!plain(assignment)||!['new','review'].includes(assignment.mode)||!Number.isSafeInteger(assignment.units)||assignment.units<0||
+        (assignment.done!==undefined&&typeof assignment.done!=='boolean'))throw Error(path+'.assigned.'+key+' 语篇安排格式不兼容');
+    }
+   }
+  }
+  if(raw.passageTiming!==undefined){
+   if(!Array.isArray(raw.passageTiming))throw Error('passageTiming 语篇计时格式不兼容');
+   for(const [i,row] of raw.passageTiming.entries()){
+    if(!plain(row)||!['new','review'].includes(row.mode)||!Number.isSafeInteger(row.units)||row.units<1||
+       !Number.isFinite(row.seconds)||row.seconds<0)throw Error('passageTiming.'+i+' 语篇计时格式不兼容');
+   }
+  }
+  if(raw.roadmapLedger!==undefined){
+   if(!plain(raw.roadmapLedger))throw Error('roadmapLedger 计划记录格式不兼容');
+   for(const [id,entry] of Object.entries(raw.roadmapLedger)){
+    if(!day(id)||!importDate(id)||!plain(entry)||['planned','actual','seconds'].some(field=>
+     !Number.isFinite(entry[field])||entry[field]<0))throw Error('roadmapLedger.'+id+' 计划记录格式不兼容');
+   }
+  }
  }
- function load(storage,words,bank,oldBank,key=KEY){
+ function readCurrent(raw,validateExtra){
+  const data=JSON.parse(raw);
+  validateImport(data,{startup:true});
+  validateExtra?.(data);
+  return current(data);
+ }
+ function load(storage,words,bank,oldBank,key=KEY,{persistLegacy=true,validateExtra}={}){
   let raw,old;
-  try{raw=storage.getItem(key);old=storage.getItem(LEGACY_KEY);if(raw)return {state:current(JSON.parse(raw)),source:'current'};
-   if(old){const state=legacy(JSON.parse(old),words,bank,oldBank);storage.setItem(key,JSON.stringify(state));return {state,source:'legacy'};}
+  try{
+   raw=storage.getItem(key);old=storage.getItem(LEGACY_KEY);
+   if(raw!==null)return {state:readCurrent(raw,validateExtra),source:'current'};
+   if(old!==null){
+    const data=JSON.parse(old);
+    validateImport(data,{startup:true});
+    const state=legacy(data,words,bank,oldBank);
+    if(persistLegacy)storage.setItem(key,JSON.stringify(state));
+    return {state,source:'legacy'};
+   }
    return {state:defaults(),source:'fresh'};
   }catch(error){return {state:defaults(),source:'error',error:String(error)};}
  }
- function decode(raw,words,bank,oldBank){const payload=plain(raw)&&raw.format==='word-world-backup'&&raw.version===1?raw.state:raw;validateImport(payload);if(payload?.schema===3)return {state:legacy(payload,words,bank,oldBank),legacy:payload};const state=current(payload);const archive=plain(raw?.legacy)&&raw.legacy.schema===3?raw.legacy:null;return {state,legacy:archive};}
- function writeImport(storage,key,result){
+ function decode(raw,words,bank,oldBank){
+  const envelope=plain(raw)&&Object.hasOwn(raw,'format');
+  if(envelope&&(raw.format!=='word-world-backup'||raw.version!==1))throw Error('备份文件格式或版本不兼容');
+  const payload=envelope?raw.state:raw;
+  validateImport(payload);
+  if(payload.schema===3)return {state:legacy(payload,words,bank,oldBank),legacy:payload};
+  if(envelope&&Object.hasOwn(raw,'legacy')&&(!plain(raw.legacy)||raw.legacy.schema!==3))throw Error('legacy 旧版归档格式不兼容');
+  return {state:current(payload),legacy:envelope?raw.legacy??null:null};
+ }
+ const counts=state=>({words:Object.keys(state?.progress||{}).length,saved:state?.savedWords?.length||0});
+ function inspectImport(text,words,bank,oldBank,validateExtra){
+  const needBytes=new TextEncoder().encode(text).length;
+  if(needBytes>20*1024*1024)return {ok:false,issues:['备份文件超过 20 MiB。'],needBytes};
+  let raw;
+  try{raw=JSON.parse(text);}catch{return {ok:false,issues:['无法读取备份文件，请检查 JSON 格式。'],needBytes};}
+  try{
+   const result=decode(raw,words,bank,oldBank);
+   validateExtra?.(result.state);
+   return {ok:true,...result,summary:counts(result.state),issues:[],needBytes};
+  }catch(error){return {ok:false,issues:[error.message],needBytes};}
+ }
+ function serializeImport(priorRaw,result,validateExtra){
   let next=result.state;
-  const priorRaw=storage.getItem(key);let prior=null,unreadable=null;
-  if(priorRaw){try{prior=JSON.parse(priorRaw);current(prior);validateImport(prior);}catch{unreadable=priorRaw;prior=null;}}
+  let prior=null,unreadable=null;
+  if(priorRaw!==null){try{prior=JSON.parse(priorRaw);current(prior);validateImport(prior);validateExtra?.(prior);}catch{unreadable=priorRaw;prior=null;}}
   const combine=(...lists)=>{const seen=new Set(),out=[];for(const list of lists)for(const item of list||[]){const id=JSON.stringify(item);if(!seen.has(id)){seen.add(id);out.push(item);}}return out;};
   const archives=combine(Array.isArray(prior?.importedLegacyArchives)?prior.importedLegacyArchives:[],next.importedLegacyArchives,result.legacy?[result.legacy]:[]);
   const rawArchives=combine(Array.isArray(prior?.importedRawArchives)?prior.importedRawArchives:[],next.importedRawArchives,unreadable?[unreadable]:[]);
   if(archives.length||rawArchives.length)next={...next,...(archives.length?{importedLegacyArchives:archives}:{}),...(rawArchives.length?{importedRawArchives:rawArchives}:{})};
-  // One write leaves both the previous active record and separate legacy key intact on failure.
-  storage.setItem(key,JSON.stringify(next));
+  return JSON.stringify(next);
  }
+ function writeImport(storage,key,result){storage.setItem(key,serializeImport(storage.getItem(key),result));}
  function encode(state,legacyRaw=null){let legacyData=null;try{const v=JSON.parse(legacyRaw||'null');if(plain(v)&&v.schema===3)legacyData=v;}catch{}if(!legacyData&&Array.isArray(state.importedLegacyArchives))legacyData=state.importedLegacyArchives.at(-1)||null;return {format:'word-world-backup',version:1,exportedAt:new Date().toISOString(),state,...(legacyData?{legacy:legacyData}:{})};}
- return {KEY,LEGACY_KEY,defaults,load,current,legacy,decode,encode,writeImport,sameItem,newWordsOn};
+ return {KEY,LEGACY_KEY,defaults,load,current,readCurrent,legacy,decode,encode,inspectImport,counts,serializeImport,writeImport,sameItem,newWordsOn};
 });
