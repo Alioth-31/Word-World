@@ -2,8 +2,6 @@
 import { onMounted, ref } from 'vue'
 import { feedKey, findRelease, githubReleases } from '../../../release.mjs'
 
-defineProps({ notes: Boolean })
-
 const release = ref(null)
 const status = ref('loading')
 const formatter = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'medium', timeZone: 'Asia/Shanghai' })
@@ -32,19 +30,11 @@ onMounted(load)
   <div aria-live="polite" :aria-busy="status === 'loading'">
     <template v-if="status === 'ready'">
       <p><strong>v{{ release.version }}</strong> · {{ formatter.format(new Date(release.publishedAt)) }}</p>
-      <template v-if="notes">
-        <ul v-if="release.changelog.length">
-          <li v-for="(line, index) in release.changelog" :key="index">{{ line }}</li>
-        </ul>
-        <a href="/download/">前往下载</a>
-      </template>
-      <template v-else>
-        <p>Android {{ displays[release.minSdk] || 'API ' + release.minSdk }} 及以上 · {{ (release.size / 1048576).toFixed(1) }} MB</p>
-        <p>
-          <a class="release-download" :href="release.downloadPath" download>官网下载 APK</a>
-          <a class="release-backup" :href="release.backupUrl">GitHub 备用下载</a>
-        </p>
-      </template>
+      <p>Android {{ displays[release.minSdk] || 'API ' + release.minSdk }} 及以上 · {{ (release.size / 1048576).toFixed(1) }} MB</p>
+      <p>
+        <a class="release-download" :href="release.downloadPath" download>官网下载 APK</a>
+        <a class="release-backup" :href="release.backupUrl">GitHub 备用下载</a>
+      </p>
     </template>
     <p v-else-if="status === 'loading'" role="status">正在读取正式版本信息…</p>
     <template v-else>

@@ -1,5 +1,7 @@
 # Word World 0.8.0
 
+Release notes for the 0.8.0 development cycle.
+
 This update personalizes the new-word queue and expands the phrases learners can study in authentic exam passages.
 
 - Reorders new words using the latest vocabulary assessment and exam importance. Scheduled reviews retain their existing due dates.

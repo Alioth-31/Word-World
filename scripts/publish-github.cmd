@@ -6,7 +6,7 @@ where git >nul 2>nul || (echo Git required: https://git-scm.com/ & exit /b 1)
 gh auth status >nul 2>nul || (echo Please run: gh auth login & exit /b 1)
 set "dev_branch="
 for /f "delims=" %%I in ('git branch --show-current') do set "dev_branch=%%I"
-if not "%dev_branch:~0,4%"=="dev/" (echo Switch to a dev/ branch before publishing for review. & exit /b 1)
+if not "%dev_branch%"=="dev" (echo Switch to the shared dev branch before publishing for review. & exit /b 1)
 set "origin_url="
 for /f "delims=" %%I in ('git remote get-url --push origin') do set "origin_url=%%I"
 if /i not "%origin_url%"=="https://github.com/Alioth-31/Word-World.git" if /i not "%origin_url%"=="git@github.com:Alioth-31/Word-World.git" (echo The Git push destination does not match Alioth-31/Word-World. & exit /b 1)

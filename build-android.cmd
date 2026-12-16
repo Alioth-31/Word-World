@@ -22,14 +22,15 @@ if exist package-lock.json (
 ) else (
   call npm install --no-audit --no-fund || goto fail
 )
-echo [2/5] Testing and building the canonical offline application...
-call npm run build || goto fail
-echo [3/5] Preparing Android Capacitor project...
-if not exist "android\gradlew.bat" call npx --no-install cap add android
-if not exist "android\gradlew.bat" goto fail
-call npm run android:version || goto fail
-call npx --no-install cap sync android || goto fail
+echo [2/5] Preparing the Android project and canonical web bundle...
+if exist "android\gradlew.bat" (
+  call npm run android:sync || goto fail
+) else (
+  call npm run android:init || goto fail
+)
 call npx --no-install capacitor-assets generate --android --assetPath assets --iconBackgroundColor "#14272e" --splashBackgroundColor "#14272e" || goto fail
+echo [3/5] Testing the canonical offline application...
+call npm test || goto fail
 echo [4/5] Building Android APK...
 pushd android
 call gradlew.bat assembleDebug --no-daemon

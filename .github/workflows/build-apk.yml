@@ -1,18 +1,6 @@
-name: Android APK
+name: Android device checks
 on:
   workflow_dispatch:
-    inputs:
-      sign_release:
-        description: Sign with the configured persistent release key
-        type: boolean
-        default: false
-      publish_stable:
-        description: Publish signed stable version after device and content acceptance
-        type: boolean
-        default: false
-  push:
-    branches: ['dev/release-*']
-    paths-ignore: ['.github/workflows/android-signing-tools.yml', '**/*.md']
 concurrency:
   group: android-apk-${{ github.ref }}
   cancel-in-progress: true
@@ -37,12 +25,6 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           cache-read-only: false
-      - name: Validate release request
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_stable }}
-        run: |
-          test "${{ github.ref }}" = refs/heads/main
-          test "${{ inputs.sign_release }}" = true
-          node -e "if (!/^\d+\.\d+\.\d+$/.test(require('./package.json').version)) process.exit(1)"
       - name: Install packages
         run: npm ci --no-audit --no-fund
       - name: Build canonical offline application
@@ -80,77 +62,21 @@ jobs:
           CODE=$(node -p "require('./package.json').androidVersionCode")
           APP_ID=$(node -p "require('./capacitor.config.json').appId")
           TOOLS="$ANDROID_HOME/build-tools/36.0.0"
-          mkdir -p output/android
           for apk in android/app/build/outputs/apk/debug/app-debug.apk android/app/build/outputs/apk/release/app-release-unsigned.apk; do
             "$TOOLS/aapt" dump badging "$apk" | grep -F "package: name='$APP_ID' versionCode='$CODE' versionName='$VERSION'"
             unzip -p "$apk" assets/public/index.html | cmp - web/dist/index.html
             unzip -l "$apk" | grep -F assets/public/notices/CC-BY-NC-SA-4.0.txt
           done
           "$TOOLS/apksigner" verify --verbose android/app/build/outputs/apk/debug/app-debug.apk
-          cp android/app/build/outputs/apk/debug/app-debug.apk "output/android/word-world-$VERSION-debug.apk"
-          cp android/app/build/outputs/apk/release/app-release-unsigned.apk "output/android/word-world-$VERSION-unsigned.apk"
-          (cd output/android && sha256sum *.apk > SHA256SUMS.txt)
-      - name: Sign and verify release APK
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.sign_release }}
-        env:
-          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: |
-          set -euo pipefail
-          test -n "$KEYSTORE_B64" && test -n "$KEYSTORE_PASSWORD" && test -n "$KEY_ALIAS" && test -n "$KEY_PASSWORD"
-          umask 077
-          KEYSTORE=$(mktemp "$RUNNER_TEMP/word-world.XXXXXX")
-          trap 'rm -f "$KEYSTORE" "$RUNNER_TEMP/word-world-aligned.apk"' EXIT
-          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$KEYSTORE"
-          TOOLS="$ANDROID_HOME/build-tools/36.0.0"
-          VERSION=$(node -p "require('./package.json').version")
-          "$TOOLS/zipalign" -P 16 -f -v 4 "output/android/word-world-$VERSION-unsigned.apk" "$RUNNER_TEMP/word-world-aligned.apk"
-          "$TOOLS/apksigner" sign --ks "$KEYSTORE" --ks-key-alias "$KEY_ALIAS" --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD --out "output/android/word-world-$VERSION.apk" "$RUNNER_TEMP/word-world-aligned.apk"
-          "$TOOLS/apksigner" verify --verbose --print-certs "output/android/word-world-$VERSION.apk" | tee output/android/SIGNATURE.txt
-          "$TOOLS/zipalign" -c -P 16 -v 4 "output/android/word-world-$VERSION.apk"
-          mkdir -p output/signed
-          mv "output/android/word-world-$VERSION.apk" output/android/SIGNATURE.txt output/signed/
-          rm -f output/android/*.idsig
-          (cd output/signed && sha256sum *.apk > SHA256SUMS.txt)
-      - name: Upload signed release candidate
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.sign_release }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: word-world-signed-apk
-          path: output/signed/
-          if-no-files-found: error
-      - name: Upload candidate APKs
-        uses: actions/upload-artifact@v4
-        with:
-          name: word-world-android-candidate
-          path: output/android/
-          if-no-files-found: error
-      - name: Record build source
-        run: git rev-parse HEAD > output/build-commit.txt
-      - name: Upload build source reference
-        uses: actions/upload-artifact@v4
-        with:
-          name: word-world-build-commit
-          path: output/build-commit.txt
-          if-no-files-found: error
-      - name: Upload resolved dependency lock
-        uses: actions/upload-artifact@v4
-        with:
-          name: word-world-package-lock
-          path: package-lock.json
-          if-no-files-found: error
       - name: Prepare isolated device-test APKs
         run: |
           set -euo pipefail
           TOOLS="$ANDROID_HOME/build-tools/36.0.0"
           mkdir -p output/device
-          VERSION=$(node -p "require('./package.json').version")
           CODE=$(node -p "require('./package.json').androidVersionCode")
-          cp "output/android/word-world-$VERSION-debug.apk" output/device/base-debug.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk output/device/base-debug.apk
           keytool -genkeypair -keystore "$RUNNER_TEMP/device-test.p12" -storetype PKCS12 -storepass device-test-only -keypass device-test-only -alias device-test -keyalg RSA -keysize 2048 -validity 30 -dname 'CN=CI device test only'
-          "$TOOLS/zipalign" -P 16 -f 4 "output/android/word-world-$VERSION-unsigned.apk" "$RUNNER_TEMP/device-test-aligned.apk"
+          "$TOOLS/zipalign" -P 16 -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/device-test-aligned.apk"
           "$TOOLS/apksigner" sign --ks "$RUNNER_TEMP/device-test.p12" --ks-key-alias device-test --ks-pass pass:device-test-only --key-pass pass:device-test-only --out output/device/test-release.apk "$RUNNER_TEMP/device-test-aligned.apk"
           "$TOOLS/apksigner" verify --verbose --print-certs output/device/test-release.apk
           rm -f "$RUNNER_TEMP/device-test.p12" "$RUNNER_TEMP/device-test-aligned.apk" output/device/*.idsig
@@ -194,38 +120,3 @@ jobs:
           profile: pixel_6
           disable-animations: true
           script: python web/validation/android-device.py
-  publish:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_stable && inputs.sign_release && github.ref == 'refs/heads/main' }}
-    needs: [build, device]
-    outputs:
-      tag: ${{ steps.github_release.outputs.tag }}
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@v4
-        with:
-          name: word-world-signed-apk
-          path: release
-      - name: Publish verified stable APK
-        id: github_release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          VERSION=$(node -p "require('./package.json').version")
-          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          (cd release && sha256sum -c SHA256SUMS.txt)
-          test -s release/SIGNATURE.txt
-          test -f "release/word-world-$VERSION.apk"
-          git show HEAD:package-lock.json >/dev/null
-          gh release create "v$VERSION" --target "$GITHUB_SHA" --title "Word World $VERSION" --notes-file docs/STABLE-RELEASE-NOTES.md "release/word-world-$VERSION.apk" release/SHA256SUMS.txt release/SIGNATURE.txt
-          printf 'tag=v%s\n' "$VERSION" >> "$GITHUB_OUTPUT"
-  sync_official:
-    needs: publish
-    uses: ./.github/workflows/sync-official-release.yml
-    with:
-      tag: ${{ needs.publish.outputs.tag }}
