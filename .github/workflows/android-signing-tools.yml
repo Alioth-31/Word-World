@@ -1,9 +1,6 @@
 name: Android signing tools
 on:
   workflow_dispatch:
-  push:
-    branches: ['dev/release-*']
-    paths: ['.github/workflows/android-signing-tools.yml']
 permissions:
   contents: read
 jobs:

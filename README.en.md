@@ -2,7 +2,7 @@
 
 **A passage-first, offline English learning system.**
 
-[Official download](https://wwd.yctstudy.xyz/download/) · [GitHub releases](https://github.com/Alioth-31/Word-World/releases/latest) · [Changelog](CHANGELOG.md) · [Release policy](docs/RELEASES.md)
+**Latest stable release 0.9.0** · [Official download](https://wwd.yctstudy.xyz/download/) · [GitHub releases](https://github.com/Alioth-31/Word-World/releases/latest) · [Changelog](CHANGELOG.md)
 
 [简体中文](README.md) | English
 
@@ -11,7 +11,7 @@
 
 ## Learning experience
 
-The Today screen prioritizes due reviews and lets you resume a study group after reopening the app. The left navigation button opens the dictionary and past papers. The right button opens records and settings. Learning data stays on the device and works without an account or connection.
+Today prioritizes due reviews. Each group contains up to six tasks, and you can resume it after reopening the app. The summary shows immediate corrections and delayed recall separately. Eligible learners can try one question in a new context. Learning data stays on the device and no account is required.
 
 ```mermaid
 flowchart LR
@@ -43,16 +43,14 @@ npm run preview
 
 Open `output/preview.html`. The Android web bundle and browser preview use the same generated content from `web/dist/index.html`, with no runtime downloads of vocabulary, fonts or scripts.
 
-Android debug builds require JDK 21, Android SDK 36 and the project dependencies. Run `npm ci` and `npm run build`, initialize Android with `npm run android:init` on the first build, then run `npm run android:sync` and `npm run android:apk`. Windows users can run `build-android.cmd`. The published 0.6.0 APK was signed and tested on an Android 35 emulator. Physical-device coverage remains limited. [Android release instructions](docs/ANDROID-RELEASE.md)
+Android debug builds require JDK 21 and Android SDK 36. On Windows, `build-android.cmd` writes `output/word-world-debug.apk`. For a manual build, run `npm ci`, then use `npm run android:init` for a new Android project or `npm run android:sync` for an existing one. Run `npm run android:apk` to build the package. See the [Android release instructions](docs/ANDROID-RELEASE.md) for signing.
 
 ## Local data and upgrades
 
-The permanent Android application ID is `com.yct.wordworld`. Earlier development installations using `com.wordworld.kaoyan` or `wordworld.yct` are separate apps; use JSON backup and restore to transfer records. Regenerate an existing local native project with the old ID.
-
-When upgrading from `0.6.0-beta.1`, an existing legacy save is migrated if no current save exists. Matching word IDs, due dates, bookmarks, historical records and match data are retained. The original legacy save is left untouched; incompatible skill definitions are not silently treated as equivalent evidence. JSON export and import are available in Settings. Storage may differ across browsers or paths; use a backup to move records.
+The stable Android app ID is `com.yct.wordworld`. An in-place upgrade from signed version `0.8.0` to `0.9.0` retained learning records on an Android 16 (API 36) emulator. To move records across devices, browsers or earlier test packages, export a JSON backup in Settings. Before restoring, you can preview changes to learning records and bookmarks.
 
 [Privacy](PRIVACY.en.md) · [Data and licenses](docs/DATA.en.md) · [Current data notices](web/docs/DATA.md) · [Architecture](docs/ARCHITECTURE.md) · [Assessment method](web/docs/VOCABULARY-SIZE.md)
 
 ## Source layout
 
-`web/` is the sole default runtime and distribution entry. `app/data/` retains the complete base vocabulary and statistical assets. Other `app/` files and historical tests serve as a compatibility baseline. The development source includes textual exams, the vocabulary index, and dictionary senses under their respective terms. Assessment calibration and long-term learning-effect validation remain open. [Architecture](docs/ARCHITECTURE.md) · [Data and licenses](web/docs/DATA.md)
+`web/` contains the current app and its distribution build. The root `app/` directory holds the compatibility baseline and data and modules shared with the current build. [Architecture](docs/ARCHITECTURE.md) · [Data and licenses](web/docs/DATA.md)

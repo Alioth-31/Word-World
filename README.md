@@ -2,7 +2,7 @@
 
 **以语篇为核心的离线英语学习系统。**
 
-[词页官网与下载](https://wwd.yctstudy.xyz/download/) · [GitHub 备用下载](https://github.com/Alioth-31/Word-World/releases/latest) · [版本记录](CHANGELOG.md) · [发布规范](docs/RELEASES.md)
+**最新正式版 0.9.0** · [词页官网与下载](https://wwd.yctstudy.xyz/download/) · [GitHub 备用下载](https://github.com/Alioth-31/Word-World/releases/latest) · [版本记录](CHANGELOG.md)
 
 简体中文 | [English](README.en.md)
 
@@ -11,7 +11,7 @@
 
 ## 学习体验
 
-今日首页优先安排到期复习。开始一组后，退出或重新打开应用仍可从上次的位置继续。左侧进入词书与真题语篇，右侧进入学习档案与设置。学习记录保存在本地，无需账户或网络。
+今日首页优先安排到期复习。短组最多安排六项，退出或重新打开应用后可以接着学。小结分别显示即时纠错和延迟回忆的结果，符合条件时可做一道新语境检测。学习记录保存在设备上，无需注册。
 
 ```mermaid
 flowchart LR
@@ -43,16 +43,14 @@ npm run preview
 
 打开 `output/preview.html`。Android 和浏览器预览共用 `web/dist/index.html` 的同一构建内容，不需要在线获取词库、字体或脚本。
 
-Android 调试构建需要 JDK 21、Android SDK 36 及项目依赖：`npm ci`、`npm run build`，然后初始化 Capacitor Android（首次执行 `npm run android:init`），`npm run android:sync`、`npm run android:apk`。Windows 可使用 `build-android.cmd`。发行候选版构建及签名流程见 [Android 发行说明](docs/ANDROID-RELEASE.md)。正式 APK 已签名发布，并通过 Android 35 模拟器回归；物理设备兼容性尚未全面验证。
+Android 调试构建使用 JDK 21 和 Android SDK 36。Windows 可运行 `build-android.cmd`，输出 `output/word-world-debug.apk`。手动构建先执行 `npm ci`，首次执行 `npm run android:init`，之后使用 `npm run android:sync` 同步网页，再用 `npm run android:apk` 打包。发行构建及签名见 [Android 发行说明](docs/ANDROID-RELEASE.md)。
 
 ## 学习数据与兼容性
 
-正式 Android 包名为 `com.yct.wordworld`。此前使用 `com.wordworld.kaoyan` 或 `wordworld.yct` 的测试安装与新版是不同应用，请通过设置中的 JSON 备份与恢复迁移记录；本地旧原生工程需重新生成。
-
-从旧版 `0.6.0-beta.1` 升级时，若已有旧版存档且没有新版存档，将自动迁移可对应的词条、复习日期、收藏、历史记录及比赛数据。原始旧存档保持不变；专项题定义不完全一致时不直接合并掌握证据。设置中提供 JSON 备份与恢复。不同浏览器或打开路径可能具有独立存储，请使用备份文件迁移。
+正式 Android 版使用 `com.yct.wordworld`。`0.9.0` 已在 Android 16（API 36）模拟器验证从签名版 `0.8.0` 覆盖升级并保留学习记录。迁移到其他设备、浏览器或较早的测试包时，可在设置中导出 JSON 备份。恢复前可以查看学习记录和收藏的数量变化。
 
 [隐私说明](PRIVACY.md) · [数据与第三方许可](docs/DATA.md) · [新版数据说明](web/docs/DATA.md) · [构建架构](docs/ARCHITECTURE.md) · [测评方法](web/docs/VOCABULARY-SIZE.md)
 
 ## 源码
 
-`web/` 是当前唯一默认运行和发布入口。`app/data/` 保留原有完整词库与统计资产。其余 `app/` 文件和对应历史测试保留为旧版兼容性基线。开发版包含真题文字题库、词汇索引及词典义项，第三方内容按各自许可使用。测评校准和长期学习效果仍待验证。[架构说明](docs/ARCHITECTURE.md) · [数据与许可](web/docs/DATA.md)
+`web/` 是当前应用和发布构建的入口。根目录 `app/` 保留兼容基线和应用构建引用的数据、模块。[架构说明](docs/ARCHITECTURE.md) · [数据与许可](web/docs/DATA.md)
