@@ -214,6 +214,27 @@ test('2013 cloze scoring agrees with the verified answer text and question expla
  assert.equal(C.score({questions:[q6]},{6:'B'}).correct,0);
 });
 
+test('2013 cloze historical answers keep their text and time when the corrected key is used', () => {
+ const bank = require('../data/exam-papers.json');
+ const library = C.createLibrary(bank, {entries:{}});
+ const group = library.groups(2013).find(g => g.type === 'cloze');
+ const answer = {answers:{6:'D'}, checked:true, checkedAt:'2026-12-08T12:00:00.000Z'};
+ const old = library.normalise({[group.key]:answer})[group.key];
+ assert.equal(group.contentRevision,'2013-cloze-2');
+ assert.equal(old.rescored,true);
+ assert.deepEqual(old.answers,answer.answers);
+ assert.equal(old.checkedAt,answer.checkedAt);
+ assert.equal(C.score(group,old.answers).correct,1);
+ assert.deepEqual(library.normalise({[group.key]:old})[group.key],old);
+ const unknown = library.normalise({[group.key]:{...answer,contentRevision:'unverified'}})[group.key];
+ assert.deepEqual(unknown.answers,{});
+ assert.equal(unknown.checked,false);
+ assert.deepEqual(unknown.historical.answers,answer.answers);
+ assert.equal(library.importIssue({[group.key]:answer}),null);
+ assert.equal(library.importIssue({[group.key]:{...answer,answers:{6:'Z'}}}),`paperPractice.${group.key}.answers.6`);
+ assert.equal(library.importIssue({[group.key]:{...answer,contentRevision:'uncertain',answers:{6:'Z'}}}),null);
+});
+
 test('the bundled corpus includes all 28 papers and reconstructs every indexed sentence locally', () => {
  const bank=require('../data/exam-papers.json');
  const index=require('../data/exam-word-sources.json');

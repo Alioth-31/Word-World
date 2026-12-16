@@ -6,10 +6,10 @@
 
     const section = document.createElement('details');
     section.className = 'ww11-settings';
-    section.innerHTML = `<summary>每日任务提醒</summary>
+    section.innerHTML = `<summary>每日词汇提醒</summary>
       <label class="setting">系统通知<input type="checkbox" aria-label="启用每日任务提醒"></label>
       <label class="setting">提醒时间<input type="time" value="20:00"></label>
-      <p class="caption" role="status">当天任务完成后，跳过当天通知。</p>`;
+      <p class="caption" role="status">当天词汇任务完成后，跳过当天通知。</p>`;
     settings.append(section);
     const enabled = section.querySelector('input[type=checkbox]');
     const time = section.querySelector('input[type=time]');
@@ -20,7 +20,7 @@
       enabled.checked = value.enabled && value.allowed;
       time.value = format(value.minute);
       status.textContent = value.enabled && !value.allowed ? '请在 Android 设置允许 Word World 的通知。' :
-        value.enabled ? '已开启。当天任务完成后，跳过当天通知。' : '当天任务完成后，跳过当天通知。';
+        value.enabled ? '已开启。当天词汇任务完成后，跳过当天通知。' : '当天词汇任务完成后，跳过当天通知。';
     }
     async function configure() {
       const [hours, minutes] = (time.value || '20:00').split(':').map(Number);

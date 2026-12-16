@@ -2,7 +2,7 @@
 
 **A passage-first, offline English learning system.**
 
-Source version `0.8.0`. Latest stable version `0.7.0`. [Official download](https://wwd.yctstudy.xyz/download/) · [GitHub releases](https://github.com/Alioth-31/Word-World/releases/latest) · [Changelog](CHANGELOG.md) · [Release policy](docs/RELEASES.md)
+Source version `0.9.0`. Latest stable version `0.8.0`. [Official download](https://wwd.yctstudy.xyz/download/) · [GitHub releases](https://github.com/Alioth-31/Word-World/releases/latest) · [Changelog](CHANGELOG.md) · [Release policy](docs/RELEASES.md)
 
 [简体中文](README.md) | English
 
@@ -11,7 +11,7 @@ Source version `0.8.0`. Latest stable version `0.7.0`. [Official download](https
 
 ## Learning experience
 
-The Today screen combines a personalized learning plan with Word FC matches. Full-screen navigation opens the dictionary and passages on the left, and records and settings on the right. The team crest opens club customization. Learning data stays on the device; no account or remote service is required.
+The Today screen prioritizes due reviews and lets you resume a study group after reopening the app. The left navigation button opens the dictionary and past papers. The right button opens records and settings. Learning data stays on the device and works without an account or connection.
 
 ```mermaid
 flowchart LR
@@ -27,7 +27,7 @@ flowchart LR
 | Dictionary and study cards | Complete 5,530-entry base vocabulary with supplementary entries, exam context, pronunciation, and a replay of today's new words. Selected text can be bookmarked in study cards |
 | Exam and usage practice | 28 bundled textual exams, priority words and phrases from the original passages, selection lookup and bookmarks, reading, sentence structure, translation and writing self-check |
 | Memory scheduling | Independent implementation of published FSRS-4.5 long-term equations; separates first attempts, immediate repair, delayed recall and transfer |
-| Adaptive planning | New words ordered by vocabulary assessment and exam relevance. Daily plans account for review load, exam deadlines and weekly adjustments |
+| Adaptive planning | Resume short study groups built from due reviews and the remaining study budget. New words are ordered using vocabulary assessment and exam relevance |
 | Vocabulary screening | Adaptive test with an estimate shown to the nearest word family, an interval rounded outward to hundreds, first-response timing and exam score references |
 | Check-ins and reminders | Save or share a study check-in image. Android supports optional daily task notifications and badges for stable updates |
 | Word FC | Learning-driven matches, player collection, lineup and seasons, with custom team names, crests and kit colors |

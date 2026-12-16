@@ -20,6 +20,7 @@
    return read().paperPractice[group.key]||{answers:{},checked:false};
   }
   function saveRecord(group,value){
+   if(group.contentRevision)value.contentRevision=group.contentRevision;
    read().paperPractice[group.key]=value;
    save();
   }
@@ -152,6 +153,7 @@
    const state=record(group);
    body.append(passage(group,true));
    glossary(group);
+   if(state.historical)body.append(node('p','旧作答已保留。该记录的选项版本无法核对，可重新作答。','pg-hint'));
    const first=group.questions.findIndex(q=>!state.answers[q.number]);
    body.append(
     btn(state.checked?'查看本组答案':Object.keys(state.answers).length?'继续答题':'开始答题',
@@ -211,6 +213,7 @@
    if(index>0)actions.append(btn('上一题',()=>question(group,index-1),'pg-secondary'));
    if(!last)actions.append(btn('下一题',()=>question(group,index+1)));
    else actions.append(btn(state.checked?'返回本组结果':'核对本组答案',()=>{
+    if(!state.checked)state.checkedAt=new Date().toISOString();
     state.checked=true;
     saveRecord(group,state);
     results(group);
@@ -238,6 +241,7 @@
    header(group.title,100);
    const heading=title('本组答案');
    const state=record(group),score=Bank.score(group,state.answers);
+   if(state.rescored)body.append(node('p','本组历史成绩已按新版答案校订，原选项保留。','pg-hint'));
    body.append(node('p',score.total?'答对 '+score.correct+'/'+score.total+' 题 · 已答 '+score.answered+' 题':'可逐题对照参考答案。','pg-result'));
    for(const [i,q] of group.questions.entries()){
     const answer=state.answers[q.number],opts=Bank.choices(group,q);
@@ -245,7 +249,7 @@
     body.append(btn('第 '+q.number+' 题 · '+status,()=>question(group,i),'pg-list-row'));
    }
    body.append(btn('重做本组',()=>{
-    saveRecord(group,{answers:{},checked:false});
+    saveRecord(group,{answers:{},checked:false,...(state.historical?{historical:state.historical}:{})});
     question(group,0);
    },'pg-secondary'),btn('返回本年试卷',()=>show(),'pg-quiet'));
    heading.focus({preventScroll:true});

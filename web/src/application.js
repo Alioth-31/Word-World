@@ -575,7 +575,7 @@ window.WordWorldBundledSenseCorpus={
  const E=window.WordWorldExamPractice;
  // Original short passages, not exam questions; targeted understanding and self-checked translation.
  const P=window.WordWorldExamPassages,passages=P.passages;
- function mount({read,skills,day,save,track,plan,study,onClose,contextPlan}){
+ function mount({read,skills,day,save,track,plan,study,onClose,contextPlan,commitContext}){
   const $=id=>document.getElementById(id),dialog=$('exam-dialog'),body=$('exam-body');let tasks=[],index=0,session=[],startAt=0;read().passageHistory=P.normalize(read().passageHistory);
   const node=(tag,text,cls)=>{const el=document.createElement(tag);if(text!=null)el.textContent=text;if(cls)el.className=cls;return el;};
   const button=(text,action,cls='exam-action')=>{const b=node('button',text,cls);b.type='button';b.onclick=action;return b;};
@@ -586,9 +586,36 @@ window.WordWorldBundledSenseCorpus={
   function practiceTasks(sentenceOnly=false){const p=plan(),rows=p.skills.filter(s=>s.dimension&&(!sentenceOnly||sentenceTypes.has(s.dimension))),due=rows.filter(s=>s.due).sort((a,b)=>Date.parse(a.due)-Date.parse(b.due));const allDue=p.due.length+p.skills.filter(s=>s.due).length;let left=p.remaining;const out=[],used=new Set();for(const s of due){if(out.length>=6||out.length&&left<p.costs.abilityReview)break;out.push({id:'skill:'+s.id,kind:'skill',word:s.word,skillId:s.id,due:s.due});left-=p.costs.abilityReview;used.add(s.word);}if(!allDue)for(const s of rows.filter(s=>!s.due&&s.eligible)){const cost=p.costs.newAbility||p.costs.abilityReview;if(out.length>=6||left<cost)break;if(used.has(s.word))continue;out.push({id:'skill:'+s.id,kind:'skill',word:s.word,skillId:s.id});used.add(s.word);left-=cost;}return out;}
   function refresh(){const held=contextPlan(),ready=held.length+eligible().length,practice=practiceTasks().length,s=read();$('exam-ready-tag').textContent=ready?ready+' 项待检测':'专项学习';$('exam-practice-start').disabled=!practice;$('exam-practice-note').textContent=practice?practice+' 项建议训练 · 无选项输出优先':'先完成基础词义或其他到期任务';const timeLeft=plan().remaining,sentenceTasks=practiceTasks(true).length;$('sentence-start').disabled=!sentenceTasks;$('sentence-note').textContent=sentenceTasks?sentenceTasks+' 项可训练 · 主干、逻辑与完形':'先学习相关基础词或完成到期任务';$('exam-transfer-start').disabled=!ready||timeLeft<45;$('exam-transfer-note').textContent=held.length?held.length+' 项陌生语篇检测已安排':ready?(timeLeft<45?'今日预算已用完，保留待检测题':ready+' 项已具备延迟检测条件'):'练习成功满24小时后开放';const history=s.passageHistory;const profile=$('exam-ability-profile');profile.replaceChildren(node('h3','专项能力证据'),node('p','学习覆盖、延迟练习与保留题检测分别统计，不合成为考试预测分。'));for(const m of E.metrics(s.skills,s.evidence,s.transfer)){const row=node('div',null,'exam-metric');row.append(node('strong',m.label),node('b',`${m.started}/${m.total} 已练`),node('small',`延迟练习 ${m.correct}/${m.delayed} 正确 · 新句检测 ${m.transferCorrect}/${m.tested} 正确${m.tested<5?'（样本较少）':''}`));profile.append(row);}for(const m of CT.profile(s.contextTransfer)){const row=node('div',null,'exam-metric');row.append(node('strong',({meaning:'义项',syntax:'句法',logic:'逻辑'})[m.id]+' · 陌生语篇'),node('b',m.correct+'/'+m.total),node('small','首次检测 · 新语境复测 '+m.followCorrect+'/'+m.follow+(m.total<5?' · 样本较少':'')));profile.append(row);}const reading=node('div',null,'exam-metric');reading.append(node('strong','语篇阅读 · 首次作答'),node('b',history.reading.filter(r=>r.correct).length+'/'+history.reading.length),node('small','已核对主观题 '+history.self.length+'/'+passages.length*2+' 项 · 仅为自检完成记录'));profile.append(reading);const errors=s.transfer.filter(e=>!e.correct);if(errors.length){const detail=node('details'),summary=node('summary','保留题首次未通过 · '+errors.length+' 项'),list=node('div');for(const e of errors){const item=E.bank.find(x=>x.id===e.id);const r=s.skills[e.id];const repaired=r?.lastRating==='good'&&Date.parse(r.lastReviewed)>Date.parse(e.at);list.append(node('p',item.word+' · '+E.labels[item.dimension]+(repaired?' · 已重新练习（尚无新迁移证据）':' · 待巩固')));}detail.append(summary,list);profile.append(detail);}}
   function openTransfer(){if(contextPlan().length){openContextTransfer();return;}const p=plan();if(p.remaining<45){return;}const seen=new Set();tasks=eligible().filter(i=>!seen.has(i.word)&&seen.add(i.word)).slice(0,Math.min(6,Math.floor(p.remaining/45)));if(!tasks.length)return;index=0;session=[];dialog.showModal();showQuestion();}
-  function openContextTransfer(){const selected=contextPlan();if(!selected.length)return;tasks=[];index=0;session=[];dialog.showModal();showContext(selected,0);}
+  function openContextTransfer(limit=Infinity){const selected=contextPlan().slice(0,limit);if(!selected.length)return;tasks=[];index=0;session=[];dialog.showModal();showContext(selected,0);}
   function showContext(selected,i){const q=selected[i];if(!q||!contextPlan().some(x=>x.id===q.id)){heading('陌生语篇检测完成','独立检测');body.append(node('p',session.filter(r=>r.correct).length+' / '+session.length+' 项正确','exam-result'),node('p','独立记录迁移表现。错误关联到原专项，安排巩固；不改变词汇记忆评分或重复领取比赛奖励。'),button('返回',()=>dialog.close()));return;}
-   heading('陌生语篇检测',`${i+1} / ${selected.length} · 独立阅读`);body.append(node('div',q.text,'exam-passage-text'),node('p',q.question,'exam-passage-question'));const started=Date.now();let locked=false;const submit=response=>{if(locked)return;locked=true;const result=CT.submit(read(),q.id,response);if(!result){showContext(selected,i+1);return;}session.push(result);track('diagnostic',Math.max(2,Math.min(180,(Date.now()-started)/1000)));save();heading('陌生语篇检测',`${i+1} / ${selected.length} · 解析`);body.append(node('div',q.text,'exam-passage-text'),node('p',q.question,'exam-passage-question'),node('p',result.correct?'理解正确':'正确选项：'+q.options[q.correct],'exam-result'),node('p',q.explanation),node('p',result.correct?'本次独立证据已保存':'相关专项已列入巩固任务','exam-muted'),button('继续',()=>showContext(selected,i+1)));};q.options.forEach((o,j)=>body.append(button(o,()=>submit(j),'exam-option')));body.append(button('不会，查看解析',()=>submit(-1),'exam-skip'));}
+   heading('陌生语篇检测',`${i+1} / ${selected.length} · 独立阅读`);
+   body.append(node('div',q.text,'exam-passage-text'),node('p',q.question,'exam-passage-question'));
+   const status=node('p','','exam-muted');
+   status.setAttribute('role','status');
+   const started=Date.now();
+   let locked=false;
+   const submit=async response=>{
+    if(locked)return;
+    locked=true;
+    status.textContent='';
+    let result;
+    try{result=await commitContext(q,response,Math.max(2,Math.min(180,(Date.now()-started)/1000)));}
+    catch(error){
+     status.textContent=error.code==='STALE'?'另一页面已更新学习记录，请刷新后再试。':'没有保存成功，请核对设备空间后重试。';
+     locked=false;
+     return;
+    }
+    if(!dialog.open)return;
+    if(!result){showContext(selected,i+1);return;}
+    session.push(result);
+    heading('陌生语篇检测',`${i+1} / ${selected.length} · 解析`);
+    body.append(node('div',q.text,'exam-passage-text'),node('p',q.question,'exam-passage-question'),
+     node('p',result.correct?'理解正确':'正确选项：'+q.options[q.correct],'exam-result'),node('p',q.explanation),
+     node('p',result.correct?'本次独立证据已保存':'相关专项已列入巩固任务','exam-muted'),button('继续',()=>showContext(selected,i+1)));
+   };
+   q.options.forEach((o,j)=>body.append(button(o,()=>submit(j),'exam-option')));
+   body.append(button('不会，查看解析',()=>submit(-1),'exam-skip'),status);
+  }
   function showQuestion(){const item=tasks[index];if(!item||plan().remaining<45){heading('迁移检测完成','独立保留题');body.append(node('p',`${session.filter(r=>r.correct).length} / ${session.length} 项目标答案正确`,'exam-result'),node('p','结果单独保存，不计作普通复习评分。未通过的专项提前进入待巩固；同一保留题只记一次首次提交。未匹配的同义表达不等于语言错误。'),button('返回今日',()=>dialog.close()));return;}
    const q=item.transfer;heading(E.labels[item.dimension],`${index+1} / ${tasks.length} · 延迟检测`);body.append(node('p',q.options?'目标词：'+item.word+' · '+q.cue:'填入本词库目标表达 · '+q.cue,'exam-cue'),node('p',q.prompt,'exam-prompt'));startAt=Date.now();let locked=false;const submit=response=>{if(locked)return;locked=true;const state=read(),p=state.skills[item.id],gap=Date.now()-Date.parse(p?.lastReviewed);if(gap<E.DAY||state.transfer.some(e=>e.id===item.id)){index++;showQuestion();return;}const correct=E.check(q,response),row={id:item.id,correct,at:new Date().toISOString(),gapMs:gap};state.transfer.push(row);window.WordWorldLexical.log(state,item,q,response,correct,'transfer',new Date(),gap);session.push(row);if(!correct&&Date.parse(p.due)>Date.parse(row.at))p.due=row.at;track('diagnostic',Math.max(2,Math.min(180,(Date.now()-startAt)/1000)));save();heading(E.labels[item.dimension],`${index+1} / ${tasks.length} · 核对`);body.append(node('p',q.prompt,'exam-prompt'),node('p',(correct?'目标答案正确':'参考答案：'+(q.options?q.options[q.correct]:q.answer)),'exam-result'),node('p',item.explanation));if(q.structure)body.append(node('p',q.structure,'sentence-structure'),node('p',q.note));body.append(button('继续',()=>{index++;showQuestion();}));};if(q.options){q.options.forEach((option,i)=>body.append(button(option,()=>submit(i),'exam-option')));}else{const form=node('form'),input=node('input');input.autocomplete='off';input.autocapitalize='none';input.spellcheck=false;input.setAttribute('aria-label','英文目标答案');input.required=true;const b=node('button','提交答案','exam-action');b.type='submit';form.onsubmit=e=>{e.preventDefault();if(input.value.trim())submit(input.value);};form.append(input,b);body.append(form);}body.append(button('不会，查看解析',()=>submit(q.options?-1:'—'),'exam-skip'));}
   function passageMenu(){heading('阅读与翻译微练习','原创语篇 · 非真题');body.append(node('p','每篇含两道阅读题、一个英译汉句子和一个受控写作任务。首次阅读作答单独记录，主观题只提供参考与核对清单。'));for(const p of passages){const history=read().passageHistory,n=history.reading.filter(r=>r.id.startsWith(p.id+':')).length,m=history.self.filter(r=>r.id.startsWith(p.id+':')).length;const entry=button(p.title+' · 阅读 '+n+'/2 · 自检 '+m+'/2',()=>{if(plan().remaining>=45)openPassage(p,0);},'exam-option');entry.disabled=plan().remaining<45;body.append(entry);}}
@@ -609,7 +636,7 @@ WWPreviewSkills.push(...WordWorldExamPractice.bank);
 /* @data data/word-lookup.json */
 /* @include app/js/word-lookup-ui.js */
 (function(){'use strict';const M=window.WordWorldPassageGroups;
-function mount({dailyRoute,renderDaily,browseWords,assignPassage,finishPassage,read,save,track,planning,onClose,baseDue,newToday,recapCount,startRecap,baseReview,recordBase,recordOutput,recordReading,relatedTraining,recordSelf,hasRelated,word,examInfo,studyExamWords,matchStart=()=>{},matchFinish=()=>null,matchStatus=()=>null,openRewards=()=>{},playerStatus=()=>null}){
+function mount({dailyRoute,renderDaily,startDaily,assignPassage,finishPassage,read,save,track,planning,onClose,baseDue,newToday,recapCount,startRecap,baseReview,recordBase,recordOutput,recordReading,relatedTraining,recordSelf,hasRelated,word,examInfo,studyExamWords,matchStart=()=>{},matchFinish=()=>null,matchStatus=()=>null,openRewards=()=>{},playerStatus=()=>null}){
  const $=id=>document.getElementById(id),dialog=$('pg-dialog'),body=$('pg-body'),data=()=>read().passageGroups;read().passageGroups=M.normalize(data());let group=null,record=null,started=0,sessionHighlight=null;const D=window.WordWorldExamDifficulty;
  const node=(tag,t,cls)=>{const e=document.createElement(tag);if(t!=null)e.textContent=t;if(cls)e.className=cls;return e;};
  const btn=(t,fn,cls='pg-button')=>{const b=node('button',t,cls);b.type='button';b.onclick=fn;return b;};
@@ -626,15 +653,25 @@ function mount({dailyRoute,renderDaily,browseWords,assignPassage,finishPassage,r
  function time(){const seconds=Math.max(2,Math.min(180,(Date.now()-started)/1000));record.activeSeconds=(record.activeSeconds||0)+seconds;track('diagnostic',seconds);}
  function refresh(){
   const task=route(),pending=baseDue();
-  $('pg-home-title').textContent=task.kind==='base'?(task.review?'复习到期单词':'学习新词'):'今日词汇学习已完成';
-  $('pg-home-meta').textContent=task.kind==='base'?(task.review?pending+' 个词待复习':'结合真题语境记单词'):'可从词库查词或从练习入口做真题';
-  $('pg-start').textContent=task.kind==='base'?(task.review?'开始复习':'开始学习'):'浏览词库';
+  const minutes=seconds=>'约 '+Math.max(1,Math.ceil(seconds/60))+' 分钟';
+  const reviews=task.dueCount?task.dueCount+' 项到期 · ':'';
+  const phrases={
+   resume:['继续上次学习',task.active?.lesson.index===task.active?.lesson.tasks.length?'本组已保存，可查看学习小结。':'从上次停下的位置继续。',task.review?'继续复习':'继续学习'],
+   base:[task.review?'复习到期内容':'学习一小组',reviews+minutes(task.seconds),task.review?'开始复习':'开始一组'],
+   budget:['今天的时间已用完',task.dueCount?'还剩 '+task.dueCount+' 项，下次可继续。':'下次可继续学习新词。','浏览词库'],
+   done:['今日基础词已完成',task.passageCount?'还有 '+task.passageCount+' 组语篇待练，可从练习入口打开。':'可继续浏览词库和真题，或做专项训练。','浏览词库'],
+   unavailable:['学习记录需要恢复','可在设置里导出原始记录或恢复备份。','打开备份设置']
+  };
+  const [title,detail,action]=phrases[task.kind]||phrases.done;
+  $('pg-home-title').textContent=title;
+  $('pg-home-meta').textContent=detail;
+  $('pg-start').textContent=action;
   $('pg-home-complete').textContent=newToday()+' 个新词';
   const n=recapCount();
   $('pg-recap-today').disabled=!n;
   $('pg-recap-note').textContent=n?'回看今天学过的 '+n+' 个词':'学完第一个新词后可回看';
   $('pg-review-count').textContent=pending?pending+' 个单词':'暂无到期单词';
-  $('pg-review').hidden=task.review||!pending;
+  $('pg-review').hidden=task.review||task.kind==='resume'||!pending;
   const metrics=Path.summary(all(),data().records,read().contextUnits||{});
   $('pg-personal-progress').textContent=metrics.complete+' 组语篇学习记录';
   $('path-archive-context').textContent='语篇 '+metrics.complete+'/'+metrics.total+' · 最近一次词块提取 '+metrics.correct+'/'+metrics.studied+' 正确';
@@ -766,7 +803,7 @@ function mount({dailyRoute,renderDaily,browseWords,assignPassage,finishPassage,r
  function finish(correct,self){const firstCorrect=record.answers.filter(x=>x===true).length,allCorrect=firstCorrect===group.cards.length&&correct!==false&&record.meaningCorrect!==false,now=Date.now(),first=!record.first;if(first)record.first={at:new Date(now).toISOString(),correct:firstCorrect,total:group.cards.length,quiz:typeof correct==='boolean'?correct:null,meaning:typeof record.meaningCorrect==='boolean'?record.meaningCorrect:null};record.last={at:new Date(now).toISOString(),correct:firstCorrect,total:group.cards.length,quiz:typeof correct==='boolean'?correct:null,meaning:typeof record.meaningCorrect==='boolean'?record.meaningCorrect:null,self};const previous=record.assessment;D.recordAssessment(record,first);if(first||record.reviewing){const old=record.memory||(!first&&previous?.at?{lastReviewed:previous.at,due:record.due,interval:Math.max(WordWorldMemoryPolicy.DAY,Date.parse(record.due)-Date.parse(previous.at)),attempts:record.rounds}:null);record.memory=WordWorldMemoryPolicy.schedule(old,allCorrect?'good':'again',{factor:1},now,true);record.due=record.memory.due;record.rounds=allCorrect?record.rounds+1:0;}record.complete=true;record.stage='done';record.index=0;finishPassage(group,record);const highlight=matchFinish(group,record);persist();finishView(highlight);}
  function finishView(highlight=sessionHighlight){sessionHighlight=highlight||null;header('题组完成',100);if(highlight){const card=node('section',null,'pg-match-result');card.dataset.kind=highlight.kind;card.append(node('small',highlight.title),node('strong',highlight.score),node('p',highlight.detail));if(highlight.rewards)card.append(btn('领取本场球员卡',()=>{close();openRewards();},'pg-match-reward'));body.append(card);}body.append(node('div','✓','pg-success'),node('h2','完成本组学习','pg-heading'),node('p',`${record.last?.correct??0}/${group.cards.length} 个目标表达首次提取正确`,'pg-result'),node('p',record.due?'下次复习：'+new Date(record.due).toLocaleDateString('zh-CN'):'','pg-hint'),btn('完成并返回',close),btn('选择其他题组',menu,'pg-quiet'));const p=D.personal(group,record);if(p){const a=p.assessment,parts=[p.weak?'个人检测 · 待巩固':'个人检测 · 本轮通过',`词块 ${a.correct}/${a.total}`,a.quiz===null?'':a.quiz?'理解正确':'理解待巩固',a.meaning===null?'':a.meaning?'义项正确':'义项待巩固'].filter(Boolean);const detail=node('p',parts.join(' · '),'pg-difficulty-result');body.insertBefore(detail,body.querySelector('.pg-result').nextSibling);}const missed=group.cards.map((c,i)=>({c,i})).filter(({i})=>record.answers[i]===false);if(missed.length){const fixed=missed.filter(({i})=>record.repairs?.[i]).length;const entry=btn('巩固本组错词 · '+missed.length+(fixed?'（已纠正 '+fixed+'）':''),()=>repairRound(missed,0),'pg-secondary');body.insertBefore(entry,body.querySelector('button.pg-button'));}if(hasRelated(group))body.insertBefore(btn('巩固相关用法',()=>{const g=group;close();relatedTraining(g);},'pg-secondary'),body.lastChild);}
  function repairRound(rows,index){if(index>=rows.length){finishView();return;}const {c,i}=rows[index];header(`错词巩固 · ${index+1}/${rows.length}`,100);body.append(node('p','即时纠正练习，不计入首次提取或延迟复习成绩','pg-kicker'),node('h2',c.meaning,'pg-cue'));const cue=contextCue(c);if(cue)body.append(cue);const f=node('form',null,'pg-form'),input=node('input');input.setAttribute('aria-label','错词英文答案');input.autocomplete='off';input.placeholder='输入目标表达';const go=node('button','核对','pg-button');go.type='submit';f.append(input,go);f.onsubmit=e=>{e.preventDefault();if(!input.value.trim())return;const ok=M.check(c,input.value);time();if(ok){record.repairs??=[];record.repairs[i]=true;}save();f.remove();body.append(node('p',ok?'已纠正':'目标表达：'+c.term,ok?'pg-good':'pg-error'),btn('下一项',()=>repairRound(rows,index+1)));};body.append(f,btn('返回结算',()=>finishView(),'pg-quiet'));}
- $('pg-recap-today').onclick=startRecap; $('pg-start').onclick=()=>{const task=route();if(task.kind==='base')baseReview(task.review);else browseWords();};$('pg-close').onclick=close;return {refresh,review,menu,start,all,openPapers};
+ $('pg-recap-today').onclick=startRecap; $('pg-start').onclick=()=>{startDaily();};$('pg-close').onclick=close;return {refresh,review,menu,start,all,openPapers};
 }
 window.WordWorldPassageGroupsUI={mount};})();
 
@@ -786,7 +823,20 @@ window.WordWorldPassageGroupsUI={mount};})();
 /* @include app/js/daily-reminders-ui.js */
 const $=id=>document.getElementById(id),L=WordWorldLesson,A=WordWorldAdaptive,words=WWPreviewWords,skills=WWPreviewSkills,day=()=>new Date().toLocaleDateString('sv-SE'),key='{{mode:key}}';
 /* @include app/js/state-migration.js */
-const Migration=WordWorldStateMigration;let localStore;try{localStore=window.localStorage;}catch{}const restored=Migration.load(localStore,words,skills,WordWorldLegacyAbilities,key);let state=restored.state,storageBlocked=restored.source==='error';
+/* @include app/js/local-writes.js */
+/* @include app/js/study-session.js */
+const Migration=WordWorldStateMigration;
+const Study=WordWorldStudySession;
+let localStore;try{localStore=window.localStorage;}catch{}
+function validateExamSave(data){
+ const issue=WordWorldExamLibrary.importIssue(data.paperPractice);
+ if(issue)throw new Error(issue+' 真题作答格式不兼容');
+}
+const restored=Migration.load(localStore,words,skills,WordWorldLegacyAbilities,key,{persistLegacy:false,validateExtra:validateExamSave});
+const stateWrites=WordWorldLocalWrites.createWriter({storage:localStore,key,locks:navigator.locks,singleInstance:window.Capacitor?.isNativePlatform?.()===true});
+let state=restored.state,storageBlocked=restored.source==='error';
+const unsupportedSession=state.activeSession&&!Study.restore(state.activeSession);
+if(unsupportedSession)delete state.activeSession;
 state.vocabularySize=WordWorldVocabularySize.normalize(state.vocabularySize);
 state.timings=WordWorldAdaptive.normalize(state.timings);state.evidence=WordWorldLearning.normalizeEvidence(state.evidence);state.football=WordWorldFootball.normalize(state.football);/* @mode seed */
 const Exam=WordWorldExamPractice,Lex=WordWorldLexical;state.lexicalErrors=Lex.normalize(state.lexicalErrors,Exam.bank);state.senseCorpus=WordWorldSenseCorpus.normalize(state.senseCorpus);state.transfer=Exam.normalizeAttempts(state.transfer);state.contextTransfer=WordWorldContextTransfer.normalize(state.contextTransfer);const Cycle=WordWorldCycle;state.savedWords=Cycle.favorites(state.savedWords,words);const E=WordWorldExamPriority,row=w=>WWPreviewExam.get(w.word)||WordWorldExamWordSources.supplementalExam[w.word],examInfo=w=>E.info(w,row),sense=id=>Object.hasOwn(WordWorldExamSenses,id)?WordWorldExamSenses[id]:null;let sortMode='personal',activeView='today';
@@ -801,7 +851,15 @@ function personalVocabulary(){
  }
  return personalOrder;
 }
-function save(){if(storageBlocked)return false;try{localStorage.setItem(key,JSON.stringify(state));return true}catch{$('status').textContent='浏览器未允许保存学习记录，请导出备份。';return false}}function track(kind,seconds){state.timings=A.record(state.timings,kind,day(),seconds)}
+function save(){
+ if(storageBlocked)return false;
+ const owner=state, bytes=JSON.stringify(state);
+ return stateWrites.write(()=>state===owner?bytes:undefined).then(()=>true,error=>{
+  $('status').textContent=error.code==='STALE'?'记录已在另一个页面更新。请刷新后继续，或先导出当前备份。':'学习记录无法保存，请检查设备空间或导出备份。';
+  return false;
+ });
+}
+function track(kind,seconds){state.timings=A.record(state.timings,kind,day(),seconds)}
 /* @include app/js/memory-policy.js */
 const MP=WordWorldMemoryPolicy;
 /* @include app/js/recall-model.js */
@@ -846,21 +904,146 @@ function wordPlan(only=false,manual=false){
  return {...plan,goal:capacity.newLimit,target:capacity.target,spent:p.wordSpent,remaining,fresh:p.fresh,due:p.due,costs:p.costs};
 }
 function adaptiveRoute(){
- const p=wordPlan();
- return p.tasks.length?{kind:'base',review:p.tasks[0].review===true}:{kind:'done'};
+ const active=Study.restore(state.activeSession);
+ if(storageBlocked)return {kind:'unavailable'};
+ if(active)return {kind:'resume',active,review:active.lesson.tasks[active.lesson.index]?.review===true};
+ const a=dayInputs(), {p,c,now}=a;
+ const pending=a.groups.filter(g=>a.records[g.id]&&!a.records[g.id].complete);
+ const passages=a.groups.filter(g=>a.records[g.id]?.complete&&Study.isDue(a.records[g.id],now));
+ const dueCount=a.baseItems.length,passageCount=pending.length+passages.length;
+ const candidates=p.skills.map(s=>({...s,eligible:!dueCount&&s.eligible,priority:word(s.word)?.priority}));
+ const plan=L.plan({...p,remaining:c.remaining,goal:daily().new+c.newRemaining,newUnitLimit:c.newRemaining,
+  fresh:dueCount?[]:p.fresh,skills:candidates,size:6,strictBudget:true,reviewOrder:Study.reviewOrder});
+ if(plan.tasks.length)return {kind:'base',tasks:plan.tasks,review:plan.reviewCount>0,seconds:plan.seconds,dueCount};
+ return dueCount||(!daily().new&&p.fresh.length&&c.remaining<p.costs.newWord)
+  ? {kind:'budget',dueCount} : {kind:'done',passageCount};
 }
 function planning(only=false){const a=dayInputs(),p=a.p,c=a.c,d=a.d,allowNew=!only&&a.groupDebt===0&&c.newRemaining>0&&!Object.values(a.records).some(r=>!r.complete);const focus=allowNew?skillAllocation(a):0;let left=focus||c.newRemaining;return {...p,goal:daily().new+c.newRemaining,newUnitLimit:c.newRemaining,remaining:c.remaining,strictBudget:true,fresh:allowNew&&!focus?p.fresh:[],skills:p.skills.map(s=>s.due?s:{...s,eligible:!!(allowNew&&s.eligible&&left-->0)}),size:Math.max(1,Math.min(12,Math.floor(c.remaining/Math.max(5,p.costs.wordReview))))};}
 function plan(only=false,manual=false){const p=planning(only);if(manual)p.strictBudget=false;return {...L.plan(p),goal:p.goal};}
 function lessonTasks(only=false,manual=false,continuingKind){
  return continuingKind==='skill'?[]:wordPlan(only,manual).tasks;
 }
+function studyQuestion(id, variant){
+ const skill=bySkill(id);
+ if(!skill?.variants?.length)return null;
+ const n=variant??((state.skills[id]?.attempts||0)%skill.variants.length);
+ const question=skill.variants[n];
+ return question?{...question,explanation:skill.explanation}:null;
+}
+function taskAvailable(task,phase){
+ if(!task||task.contentRevision!==1||!word(task.word))return false;
+ if(task.kind==='skill'&&!studyQuestion(task.skillId,task.variant))return false;
+ if(task.repair||phase==='graded'||phase==='skillFeedback')return true;
+ const previous=task.kind==='word'?state.progress[task.word]:state.skills[task.skillId];
+ return task.review?!!previous&&(previous.memory?.due||previous.due)===task.due:!previous;
+}
+function applyLearning(target,task,event,now){
+ const at=now.toISOString(),today=now.toLocaleDateString('sv-SE'),policy=WordWorldLearning;
+ const wordTask=task.kind==='word', id=wordTask?task.word:task.skillId;
+ const records=wordTask?target.progress:target.skills;
+ const previous=records[id],fresh=!previous;
+ const gapMs=policy.gap(previous,now),delayed=gapMs!==undefined;
+ if(event.kind==='repair'){
+  target.timings=A.record(target.timings,'repair',today,event.seconds);
+  return event;
+ }
+ if(wordTask){
+  const d=target.daily[today]??={new:0,reviews:0};
+  if(fresh){d.newWords=[...Migration.newWordsOn(target,today),id];d.new++;}
+  records[id]=Recall.schedule(previous,event.response,now.getTime());
+  d.reviews++;
+  policy.appendEvidence(target.evidence,{kind:'word',id,day:today,at,result:event.response,delayed,gapMs,assisted:event.assisted});
+ }else{
+  const skill=bySkill(id),q=studyQuestion(id,task.variant),correct=Exam.check(q,event.response);
+  if(skill.dimension)Lex.log(target,skill,q,event.response,correct,'practice',now,previous?now-Date.parse(previous.lastReviewed):0);
+  records[id]=Recall.schedule(previous,correct?'good':'again',now.getTime());
+  policy.appendEvidence(target.evidence,policy.abilityEvent(skill,previous?{...previous,memory:previous}:null,{lastCorrect:correct},now,today));
+  event={...event,correct};
+ }
+ const type=wordTask?'word':'skill', kind=wordTask?(fresh?'newWord':'wordReview'):(fresh?'newAbility':'abilityReview');
+ target.timings=A.record(target.timings,kind,today,event.seconds);
+ const F=WordWorldFootball,quality=!fresh?F.reviewQuality(target.evidence,type,id,today):null;
+ F.record(target.football,today,{kind:type,id:type+':'+id,fresh,verified:true,quality});
+ return {...event,delayed:delayed&&!event.assisted};
+}
+async function updateActiveLesson(before,next,event){
+ let draft;
+ await stateWrites.write(()=>{
+  const active=state.activeSession;
+  if(!active||active.lesson!==before)throw new Error('本组已在其他入口更新。');
+  const task=L.current(before);
+  draft={...state};
+  if(event&&event.kind!=='skip'){
+   if(!taskAvailable(task,before.phase)||active.applied.includes(task.id))throw new Error('本题已提交或记录已更新。');
+   draft.progress=Object.assign(Object.create(null),state.progress);
+   draft.skills=Object.assign(Object.create(null),state.skills);
+   const now=new Date(),today=now.toLocaleDateString('sv-SE');
+   draft.daily={...state.daily,[today]:{...(state.daily[today]||{new:0,reviews:0})}};
+   draft.evidence=state.evidence.slice();
+   draft.football=JSON.parse(JSON.stringify(state.football));
+   draft.lexicalErrors=JSON.parse(JSON.stringify(state.lexicalErrors));
+   if(event.kind!=='repair')WordWorldFootball.start(draft.football,today,matchPlan());
+   event=applyLearning(draft,task,event,now);
+  }
+  draft.activeSession=next?Study.advance(active,before,next,event):null;
+  if(next&&!draft.activeSession)throw new Error('本题已保存。');
+  return JSON.stringify(draft);
+ },{exclusive:true,apply:()=>{state=draft;}});
+ return state.activeSession;
+}
+let startingToday=false;
+async function startToday(){
+ if(startingToday||ui.isOpen())return;
+ const route=adaptiveRoute();
+ if(route.kind==='done'||route.kind==='budget'){navigate('library');return;}
+ if(route.kind==='unavailable'){navigate('profile');$('my-settings').click();return;}
+ if(route.active){ui.resume(route.active);return;}
+ startingToday=true;
+ try{
+  let next;
+  await stateWrites.write(()=>{
+   const tasks=route.tasks.map(t=>({...t,contentRevision:1,
+    ...(t.kind==='skill'?{variant:(state.skills[t.skillId]?.attempts||0)%bySkill(t.skillId).variants.length}:{})}));
+   const activeSession=Study.start(L.create(tasks),crypto.randomUUID(),Date.now());
+   next={...state,activeSession};
+   return JSON.stringify(next);
+  },{exclusive:true,apply:()=>{state=next;}});
+  ui.resume(state.activeSession);
+ }catch(error){$('status').textContent=error.code==='STALE'?'另一页面已更新学习记录，请刷新后继续。':'无法创建学习组。'+(error.code==='NO_LOCK'?error.message:'请检查设备空间后重试。');}
+ finally{startingToday=false;}
+}
+function nextContext(){
+ const a=dayInputs();
+ return !a.baseDebt&&!a.groupDebt?contextPlan(a)[0]:null;
+}
+async function commitContext(question,response,seconds){
+ let draft,result;
+ await stateWrites.write(()=>{
+  if(!contextPlan().some(q=>q.id===question.id))return;
+  const key=question.skill;
+  draft={...state,skills:Object.assign(Object.create(null),state.skills,{[key]:{...state.skills[key]}})};
+  result=WordWorldContextTransfer.submit(draft,question.id,response);
+  if(!result)return;
+  draft.timings=A.record(state.timings,'diagnostic',new Date(result.at).toLocaleDateString('sv-SE'),seconds);
+  return JSON.stringify(draft);
+ },{exclusive:true,apply:()=>{state=draft;}});
+ return result;
+}
+function nextGroupReview(tasks){
+ const now=Date.now();
+ const next=tasks.filter(task=>!task.repair).map(task=>Date.parse(
+  task.kind==='word'?state.progress[task.word]?.due:state.skills[task.skillId]?.due
+ )).filter(at=>at>now).sort((a,b)=>a-b)[0];
+ return next?new Intl.DateTimeFormat('zh-CN',{month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(next):'';
+}
 let syncDailyTools=()=>{},offerCheckin=()=>{};
-function renderDailyAdaptive(){
+function renderDailyAdaptive(route){
  const p=wordPlan(),prefs=RM.settings(state.roadmap,day());
  $('adaptive-today').textContent='今日词汇 · 已学 '+daily().new+'/'+p.goal+' 个新词 · '+p.due.length+' 个词待复习';
  $('roadmap-home-note').textContent=prefs.exam?'距考试 '+Math.max(0,RM.offset(day(),prefs.exam))+' 天':'按记忆情况安排学习与复习';
  $('adaptive-today').title='今日词汇建议 '+Math.ceil(p.target/60)+' 分钟，已用 '+Math.round(p.spent/60)+' 分钟。';
- $('adaptive-reason').textContent=lastVocabularyReport?'新词顺序结合最近一次词汇测评和真题重要性。':'今日学习和复习根据词汇记忆记录安排。';
+ $('adaptive-reason').textContent=route?.review?'先复习已经到期的内容。':
+  route?.kind==='resume'?'已保留本组进度。':lastVocabularyReport?'新词按词汇测评和真题重要性排列。':'新词按真题重要性排列。';
  syncDailyTools(p);
  save();
 }
@@ -905,8 +1088,8 @@ function resetLibrary(){libraryScope=null;libraryPage=1;$('search').value='';$('
 const sheetNav=WordWorldSheets.mount({navigate:v=>navigate(v),view:()=>activeView,overview:()=>footballUI.overview()});
 function navigate(v){const previous=activeView;if(previous!==v&&previous==='today'&&$('today').classList.contains('path-tools-active'))closeTools();activeView=v;if($('detail').open)$('detail').close();$('today').hidden=false;for(const n of ['library','profile'])$(n).hidden=n!==v;if(previous!==v)footballUI.onNavigate(v);render();sheetNav.sync(v,previous);}
 const footballUI=WordWorldFootballUI.mount({read:()=>state.football,evidence:()=>state.evidence,analysis:()=>WordWorldStudyAnalysis.summarize({words,bank:skills,state,exam:w=>examInfo(w).exam,isPolysemy:id=>sense(id)?.kind==='polysemy',today:day()}),rosterData:()=>({words:[...words,...WordWorldFootballPath.catalog([...WordWorldPassageGroups.groups,...(state.passageGroups?.custom||[])])],state}),openWord:id=>{if(id.startsWith("ctx:")){openContextPlayer(id);return;}navigate("library");const w=word(id);if(w)detail(w)},scope:"基础词与语篇词块",focusReview:tasks=>ui.start(tasks),day,plan:matchPlan,save,navigate,renderLearning:()=>{analysisUI.render();examUI.refresh();lexUI.refresh();renderSentenceEvidence()},study:()=>{navigate("today");matchAction()}});
-let sheetLessonOrigin=null;const ui=WordWorldLessonUI.mount({onStart:()=>{if(activeView!=='today'){sheetLessonOrigin={view:activeView,scroll:$('sheet-content').scrollTop};navigate('today');}footballUI.startLesson();},matchFeedback:footballUI.feedback,matchHighlight:footballUI.highlight,openRewards:footballUI.openRewards,word,examInfo,sense,question:id=>{const s=bySkill(id);return s?{...s.variants[(state.skills[id]?.attempts||0)%s.variants.length],explanation:s.explanation}:null},recordWord(id,rating,seconds,assisted=false){footballUI.begin();const prev=state.progress[id];state.progress[id]=schedule(prev,rating);if(!prev)noteNewWord(id);daily().reviews++;WordWorldLearning.appendEvidence(state.evidence,{kind:'word',id,day:day(),at:new Date().toISOString(),result:rating,delayed:!!prev&&WordWorldLearning.delayed(prev,new Date()),gapMs:WordWorldLearning.gap(prev,new Date()),assisted});track(prev?'wordReview':'newWord',seconds);footballUI.event({kind:'word',id:'word:'+id,fresh:!prev,verified:true});save()},recordSkill(id,response,seconds){footballUI.begin();const s=bySkill(id),prev=state.skills[id],q=s.variants[(prev?.attempts||0)%s.variants.length],correct=Exam.check(q,response);if(s.dimension)Lex.log(state,s,q,response,correct,'practice',new Date(),prev?Date.now()-Date.parse(prev.lastReviewed):0);state.skills[id]=schedule(prev,correct?'good':'again','ability');WordWorldLearning.appendEvidence(state.evidence,WordWorldLearning.abilityEvent(s,prev?{...prev,memory:prev}:null,{lastCorrect:correct},new Date(),day()));track(prev?'abilityReview':'newAbility',seconds);footballUI.event({kind:'skill',id:'skill:'+id,fresh:!prev,verified:true});save()},recordRepair(seconds){track('repair',seconds);save()},nextTasks:kind=>lessonTasks(false,false,kind),onClose:()=>{if(sheetLessonOrigin){const o=sheetLessonOrigin;sheetLessonOrigin=null;navigate(o.view);$('sheet-content').scrollTop=o.scroll;}else{render();offerCheckin();}}});
-const examUI=WordWorldExamPracticeUI.mount({read:()=>state,skills,day,save,track,plan:planning,contextPlan,study:tasks=>ui.start(tasks),onClose:()=>render()});$("exam-passage-start").onclick=()=>enterPassage(null,true);
+let sheetLessonOrigin=null;const ui=WordWorldLessonUI.mount({onStart:()=>{if(activeView!=='today'){sheetLessonOrigin={view:activeView,scroll:$('sheet-content').scrollTop};navigate('today');}footballUI.startLesson();},matchFeedback:footballUI.feedback,matchHighlight:footballUI.highlight,openRewards:footballUI.openRewards,word,examInfo,sense,question:studyQuestion,commit:updateActiveLesson,taskAvailable,nextContext,nextReview:nextGroupReview,openContext:()=>examUI.openContextTransfer(1),recordWord(id,rating,seconds,assisted=false){footballUI.begin();const prev=state.progress[id];state.progress[id]=schedule(prev,rating);if(!prev)noteNewWord(id);daily().reviews++;WordWorldLearning.appendEvidence(state.evidence,{kind:'word',id,day:day(),at:new Date().toISOString(),result:rating,delayed:!!prev&&WordWorldLearning.delayed(prev,new Date()),gapMs:WordWorldLearning.gap(prev,new Date()),assisted});track(prev?'wordReview':'newWord',seconds);footballUI.event({kind:'word',id:'word:'+id,fresh:!prev,verified:true});save()},recordSkill(id,response,seconds){footballUI.begin();const s=bySkill(id),prev=state.skills[id],q=s.variants[(prev?.attempts||0)%s.variants.length],correct=Exam.check(q,response);if(s.dimension)Lex.log(state,s,q,response,correct,'practice',new Date(),prev?Date.now()-Date.parse(prev.lastReviewed):0);state.skills[id]=schedule(prev,correct?'good':'again','ability');WordWorldLearning.appendEvidence(state.evidence,WordWorldLearning.abilityEvent(s,prev?{...prev,memory:prev}:null,{lastCorrect:correct},new Date(),day()));track(prev?'abilityReview':'newAbility',seconds);footballUI.event({kind:'skill',id:'skill:'+id,fresh:!prev,verified:true});save()},recordRepair(seconds){track('repair',seconds);save()},nextTasks:kind=>lessonTasks(false,false,kind),onClose:following=>{if(sheetLessonOrigin){const o=sheetLessonOrigin;sheetLessonOrigin=null;navigate(o.view);$('sheet-content').scrollTop=o.scroll;}else{render();if(!following)offerCheckin();}}});
+const examUI=WordWorldExamPracticeUI.mount({read:()=>state,skills,day,save,track,plan:planning,contextPlan,commitContext,study:tasks=>ui.start(tasks),onClose:()=>render()});$("exam-passage-start").onclick=()=>enterPassage(null,true);
 const lexUI=WordWorldLexicalUI.mount({read:()=>state,save,plan,study:tasks=>ui.start(tasks),word,openWord:id=>{navigate("library");detail(word(id));}});
 const Path=WordWorldStudyPath;state.contextUnits=Path.normalize(state.contextUnits);
 function contextBase(c,k,seconds){const id=c.base||c.term,w=word(id),prev=state.progress[id];if(!w||prev||Path.key({term:c.term,meaning:c.meaning})!==Path.key({term:id,meaning:w.meaning}))return;const now=new Date(),rating=k?'good':'again';state.progress[id]=schedule(prev,rating);if(!prev){noteNewWord(id);dayInputs().d.linked++;}daily().reviews++;WordWorldLearning.appendEvidence(state.evidence,{kind:'word',id,day:day(),at:now.toISOString(),result:rating,delayed:!!prev&&WordWorldLearning.delayed(prev,now),gapMs:WordWorldLearning.gap(prev,now),assisted:true});track(prev?'wordReview':'newWord',seconds);footballUI.event({kind:'word',id:'word:'+id,fresh:!prev,verified:true});save();return true;}
@@ -940,7 +1123,7 @@ function studyExamWords(ids,examGroup){
  const tasks=ordered.slice(0,6).map(id=>({id:'word:'+id,kind:'word',word:id,review:!!state.progress[id],examGroup}));
  if(tasks.length)ui.start(tasks);
 }
-const pgUI=WordWorldPassageGroupsUI.mount({word,examInfo,studyExamWords,dailyRoute:adaptiveRoute,renderDaily:renderDailyAdaptive,browseWords:()=>navigate('library'),assignPassage,finishPassage,matchStart:pathMatchStart,matchFinish:pathMatchFinish,matchStatus:pathMatchStatus,playerStatus:pathPlayerStatus,openRewards:footballUI.openRewards,read:()=>state,save,track,planning,onClose:closePassage,baseDue:()=>due().length,newToday:()=>daily().new,recapCount:()=>todayWords().length,startRecap:recapToday,baseReview:(review=true,manual=false)=>{const tasks=lessonTasks(review,manual);if(tasks.length)ui.start(tasks);},recordBase:contextBase,recordOutput:(c,g,k)=>{Path.record(state.contextUnits,c,g,k);},recordReading:(g,k,part='comprehension')=>{if(!g.practiceId)return;const id=g.practiceId+':'+part;if(!state.passageHistory.reading.some(e=>e.id===id))state.passageHistory.reading.push({id,correct:k,at:new Date().toISOString()});},recordSelf:(g,part)=>{const id=g.practiceId+':'+part;if(!state.passageHistory.self.some(e=>e.id===id))state.passageHistory.self.push({id,at:new Date().toISOString(),reviewed:true});save();},relatedTraining,hasRelated:g=>relatedTasks(g).length>0});$('pg-tools').onclick=openTools;$('pg-tools-back').onclick=closeTools;$('pg-personal').onclick=()=>enterPassage();$('roadmap-edit').onclick=()=>editRoadmap(true);$('roadmap-cancel').onclick=()=>editRoadmap(false);$('roadmap-form').onsubmit=e=>{e.preventDefault();const exam=$('roadmap-exam').value,reserve=Number($('roadmap-reserve').value);if(exam&&(!RM.validDate(exam)||RM.offset(day(),exam)<0||RM.offset(day(),exam)>366)){$('roadmap-form-error').textContent='请选择今天起一年内的日期。';return;}state.roadmap={exam,reserve};resetAdaptiveDay();save();editRoadmap(false);render();renderRoadmap();};
+const pgUI=WordWorldPassageGroupsUI.mount({word,examInfo,studyExamWords,dailyRoute:adaptiveRoute,startDaily:startToday,renderDaily:renderDailyAdaptive,assignPassage,finishPassage,matchStart:pathMatchStart,matchFinish:pathMatchFinish,matchStatus:pathMatchStatus,playerStatus:pathPlayerStatus,openRewards:footballUI.openRewards,read:()=>state,save,track,planning,onClose:closePassage,baseDue:()=>due().length,newToday:()=>daily().new,recapCount:()=>todayWords().length,startRecap:recapToday,baseReview:(review=true,manual=false)=>{const tasks=lessonTasks(review,manual);if(tasks.length)ui.start(tasks);},recordBase:contextBase,recordOutput:(c,g,k)=>{Path.record(state.contextUnits,c,g,k);},recordReading:(g,k,part='comprehension')=>{if(!g.practiceId)return;const id=g.practiceId+':'+part;if(!state.passageHistory.reading.some(e=>e.id===id))state.passageHistory.reading.push({id,correct:k,at:new Date().toISOString()});},recordSelf:(g,part)=>{const id=g.practiceId+':'+part;if(!state.passageHistory.self.some(e=>e.id===id))state.passageHistory.self.push({id,at:new Date().toISOString(),reviewed:true});save();},relatedTraining,hasRelated:g=>relatedTasks(g).length>0});$('pg-tools').onclick=openTools;$('pg-tools-back').onclick=closeTools;$('pg-personal').onclick=()=>enterPassage();$('roadmap-edit').onclick=()=>editRoadmap(true);$('roadmap-cancel').onclick=()=>editRoadmap(false);$('roadmap-form').onsubmit=e=>{e.preventDefault();const exam=$('roadmap-exam').value,reserve=Number($('roadmap-reserve').value);if(exam&&(!RM.validDate(exam)||RM.offset(day(),exam)<0||RM.offset(day(),exam)>366)){$('roadmap-form-error').textContent='请选择今天起一年内的日期。';return;}state.roadmap={exam,reserve};resetAdaptiveDay();save();editRoadmap(false);render();renderRoadmap();};
 const libraryHome=$('library-home'),libraryChildren=[...libraryHome.children],extra=document.createElement('details');extra.className='path-library-more';const sum=document.createElement('summary');sum.textContent='更多词汇分类';extra.append(sum);for(const el of libraryChildren.slice(3))extra.append(el);libraryHome.append(extra);const libraryLink=document.createElement('button');libraryLink.className='path-personal';libraryLink.textContent='历年真题与语篇 ›';libraryLink.onclick=()=>enterPassage(null,true);libraryHome.insertBefore(libraryLink,libraryHome.children[1]);
 const favoritesSection=libraryHome.querySelector('[data-library-scope="saved"]').parentElement;
 favoritesSection.previousElementSibling?.remove();
@@ -950,7 +1133,12 @@ const destinations=$('my-overview').querySelector('.ww-destination-list'),destin
 const checkinShare=WordWorldCheckinShare.mount({read:()=>state,day});
 const checkinButton=$('daily-checkin');
 checkinButton.onclick=()=>checkinShare.open();
-const reminderState=(p=wordPlan())=>({day:day(),completed:p.tasks.length===0});
+const reminderState=(p=wordPlan())=>{
+ const active=state.activeSession?.lesson;
+ const unfinished=active?.tasks.slice(active.index).some(t=>t.kind==='word');
+ const complete=!p.fresh.length||(daily().new>0&&daily().new>=p.goal);
+ return {day:day(),completed:!storageBlocked&&!unfinished&&!p.due.length&&complete};
+};
 const dailyReminders=WordWorldDailyReminders.mount(settingsPanel,reminderState);
 syncDailyTools=p=>{
  checkinButton.hidden=!checkinShare.available();
@@ -962,7 +1150,7 @@ offerCheckin=()=>{
  if(checkinShare.open()){state.lastCheckinPrompt=today;save();}
 };
 const analysisUI=WordWorldStudyAnalysisUI.mount({read:()=>({words,bank:skills,state,exam:w=>examInfo(w).exam,isPolysemy:id=>sense(id)?.kind==='polysemy',today:day()}),scope:words.length+' 词 · 完整考研词库与补充词',open:id=>{navigate('library');$('search').value=id;$('focus-filter').checked=false;renderWords();detail(word(id))},study:()=>{navigate('today');ui.start(lessonTasks(),true)},review:()=>{navigate('today');ui.start(lessonTasks(true))},focusReview:tasks=>ui.start(tasks)});
-document.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{sortMode=b.dataset.sort;libraryPage=1;$('sort-label').textContent=b.textContent;$('sort-panel').open=false;document.querySelectorAll('[data-sort]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));if($('detail').open)$('detail').close();renderWords()});$('date').textContent=new Intl.DateTimeFormat('zh-CN',{month:'long',day:'numeric',weekday:'long'}).format(new Date());$('start').onclick=()=>ui.start(lessonTasks(),true);$('review-only').onclick=()=>ui.start(lessonTasks(true));$('browse').onclick=()=>navigate('library');$('search').oninput=()=>{if($('detail').open)$('detail').close();libraryScope=null;libraryPage=1;$('focus-filter').checked=false;renderWords()};$('focus-filter').onchange=()=>{if($('detail').open)$('detail').close();libraryPage=1;renderWords()};document.querySelectorAll('[data-library-scope]').forEach(b=>b.onclick=()=>openLibraryScope(b.dataset.libraryScope));$('library-back').onclick=()=>{resetLibrary();renderWords();$('sheet-content').scrollTop=0};$('library-clear').onclick=()=>{resetLibrary();renderWords();$('search').focus()};$('library-prev').onclick=()=>{libraryPage--;renderWords();$('library-result-title').scrollIntoView({block:'start'})};$('library-next').onclick=()=>{libraryPage++;renderWords();$('library-result-title').scrollIntoView({block:'start'})};$('goal').onchange=()=>{state.goal=Number($('goal').value);resetAdaptiveDay();save();render()};$('budget').onchange=()=>{state.budget=Number($('budget').value);resetAdaptiveDay();save();render()};document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{navigate(b.dataset.view);if(b.dataset.view==='profile')footballUI.overview();});window.addEventListener('keydown',e=>{if(!e.defaultPrevented&&e.key==='Escape'&&ui.isOpen()&&!$('navigation-sheet').open)ui.close()});for(const b of document.querySelectorAll('[data-archive]'))b.onclick=()=>{const v=b.dataset.archive;for(const x of document.querySelectorAll('[data-archive]'))x.setAttribute('aria-pressed',String(x===b));$('record-learning-panel').hidden=v!=='overview';$('ui-archive-ability').hidden=v!=='ability';$('ui-archive-evidence').hidden=v!=='evidence';};render();
+document.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{sortMode=b.dataset.sort;libraryPage=1;$('sort-label').textContent=b.textContent;$('sort-panel').open=false;document.querySelectorAll('[data-sort]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));if($('detail').open)$('detail').close();renderWords()});$('date').textContent=new Intl.DateTimeFormat('zh-CN',{month:'long',day:'numeric',weekday:'long'}).format(new Date());$('start').onclick=startToday;$('review-only').onclick=()=>ui.start(lessonTasks(true));$('browse').onclick=()=>navigate('library');$('search').oninput=()=>{if($('detail').open)$('detail').close();libraryScope=null;libraryPage=1;$('focus-filter').checked=false;renderWords()};$('focus-filter').onchange=()=>{if($('detail').open)$('detail').close();libraryPage=1;renderWords()};document.querySelectorAll('[data-library-scope]').forEach(b=>b.onclick=()=>openLibraryScope(b.dataset.libraryScope));$('library-back').onclick=()=>{resetLibrary();renderWords();$('sheet-content').scrollTop=0};$('library-clear').onclick=()=>{resetLibrary();renderWords();$('search').focus()};$('library-prev').onclick=()=>{libraryPage--;renderWords();$('library-result-title').scrollIntoView({block:'start'})};$('library-next').onclick=()=>{libraryPage++;renderWords();$('library-result-title').scrollIntoView({block:'start'})};$('goal').onchange=()=>{state.goal=Number($('goal').value);resetAdaptiveDay();save();render()};$('budget').onchange=()=>{state.budget=Number($('budget').value);resetAdaptiveDay();save();render()};document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{navigate(b.dataset.view);if(b.dataset.view==='profile')footballUI.overview();});window.addEventListener('keydown',e=>{if(!e.defaultPrevented&&e.key==='Escape'&&ui.isOpen()&&!$('navigation-sheet').open)ui.close()});for(const b of document.querySelectorAll('[data-archive]'))b.onclick=()=>{const v=b.dataset.archive;for(const x of document.querySelectorAll('[data-archive]'))x.setAttribute('aria-pressed',String(x===b));$('record-learning-panel').hidden=v!=='overview';$('ui-archive-ability').hidden=v!=='ability';$('ui-archive-evidence').hidden=v!=='evidence';};render();
 
 WordWorldVocabularySizeUI.mount({read:()=>state,save,onComplete:render});
 
@@ -970,10 +1158,11 @@ WordWorldVocabularySizeUI.mount({read:()=>state,save,onComplete:render});
 /* @include app/js/app-update-ui.js */
 WordWorldUpdateUI.mount(settingsPanel);
 
-// Backup is explicit and local. Retain the untouched schema-3 source separately.
-const backupStatus=$('backup-status');
-if(storageBlocked){backupStatus.textContent='原有存档读取失败，已禁止覆盖。请导入有效备份恢复。';$('status').textContent=backupStatus.textContent;}
-else if(restored.source==='legacy'){backupStatus.textContent='旧版记录已迁移；未匹配专项与原始记录随备份保留。';}
-$('backup-export').onclick=async()=>{try{let raw=null;try{raw=localStorage.getItem(Migration.LEGACY_KEY)}catch{}const json=JSON.stringify(Migration.encode(state,raw),null,2),name='word-world-'+day()+'.wordworld-backup.json',cap=window.Capacitor,plugins=cap?.Plugins||{};if(cap?.isNativePlatform?.()&&plugins.Filesystem&&plugins.Share){const bytes=new TextEncoder().encode(json);let binary='';for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));await plugins.Filesystem.writeFile({path:name,data:btoa(binary),directory:'CACHE'});const uri=await plugins.Filesystem.getUri({path:name,directory:'CACHE'});await plugins.Share.share({title:'Word World 学习记录',files:[uri.uri],dialogTitle:'保存备份'});}else{const url=URL.createObjectURL(new Blob([json],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}backupStatus.textContent='备份已生成。';}catch{backupStatus.textContent='备份导出失败，请检查设备存储权限。';}};
-$('backup-import').onclick=()=>$('backup-file').click();
-$('backup-file').onchange=async e=>{const file=e.target.files?.[0];try{if(!file)return;if(file.size>20*1024*1024)throw Error('备份文件过大');const result=Migration.decode(JSON.parse(await file.text()),words,skills,WordWorldLegacyAbilities);if(!confirm('导入会替换本设备当前记录。请先保存现有备份。继续导入？'))return;Migration.writeImport(localStorage,key,result);location.reload();}catch(err){backupStatus.textContent='未完成导入：'+String(err.message||err);}finally{e.target.value='';}};
+// Backup recovery uses the same write lock as study and settings.
+/* @include app/js/backup-ui.js */
+WordWorldBackupUI.mount({
+ migration:Migration, writer:stateWrites, read:()=>state, day, storage:localStore,
+ blocked:storageBlocked, migrated:restored.source==='legacy',validateSaved:validateExamSave,
+ inspect:text=>Migration.inspectImport(text,words,skills,WordWorldLegacyAbilities,validateExamSave)
+});
+if(unsupportedSession)$('status').textContent='上次学习组格式无法恢复，已保存的词汇和作答记录仍可使用。';
