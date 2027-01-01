@@ -35,6 +35,11 @@ test('immediate recall outcomes survive reload without creating delayed evidence
         const reloaded = S.restore(JSON.parse(JSON.stringify(graded)));
         assert.deepEqual(reloaded.results,{independent:1, delayed:1, delayedCorrect:0, corrections:1,
             repairRecalled:Number(response!=='again'), repairMissed:Number(response==='again'), skipped:0});
+        assert.equal(reloaded.summaryV1.repair[{good:'clear',hard:'effortful',again:'missed'}[response]],1);
+        assert.deepEqual(reloaded.summaryV1.word,{clear:0,effortful:0,missed:1});
+        assert.deepEqual(reloaded.wordRatings,{[task.id]:'again',[repair.id]:response});
+        assert.deepEqual(S.restore({...graded,wordRatings:{'word:other':'hard'}}).wordRatings,{});
+        assert.deepEqual(S.restore({...graded,wordRatings:{[task.id]:'invalid'}}).wordRatings,{});
         assert.equal(reloaded.applied.length,2);
         assert.equal(reloaded.feedback.response,response);
         assert.equal(S.advance(reloaded,reloaded.lesson,reloaded.lesson,{kind:'repair',response}),null);
@@ -60,4 +65,31 @@ test('unsupported session structures do not become a new queue or emit new evide
     assert.equal(S.restore({...active,lesson:{...active.lesson,tasks:[task,task]}}),null);
     assert.equal(S.restore({...active,lesson:{...active.lesson,phase:'repairJudge'}}),null);
     assert.equal(S.restore({...active,applied:[task.id]}),null);
+});
+
+test('delayed self-ratings, assisted attempts and scored practice stay separate across reload',()=>{
+    const tasks=[task,{...task,word:'abandon',id:'word:abandon'},
+        {kind:'skill',word:'account',id:'skill:exam-context-account',skillId:'exam-context-account',contentRevision:1}];
+    let active=S.start({tasks,index:0,phase:'probe'},'mixed',now);
+    const events=[{kind:'word',response:'hard',delayed:true},
+        {kind:'word',response:'good',assisted:true,delayed:false},
+        {kind:'skill',response:0,correct:true,delayed:true}];
+    for(const event of events){
+        const before=active.lesson;
+        active=S.restore(JSON.parse(JSON.stringify(S.advance(active,before,{...before,index:before.index+1},event))));
+    }
+    assert.deepEqual(active.summaryV1.word,{clear:0,effortful:1,missed:0});
+    assert.deepEqual(active.summaryV1.skill,{correct:1,incorrect:0});
+    for(const summaryV1 of [undefined,{v:1},{...active.summaryV1,word:{clear:0,effortful:2,missed:0}}]){
+        const saved=S.restore({...active,summaryV1});
+        assert.equal(saved.summaryV1,null);
+        assert.deepEqual(saved.results,active.results);
+    }
+});
+
+test('old groups do not start collecting partial detail after an upgrade',()=>{
+    const old=S.restore({...create(),summaryV1:undefined});
+    const after=S.advance(old,old.lesson,{...old.lesson,index:1},{kind:'word',response:'good',delayed:true});
+    assert.equal(after.summaryV1,null);
+    assert.equal(after.results.delayedCorrect,1);
 });

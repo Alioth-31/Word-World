@@ -7,10 +7,10 @@
         const input = get('backup-file');
         const dialog = document.createElement('dialog');
         dialog.id = 'backup-preview';
-        dialog.className = 'ww-backup-preview';
+        dialog.className = 'ww-backup-preview system-sheet';
         dialog.setAttribute('aria-labelledby', 'backup-preview-title');
-        dialog.innerHTML = `<h2 id="backup-preview-title">恢复学习记录</h2>
-          <p id="backup-preview-summary"></p><p id="backup-preview-status" role="status"></p>
+        dialog.innerHTML = `<header><span class="system-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a8.5 8.5 0 1 1 .3 7M4 3v6h6M12 8v5l3 2"/></svg></span><h2 id="backup-preview-title">恢复学习记录</h2></header>
+          <p id="backup-preview-summary"></p><p class="backup-note">替换后会使用备份里的学习记录。可先导出当前记录。</p><p id="backup-preview-status" class="system-status" role="status"></p>
           <div class="ww-backup-actions">
             <button type="button" data-action="export">导出现有备份</button>
             <button type="button" data-action="cancel" autofocus>取消</button>
@@ -70,6 +70,19 @@
             summary.textContent = existing
                 ? `已学词汇 ${before.words} → ${after.words} 个，收藏 ${before.saved} → ${after.saved} 个。`
                 : `本机记录无法读取。导入后将有 ${after.words} 个已学词汇、${after.saved} 个收藏。原始内容会随备份保留。`;
+            const previousDrafts = Object.keys(existing?.backTranslation || {}).length;
+            const importedDrafts = Object.keys(pending.state.backTranslation || {}).length;
+            if (previousDrafts || importedDrafts) {
+                summary.textContent += existing
+                    ? ` 回译记录 ${previousDrafts} → ${importedDrafts} 句，含草稿和笔记。`
+                    : ` 包含 ${importedDrafts} 句回译记录。`;
+            }
+            for (const [field, label] of [['wordRecall', '真题填词'], ['dictation', '听音拼写']]) {
+                const before = existing?.[field], after = pending.state[field];
+                if (!before && !after) continue;
+                const describe = value => Object.keys(value?.records || {}).length + ' 词' + (value?.round ? '（含当前组）' : '');
+                summary.textContent += ' ' + label + ' ' + (existing ? describe(before) + ' → ' : '') + describe(after) + '。';
+            }
             if (pending.legacy) summary.textContent += ' 备份包含旧版归档，导入会保留已有的旧档。';
         }
 
@@ -103,7 +116,7 @@
                 if (!pending.ok) throw new Error(pending.issues.join('；'));
                 showSummary();
                 status.textContent = '';
-                message.textContent = '恢复会替换本机学习记录。';
+                message.textContent = '';
                 dialog.showModal();
             } catch (error) { status.textContent = '未完成导入。' + error.message; }
             finally { input.value = ''; }

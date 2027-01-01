@@ -14,6 +14,13 @@ function prepareAndroidSpeech(main, appId) {
     if (!onCreate.test(activity)) throw new Error('Register WordWorldSpeech in the customized MainActivity');
     activity = activity.replace(onCreate, (line, indent) => indent + register + '\n' + line);
   }
+  // Capacitor's WebChromeClient requests both permissions on getUserMedia({ audio: true }).
+  const mic = [
+    ['android.permission.RECORD_AUDIO', '<uses-permission android:name="android.permission.RECORD_AUDIO" />'],
+    ['android.permission.MODIFY_AUDIO_SETTINGS', '<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />'],
+    ['android.hardware.microphone', '<uses-feature android:name="android.hardware.microphone" android:required="false" />']
+  ].filter(([name]) => !manifest.includes(name)).map(([, item]) => '    ' + item);
+  if (mic.length) manifest = manifest.replace(/^([ \t]*)<application\b/m, mic.join('\n') + '\n\n$&');
   const action = '<action android:name="android.intent.action.TTS_SERVICE" />';
   if (!manifest.includes('android.intent.action.TTS_SERVICE')) {
     const intent = `<intent>\n            ${action}\n        </intent>`;

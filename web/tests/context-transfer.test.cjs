@@ -9,3 +9,11 @@ test('first failed diagnostic schedules repair without modifying memory or pract
 test('second novel context requires seven days, and successful re-practice after a first failure',()=>{const e={id:first.id,correct:false,at:stamp(now-8*D),gapMs:D};assert.deepEqual(T.ready({[first.skill]:trained(now-9*D)},[e],now),[]);assert.deepEqual(T.ready({[first.skill]:trained(now-2*D)},[{...e,at:stamp(now-6*D)}],now),[]);assert.deepEqual(T.ready({[first.skill]:trained(now-2*D)},[e],now),[second]);});
 test('daily diagnostics reserve review budget, stop for unfinished group, and cap at three per day',()=>{const records=Object.fromEntries(T.bank.map(q=>[q.skill,trained()])),base={records,attempts:[],now,today,remaining:500,target:1200,debt:0};assert.equal(T.planned(base).length,3);assert.equal(T.planned({...base,debt:460}).length,0);assert.equal(T.planned({...base,unfinished:true}).length,0);const attempts=T.planned(base).map(q=>({id:q.id,correct:true,at:stamp(now),gapMs:D}));assert.equal(T.planned({...base,attempts}).length,0);});
 test('first and follow-up outcomes are distinct, malformed and duplicate records ignored',()=>{const a={id:first.id,correct:false,at:stamp(now-8*D),gapMs:D},b={id:second.id,correct:true,at:stamp(now),gapMs:D};const results=[a,{...a,correct:true,at:stamp(now)},b,{...b,id:'bogus'},{...b,at:stamp(now+D)}];assert.deepEqual(T.normalize(results,now),[a,b]);assert.deepEqual(T.profile(results,now)[0],{id:'meaning',total:1,correct:0,follow:1,followCorrect:1});});
+
+test('one diagnostic requires 45 seconds after accounting for outstanding work',()=>{
+ const plan={records:{[first.skill]:trained()},attempts:[],now,today,target:900,remaining:45};
+ assert.deepEqual(T.planned(plan),[first]);
+ assert.deepEqual(T.planned({...plan,remaining:44}),[]);
+ assert.deepEqual(T.planned({...plan,debt:1}),[]);
+ assert.deepEqual(T.planned({...plan,unfinished:true}),[]);
+});

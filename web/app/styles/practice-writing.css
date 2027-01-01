@@ -1,0 +1,22 @@
+/* Shared practice navigation */
+.app.pg-study-active #pg-dialog>header{padding-block:calc(10px + env(safe-area-inset-top)) 10px;gap:14px}
+.app.pg-study-active #pg-dialog #pg-close{
+ width:44px;height:44px;min-width:44px;display:grid;place-items:center;border:0;
+ background:white;box-shadow:var(--study-shadow);border-radius:50%;color:var(--study-ink);margin:0
+}
+.app.pg-study-active #pg-step{color:var(--study-ink);font-size:16px;line-height:1.5;font-weight:650;letter-spacing:0}
+.app.pg-study-active #pg-dialog .pg-track{height:5px!important;background:var(--study-line);border-radius:6px;margin:6px 0 0}
+.app.pg-study-active #pg-dialog #pg-progress{background:var(--study-accent);border-radius:inherit}
+#pg-body :is(.wr-card,.bt-card,.wr-history,.bt-process,.reading-text,.pg-catalog-rows .pg-list-row){box-shadow:var(--study-shadow)}
+#pg-body :is(input,textarea,select):focus{border-color:var(--study-accent)}
+#pg-dialog:has(#pg-body:is([data-mode=translation],[data-mode=word-recall])){background:var(--study-paper);color:var(--study-ink)}
+#pg-dialog:has(#pg-body:is([data-mode=translation],[data-mode=word-recall]))>header{top:0;z-index:4;background:inherit;border:0;min-height:60px}
+#pg-body:is([data-mode=translation],[data-mode=word-recall]){
+ display:flex;flex-direction:column;gap:14px;padding:8px 0 max(32px,env(safe-area-inset-bottom));overflow-wrap:anywhere;
+ max-width:680px;margin:auto;font-size:16px;line-height:1.6;color:var(--study-ink)
+}
+#pg-body:is([data-mode=translation],[data-mode=word-recall]) :is(p,h2,summary){margin:0}
+#pg-body:is([data-mode=translation],[data-mode=word-recall]) :is(input,select,button,textarea){font:inherit;box-sizing:border-box;min-width:0;color:inherit}
+#pg-body:is([data-mode=translation],[data-mode=word-recall]) :is(button,select){border:none;border-radius:15px;min-height:46px;padding:8px 14px;font-size:15px;font-weight:630;line-height:1.35;margin:0;cursor:pointer}
+#pg-body:is([data-mode=translation],[data-mode=word-recall]) :is(button,select,textarea,input,summary):focus-visible{outline:3px solid var(--study-accent);outline-offset:2px}
+:is(#sa-translation,#sa-word-recall,#sa-dictation) .sa-primary{width:100%;min-height:46px;margin-block:8px 0;font-weight:650;background:var(--study-tint);color:var(--study-accent);border-radius:14px}

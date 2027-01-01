@@ -17,7 +17,7 @@
   return el;
  };
 
- function mount({read,save,word,refresh}){
+ function mount({read,storeFavorites,word,refresh}){
   const dialog=document.getElementById('lookup-dialog');
   const title=document.getElementById('lookup-title');
   const body=document.getElementById('lookup-body');
@@ -34,25 +34,39 @@
    const existing=local(item.term);
    return existing?read().savedWords.includes(existing.word):collection().some(row=>D.key(row.term)===D.key(item.term));
   }
-  function toggle(item){
+  let saving=false,bookmarkButton,bookmarkItem;
+  const notice=create('p',null,'lookup-alert');
+  notice.setAttribute('role','alert');
+  async function toggle(item){
+   if(saving)return;
+   saving=true;
+   notice.remove();
    const existing=local(item.term),present=isSaved(item);
    const rows=collection().filter(row=>D.key(row.term)!==D.key(item.term));
+   let ids=read().savedWords;
    if(existing){
-    const ids=read().savedWords,wordId=existing.word;
-    read().savedWords=present?ids.filter(id=>id!==wordId):[...ids,wordId];
+    const wordId=existing.word;
+    ids=present?ids.filter(id=>id!==wordId):[...ids,wordId];
    }
    if(!present&&(!existing||item.excerpt)){
     rows.push({term:item.term,excerpt:item.excerpt||'',at:new Date().toISOString()});
    }
-   read().savedLookups=D.saved(rows);
-   save();
+   try{
+    await storeFavorites(ids,D.saved(rows));
+   }catch(error){
+    notice.textContent=error.code==='STALE'?'另一页面已更新收藏，请刷新后重试。':'收藏更改未保存，请检查设备空间后重试。';
+    (dialog.open?dialog:lessonActive()?lesson:document.querySelector('#detail[open]')||document.body).append(notice);
+    return;
+   }finally{saving=false;}
    refresh();
    if(current)updateFavorite(favorite,current);
    if(pending)updateFavorite(quickSave,pending);
+   if(bookmarkButton)updateFavorite(bookmarkButton,bookmarkItem);
   }
   function updateFavorite(control,item){
    const saved=isSaved(item);
    control.textContent=saved?'已收藏':'收藏';
+   control.title=saved?'取消收藏':'收藏';
    control.setAttribute('aria-pressed',String(saved));
   }
 
@@ -77,29 +91,57 @@
   function lookupGroups(groups,item){
    if(!groups.length)return;
    const section=create('section',null,'lookup-dictionary');
-   section.append(create('h3','专业词典义项'),create('p','Princeton WordNet · Chinese Open Wordnet','lookup-muted'));
-   for(const group of groups){
-    if(group.word!==D.key(item.term)){
-     const lemma=create('h4',group.word,'lookup-lemma');
-     lemma.lang='en';
-     section.append(lemma);
+   const tabs=create('div',null,'lookup-filter'),content=create('div');
+   tabs.setAttribute('role','group');
+   tabs.setAttribute('aria-label','按词性查看释义');
+   const kinds=Object.keys(posLabels).filter(pos=>groups.some(group=>group.senses.some(s=>s.pos===pos)));
+   function select(value){
+    content.replaceChildren();
+    const playback=window.WordWorldPronunciation;
+    const currentVoice=body.querySelector('.ww-pronunciation');
+    if(currentVoice?.querySelector('.ww-voice-role')){
+     playback.stop();
+     currentVoice.replaceWith(playback.controls({word:item.term,pos:({a:'adj',r:'adv'})[value]||value}));
     }
-    for(const [pos,label] of Object.entries(posLabels)){
-     const senses=group.senses.filter(sense=>sense.pos===pos);
-     if(!senses.length)continue;
-     const list=create('ol',null,'lookup-senses');
-     list.append(...senses.slice(0,3).map(senseItem));
-     section.append(create('h4',label,'lookup-pos'),list);
-     if(senses.length>3){
-      const more=create('details',null,'lookup-more');
-      const remaining=create('ol',null,'lookup-senses');
-      remaining.start=4;
-      remaining.append(...senses.slice(3).map(senseItem));
-      more.append(create('summary','查看其余 '+(senses.length-3)+' 个义项'),remaining);
-      section.append(more);
+    for(const tab of tabs.children)tab.setAttribute('aria-pressed',String(tab.dataset.pos===value));
+    for(const group of groups){
+     const visible=group.senses.filter(sense=>!value||sense.pos===value);
+     if(!visible.length)continue;
+     if(group.word!==D.key(item.term)){
+      const lemma=create('h4',group.word,'lookup-lemma');
+      lemma.lang='en';
+      content.append(lemma);
+      if(!playback.recording(item.term)&&playback.recording(group.word)){
+       content.append(playback.controls({word:group.word,pos:({a:'adj',r:'adv'})[value]||value}));
+      }
+     }
+     for(const pos of kinds){
+      const senses=visible.filter(sense=>sense.pos===pos);
+      if(!senses.length)continue;
+      const list=create('ol',null,'lookup-senses');
+      list.append(...senses.slice(0,3).map(senseItem));
+      content.append(create('h4',posLabels[pos]+' · '+senses.length,'lookup-pos'),list);
+      if(senses.length>3){
+       const more=create('details',null,'lookup-more');
+       const remaining=create('ol',null,'lookup-senses');
+       remaining.start=4;
+       remaining.append(...senses.slice(3).map(senseItem));
+       more.append(create('summary','查看其余 '+(senses.length-3)+' 个义项'),remaining);
+       content.append(more);
+      }
      }
     }
    }
+   if(kinds.length>1){
+    for(const pos of ['',...kinds]){
+     const tab=button(posLabels[pos]||'全部',()=>select(pos),'lookup-tab');
+     tab.dataset.pos=pos;
+     tabs.append(tab);
+    }
+    section.append(tabs);
+   }
+   select('');
+   section.append(content,create('p','Princeton WordNet · Chinese Open Wordnet','lookup-muted lookup-source'));
    body.append(section);
   }
 
@@ -122,13 +164,24 @@
    body.replaceChildren();
    const audio=window.WordWorldPronunciation.controls({word:item.term});
    if(audio)body.append(audio);
+   const existing=local(item.term);
+   if(existing){
+    const brief=create('div',null,'lookup-brief');
+    brief.append(create('small','词库简释'),create('p',existing.meaning));
+    body.append(brief);
+   }
    if(item.excerpt){
     const excerpt=create('p',item.excerpt,'lookup-context');
     excerpt.lang='en';
+    const source=item.excerpt.toLowerCase(),target=item.term.toLowerCase(),at=source.indexOf(target);
+    if(at>=0&&at===source.lastIndexOf(target)&&!/[a-z]/.test(source[at-1]||'')&&!/[a-z]/.test(source[at+target.length]||'')){
+     const cue={before:item.excerpt.slice(0,at),target:item.excerpt.slice(at,at+target.length),after:item.excerpt.slice(at+target.length)};
+     WordWorldReading.excerpt(excerpt,cue);
+     const note=WordWorldReading.phraseNote(target,cue);
+     if(note)body.append(note);
+    }
     body.append(excerpt);
    }
-   const existing=local(item.term);
-   if(existing)body.append(create('h3','词库简释'),create('p',existing.meaning));
    lookupGroups(groups,item);
    if(!existing&&!groups.length){
     body.append(create('p','词典暂未收录这个词或短语。','lookup-muted'));
@@ -153,6 +206,7 @@
    if(dialog.open)return;
    window.WordWorldPronunciation.stop();
    current=null;
+   notice.remove();
   });
 
   function surrounding(range,target){
@@ -206,10 +260,12 @@
   const quickOpen=button('查词义',()=>{if(pending)open(pending);},'lookup-primary');
   const quickSave=button('收藏',()=>{if(pending)toggle(pending);},'lookup-secondary');
   toolbar.append(quickOpen,quickSave);
+  notice.onclick=()=>notice.remove();
   toolbar.addEventListener('pointerdown',event=>{event.preventDefault();});
   new MutationObserver(()=>{
    toolbar.hidden=true;
    pending=null;
+   notice.remove();
    if(lessonActive()&&dialog.open)dialog.close();
    schedule();
   }).observe(lesson,{attributes:true,attributeFilter:['hidden']});
@@ -235,7 +291,14 @@
     container.append(row);
    }
   }
-  return {open,extras,showSaved};
+  function bookmark(control,item){
+   if(bookmarkItem?.term!==item.term)notice.remove();
+   bookmarkButton=control;
+   bookmarkItem=item;
+   updateFavorite(control,item);
+   control.onclick=()=>toggle(item);
+  }
+  return {open,extras,showSaved,bookmark};
  }
  window.WordWorldLookupUI={mount};
 })();

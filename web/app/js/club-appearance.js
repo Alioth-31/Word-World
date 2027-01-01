@@ -104,6 +104,9 @@
       for (const button of presetButtons) button.setAttribute('aria-pressed',String(button.dataset.fcKit === palette.id));
       $('fc-team-photo-label').textContent = draft.logo ? '更换图片' : '选择图片';
       remove.hidden = !draft.logo;
+      for (const pair of paletteBar.children) {
+        pair.setAttribute('aria-pressed',String(pair.dataset.primary === draft.primary && pair.dataset.secondary === draft.secondary));
+      }
     }
 
     function fill() {
@@ -114,13 +117,22 @@
       preview();
     }
 
+    const body = dialog.querySelector('.club-appearance-body');
+    const compact = dialog.querySelector('.club-draft');
+    const observer = new IntersectionObserver(([entry]) => {
+      compact.hidden = !dialog.open || entry.intersectionRatio > .35;
+    }, {root:body, threshold:.35});
+    observer.observe(dialog.querySelector('.club-preview'));
+
     function open(event) {
       if (dialog.open) return;
       opener = event.currentTarget;
       draft = {...read().appearance};
       clearImport();
       fill();
+      compact.hidden = true;
       dialog.showModal();
+      body.scrollTop = 0;
       $('fc-appearance-title').focus({preventScroll:true});
     }
 
@@ -132,15 +144,53 @@
       draft = null;
       if (opener?.getClientRects().length) opener.focus({preventScroll:true});
     });
-    for (const button of presetButtons) button.onclick = () => {
-      const state = read(), old = state.kit;
-      if (setKit(state,button.dataset.fcKit) && !save()) {
-        state.kit = old;
+    let saving = false;
+    dialog.addEventListener('cancel',event => { if (saving) event.preventDefault(); });
+
+    async function persist(patch) {
+      const state = read(), old = {kit:state.kit, appearance:state.appearance};
+      Object.assign(state,patch);
+      saving = dialog.inert = true;
+      try {
+        if (!await save()) throw new Error('Unwritten club preferences');
+        status.textContent = '';
+        render();
+        return true;
+      } catch {
+        Object.assign(state,old);
         status.textContent = '未能保存球队外观，请重试。';
+        return false;
+      } finally {
+        saving = dialog.inert = false;
       }
-      render();
-      fill();
+    }
+
+    for (const button of presetButtons) button.onclick = async () => {
+      const next = {kit:read().kit};
+      if (saving || !setKit(next,button.dataset.fcKit)) return;
+      if (await persist(next)) fill();
     };
+    const pairs = [['松绿','#126752','#d7eddc'],['海蓝','#184a83','#b8e2ff'],['酒红','#892a48','#ffd7ac'],['炭黑','#242a33','#ffc43d']];
+    const paletteBar = document.createElement('div');
+    paletteBar.className = 'club-palettes';
+    paletteBar.setAttribute('role','group');
+    paletteBar.setAttribute('aria-label','推荐配色');
+    for (const [label,a,b] of pairs) {
+      const option = document.createElement('button');
+      option.type = 'button';
+      option.setAttribute('aria-label',label+'配色');
+      option.style.setProperty('--primary',a);
+      option.style.setProperty('--secondary',b);
+      option.dataset.primary = a;
+      option.dataset.secondary = b;
+      option.onclick = () => {
+        draft.primary = a;
+        draft.secondary = b;
+        fill();
+      };
+      paletteBar.append(option);
+    }
+    form.querySelector('.club-color-edit').before(paletteBar);
     function updateName(event) {
       if (event.isComposing) return;
       const letters = [...name.value];
@@ -177,17 +227,10 @@
     }
     remove.onclick = () => { clearImport(); draft.logo = ''; preview(); };
     $('fc-team-reset').onclick = () => { clearImport(); draft = normalize(); fill(); };
-    form.onsubmit = event => {
+    form.onsubmit = async event => {
       event.preventDefault();
-      const state = read(), old = state.appearance;
-      state.appearance = normalize(draft);
-      if (!save()) {
-        state.appearance = old;
-        status.textContent = '未能保存球队外观，请重试。';
-        return;
-      }
-      render();
-      dialog.close();
+      if (saving || submit.disabled) return;
+      if (await persist({appearance:normalize(draft)})) dialog.close();
     };
     return {render};
   }

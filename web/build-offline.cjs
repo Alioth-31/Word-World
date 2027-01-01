@@ -11,9 +11,18 @@ function expand(file,stack=[]){
   const type=t1||t2||t3,value=v1||v2||v3;
   if(type==='data'){
    if(value==='data/full-catalog')return data();
+   if(value==='data/recordings'){
+    const {buildRecordings}=require('./build-recordings.cjs');
+    const recordings=buildRecordings(path.join(root,value),path.join(root,'dist','recordings'));
+    return 'window.WordWorldRecordings='+JSON.stringify(recordings).replace(/</g,'\\u003c')+';';
+   }
    const globals={
     'data/original-vocabulary.json':'WordWorldOriginalVocabulary',
     'data/exam-word-sources.json':'WordWorldExamWordSources',
+    'data/back-translation-phrases.json':'WordWorldBackTranslationPhrases',
+    'data/back-translation-guides.json':'WordWorldTranslationGuides',
+    'data/exam-usage.json':'WordWorldExamUsage',
+    'data/reading-phrases.json':'WordWorldReadingPhrases',
     'data/exam-papers.json':'WordWorldExamPapers',
     'data/word-lookup.json':'WordWorldLookupData',
     'data/study-word-bands.json':'WordWorldStudyWordBands'

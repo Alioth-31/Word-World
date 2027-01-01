@@ -1,39 +1,32 @@
-.app-update-reminder {
-  position: fixed;
-  z-index: 30;
-  top: max(8px, env(safe-area-inset-top));
-  right: max(8px, env(safe-area-inset-right));
-  max-width: calc(100% - 16px);
-  display: flex;
-  background: #214b39;
-  color: white;
-  border-radius: 10px;
-  box-shadow: 0 5px 20px #14272233;
+.app-update-reminder{
+ position:fixed;z-index:30;top:max(10px,env(safe-area-inset-top));inset-inline:14px;
+ max-width:450px;display:flex;align-items:center;margin-inline:auto;
+ padding:6px 8px 6px 12px;gap:8px;border-radius:20px;
+ background:white;color:var(--study-ink);box-shadow:0 12px 40px #10235429
 }
-.app-update-reminder[hidden], body:has(dialog[open]) .app-update-reminder { display: none; }
-.app-update-reminder button { padding: 10px 13px; border: 0; min-height: 44px; background: none; color: inherit; font: inherit; }
-.app-update-reminder button + button { border-left: 1px solid #ffffff48; font-size: .85em; }
-.app-update-dialog {
-  box-sizing: border-box;
-  width: min(460px, calc(100% - 28px));
-  max-height: calc(100dvh - 28px);
-  padding: 18px 20px 22px;
-  border: 1px solid #d7dfd7;
-  border-radius: 14px;
-  background: #f8f8f3;
-  color: #142722;
-  line-height: 1.6;
-  overflow-wrap: anywhere;
-}
-.app-update-dialog::backdrop { background: #14272265; }
-.app-update-dialog header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.app-update-dialog h2 { font-size: 1.2rem; margin: 0; }
-.app-update-dialog button, .app-update-actions a { min-height: 44px; padding: 8px 12px; border: 0; background: none; color: inherit; font: inherit; }
-#app-update-close { min-width: 44px; font-size: 1.4rem; }
-#app-update-notes { white-space: pre-wrap; max-height: 30dvh; overflow: auto; margin-bottom: 0; font-size: .9em; }
-#app-update-progress { width: 100%; accent-color: #276a49; }
-.app-update-actions { display: flex; flex-wrap: wrap; gap: 4px 8px; margin-top: 12px; }
-#app-update-action { border-radius: 6px; background: #214b39; color: white; }
+.app-update-reminder[hidden],.app-update-reminder button[hidden],
+body:has(dialog[open],#wl-shell:not([hidden]),#pg-dialog:not([hidden]),#pg-extra:not([hidden])) .app-update-reminder{display:none}
+.app-update-reminder button{padding:6px 4px;border:0;min-height:44px;background:none;color:inherit;font:600 14px/1.4 system-ui}
+#app-update-details{flex:1;text-align:left}
+#app-update-remind-later{padding:0 14px;background:var(--study-tint);border-radius:15px}
+#app-update-dialog #app-update-status{font-size:21px;font-weight:730;line-height:1.38;letter-spacing:-.02em;margin:16px 0 6px;overflow-wrap:anywhere}
+#app-update-dialog header small{display:block;font-size:13px;color:var(--study-mute);margin-top:2px}
+#app-update-dialog header h2{font-size:17px}
+#app-update-size{margin:0 0 12px;color:var(--study-mute);font-size:14px}
+#app-update-notes-panel{border:0;background:white;border-radius:18px;padding:0 14px;margin:14px 0}
+#app-update-notes-panel summary{font-weight:650;line-height:1.5;min-height:46px;padding:12px 0;cursor:pointer}
+#app-update-notes{white-space:pre-wrap;overflow-wrap:anywhere;overflow-y:auto;max-height:31dvh;line-height:1.6;color:var(--study-mute);padding:0 0 12px;margin:0;font-size:15px}
+#app-update-progress{width:100%;height:10px;border:0;overflow:hidden;display:block;border-radius:6px;margin:16px 0 8px;accent-color:var(--study-accent)}
+#app-update-progress::-webkit-progress-bar{background:var(--study-line)}
+#app-update-progress::-webkit-progress-value{background:var(--study-accent);border-radius:6px}
+#app-update-bytes{font-size:14px;color:var(--study-mute);font-variant-numeric:tabular-nums}
+.app-update-actions{display:flex;justify-content:stretch;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+.app-update-actions:not(:has(>:not([hidden]))){display:none}
+#app-update-dialog .app-update-actions>*{flex:1;min-height:50px}
+#app-update-dialog #app-update-action{background:var(--study-accent);color:white}
+#app-update-dialog #app-update-action:disabled{opacity:.6}
+#app-update-dialog #app-update-later{order:-1}
+#app-update-dialog #app-update-cancel{background:#fbe8e2;color:#8d3626}
 .app-update-indicator { position: relative; }
 .app-update-dot {
   display: inline-block;
@@ -46,6 +39,7 @@
 .sheet-launchers .app-update-dot {
   position: absolute;
   top: 7px;
-  right: 6px;
+  left: calc(50% + 8px);
+  margin: 0;
   box-shadow: 0 0 0 2px #fff;
 }

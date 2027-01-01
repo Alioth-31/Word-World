@@ -42,6 +42,7 @@
       pauseClock(true);
       clock = undefined;
       body.replaceChildren();
+      body.dataset.page = step ? 'session' : 'intro';
       body.scrollTop = 0;
       header.textContent = step;
       progress.style.setProperty('--vs-progress', `${100 * fraction}%`);
@@ -51,15 +52,31 @@
     function intro() {
       clear();
       const state = data();
-      body.append(node('h2', '你认识多少英语词汇？', 'vs-title'),
-        node('p', '按 20 个词频段抽取词义题。8 道预检测用于选择起始难度，可直接跳过。请凭记忆作答。', 'vs-copy'));
+      const introCard = node('section', undefined, 'vs-intro-card');
+      introCard.append(node('p', '通用英语 · 20 个词频段', 'vs-kicker'),
+        node('h2', '你的词汇量', 'vs-title'), node('p', '先用 8 题找到起点，再按词义作答。', 'vs-copy'));
+      const bars = node('div', undefined, 'vs-art');
+      bars.setAttribute('aria-hidden', 'true');
+      for (let n = 0; n < 5; n++) bars.append(node('i'));
+      introCard.append(bars);
+      body.append(introCard);
       if (state.session) {
         body.append(button(`继续检测 · ${sessionLabel(state.session)}`, show, 'vs-primary'),
-          button('放弃未完成检测', () => {
-            state.session = null;
-            save();
-            refresh();
-            intro();
+          button('放弃未完成检测', event => {
+            const cancel = button('保留进度', () => {
+              intro();
+              body.querySelector('.vs-primary').focus();
+            }, 'vs-quiet');
+            const discard = button('确认放弃', () => {
+              state.session = null;
+              save();
+              refresh();
+              intro();
+            }, 'vs-discard');
+            const panel = node('div', undefined, 'vs-confirm');
+            panel.append(node('p', '放弃后，本次作答无法恢复。已完成的检测报告会保留。'), cancel, discard);
+            event.currentTarget.replaceWith(panel);
+            cancel.focus();
           }, 'vs-quiet'));
       } else {
         for (const [mode, title] of [['quick', '快速检测'], ['full', '深入检测']]) {
@@ -86,7 +103,7 @@
         }
         body.append(history);
       }
-      body.append(node('p', '正式题每题倒计时 15 秒，归零后可继续作答。报告会显示首答用时。', 'vs-note'),
+      body.append(node('p', '预检测可以跳过。正式题每题计时 15 秒，超时后仍可作答。请凭记忆选择，报告会显示首答用时。', 'vs-note'),
         node('p', '词频分层源自 Paul Nation 的 BNC/COCA 词族表（CC BY-SA 4.0）。', 'vs-note'));
     }
 
@@ -112,6 +129,7 @@
       }
       if (clock.label.textContent !== label) clock.label.textContent = label;
       clock.element.classList.toggle('vs-overtime', overtime);
+      clock.element.classList.toggle('vs-urgent', !overtime && remaining <= 5000);
       clock.element.style.setProperty('--vs-clock-fill', `${Math.max(0, remaining) * 100 / V.RESPONSE_LIMIT_MS}%`);
       if (ms - clock.saved >= 5000 && saveElapsed(ms)) save();
     }
@@ -147,7 +165,10 @@
           node('p', `估计范围 ${interval(live.range)}`, 'vs-range'));
         meta.append(estimate);
       } else {
-        meta.append(node('p', '收集作答样本', 'vs-metric-label'));
+        const sampling = node('div', undefined, 'vs-sampling');
+        sampling.append(node('p', '收集作答样本', 'vs-metric-label'),
+          node('strong', '已答 ' + session.answers.length + ' 题'));
+        meta.append(sampling);
       }
       if (session.cursor < session.answers.length) {
         meta.append(node('p', '修改作答', 'vs-reviewing'));
@@ -172,6 +193,7 @@
       const section = node('section', undefined, 'vs-prompt');
       const title = node('h2', word, 'vs-word');
       title.lang = 'en';
+      if (word.length > 11) title.classList.add('vs-long');
       title.tabIndex = -1;
       section.append(node('p', label, 'vs-kicker'), title);
       if (pos) section.append(node('p', pos, 'vs-pos'));
@@ -199,6 +221,12 @@
 
     function showPlacement(session, question) {
       clear(`预检测 ${question.index}/${question.max}`, (question.index - 1) / question.max);
+      const steps = node('div', undefined, 'vs-steps');
+      steps.setAttribute('aria-hidden', 'true');
+      for (let i = 0; i < question.max; i++) {
+        steps.append(node('i', undefined, i < question.index - 1 ? 'done' : i === question.index - 1 ? 'current' : ''));
+      }
+      body.append(steps);
       prompt(question.word, '你认识这个词吗？');
       const choices = node('div', undefined, 'vs-options');
       for (const [choice, label] of [['known', '认识'], ['unknown', '不认识'], ['unsure', '不确定']]) {
@@ -311,6 +339,7 @@
 
     function result(record) {
       clear();
+      body.dataset.page = 'result';
       const adaptive = V.isAdaptiveReport(record.version);
       const modelRange = adaptive || record.version === V.PREVIEW_VERSION;
       const overview = node('section', undefined, 'vs-result-overview');
@@ -344,7 +373,7 @@
           metrics.append(metric);
         }
         section.append(node('h3', '作答用时'), metrics);
-        body.append(section);
+        body.insertBefore(section, body.querySelector('.vs-exams'));
       }
       const chart = node('section', undefined, 'vs-chart');
       chart.append(node('h3', '词频层级作答'));
@@ -355,7 +384,7 @@
         row.append(node('span', `${section.lo}–${section.hi}K`), bar, node('b', section.n ? `${section.correct}/${section.n}` : '—'));
         chart.append(row);
       }
-      body.append(chart);
+      body.insertBefore(chart, body.querySelector('.vs-exams'));
       const [basic] = record.sections;
       body.append(node('h3', '学习建议', 'vs-section-title'),
         node('p', !basic.n ? '可以用本次词频层级作答回顾需要巩固的义项。' :
@@ -373,13 +402,20 @@
           list.append(row);
         }
         details.append(node('summary', '查看答案'), list);
-        body.append(details);
+        body.insertBefore(details, body.querySelector('.vs-exams'));
       }
       body.append(button('返回检测记录', intro, 'vs-primary'));
     }
 
     entry.onclick = () => { intro(); dialog.showModal(); };
-    $('vocab-size-close').onclick = () => dialog.close();
+    function back() {
+      const keep = body.querySelector('.vs-confirm .vs-quiet');
+      if (keep) keep.click();
+      else if (body.dataset.page === 'result') intro();
+      else dialog.close();
+    }
+    $('vocab-size-close').onclick = back;
+    dialog.addEventListener('cancel', event => { event.preventDefault(); back(); });
     dialog.addEventListener('close', () => {
       pauseClock(true);
       clock = undefined;

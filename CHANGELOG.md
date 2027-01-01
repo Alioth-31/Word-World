@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.10.0
+
+- Navigate Today, Library and Profile with a shared layout. Resume a study group or revisit a day’s words from the calendar. Android back gestures follow the current screen and open dialogs.
+- Recall an English word or phrase from its Chinese meaning. Compare uses across exam sentences with 574 notes on 142 words and phrases.
+- Listen to bundled human recordings, slow them down, record a short take for comparison and practice dictation. Opening the sentence during dictation counts as a hint.
+- Practice gap filling with studied words. Check spelling differences, retry difficult sentences and switch contexts after independent recall. View hints, corrections and delayed results separately.
+- Translate and reconstruct 60 short reading excerpts, 140 exam translation prompts or sentences linked to studied words. Compare drafts with the original and revisit expressions from your notes.
+- Keep your reading position, look up and save words, and retry missed questions without replacing the original score. The vocabulary test shows a countdown and response times.
+- Explore learning trends, choose a check-in poster and customize the club. Set a daily reminder, send a test notification and follow Android update downloads after closing the panel.
+
 ## 0.9.0
 
 - Resume a study group from Today. Your place and scores are saved together, and the summary reports immediate corrections separately from delayed recall.

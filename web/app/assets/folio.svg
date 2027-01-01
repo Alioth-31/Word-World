@@ -1,0 +1,60 @@
+<svg class="folio" viewBox="0 0 270 236" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+ <defs>
+  <linearGradient id="folio-board" x1=".15" y1=".8" x2=".9" y2=".15">
+   <stop stop-color="#102eac"/><stop offset=".44" stop-color="#2044cc"/><stop offset=".57" stop-color="#102989"/><stop offset="1" stop-color="#3a60ef"/>
+  </linearGradient>
+  <linearGradient id="folio-edge" x1="0" y1=".2" x2="1" y2=".1">
+   <stop stop-color="#e8edff"/><stop offset=".42" stop-color="#bbccff"/><stop offset=".50" stop-color="#829eee"/><stop offset=".58" stop-color="#c1d2ff"/><stop offset="1" stop-color="#f2f6ff"/>
+  </linearGradient>
+  <linearGradient id="folio-left" x1="0" y1=".6" x2=".9" y2=".3">
+   <stop stop-color="#edf3ff"/><stop offset=".47" stop-color="#fff"/><stop offset=".86" stop-color="#e2e9ff"/><stop offset="1" stop-color="#b3c6ff"/>
+  </linearGradient>
+  <linearGradient id="folio-right" x1=".15" y1=".75" x2=".92" y2=".47">
+   <stop stop-color="#bfcdff"/><stop offset=".24" stop-color="#eaf0ff"/><stop offset=".77" stop-color="white"/><stop offset="1" stop-color="#edf5ff"/>
+  </linearGradient>
+  <linearGradient id="folio-leaf" x1=".14" y1=".16" x2=".82" y2=".9">
+   <stop stop-color="#fff"/><stop offset=".49" stop-color="#f6f9ff"/><stop offset=".82" stop-color="#ccdbff"/><stop offset="1" stop-color="#a6baff"/>
+  </linearGradient>
+  <linearGradient id="folio-silk" x1=".36" y1="0" x2=".7" y2="1">
+   <stop stop-color="#e67516"/><stop offset=".22" stop-color="#ffbc3c"/><stop offset=".55" stop-color="#ffdc74"/><stop offset="1" stop-color="#ffa327"/>
+  </linearGradient>
+  <radialGradient id="folio-shadow"><stop stop-color="#151e91" stop-opacity=".48"/><stop offset="1" stop-color="#2f33c0" stop-opacity="0"/></radialGradient>
+  <path id="folio-pages" d="M56 164Q104 152 153 190Q179 143 238 125"/>
+  <path id="folio-star" d="M0-11C1.3-3.4 2.3-1.4 9 0C2.2 1.3 1.1 3.4 0 11C-1.2 3.4-2.3 1.3-9 0C-2.3-1.4-1.3-3.4 0-11Z"/>
+ </defs>
+ <ellipse cx="144" cy="198" rx="115" ry="29" fill="url(#folio-shadow)" transform="rotate(-9 144 198)"/>
+ <g class="folio-volume" stroke-linejoin="round">
+  <!-- A hard cover, layered page edges and a ribbon emerging from the binding. -->
+  <path d="M17 83Q70 69 114 103Q146 55 205 42L249 141Q250 145 245 147Q193 161 164 205Q154 218 142 208Q106 178 55 188Q50 189 48 184L14 89Q13 84 17 83Z" fill="#142b99"/>
+  <path d="M17 80Q70 66 114 100Q146 52 205 39L249 138Q250 142 245 144Q193 158 164 202Q154 214 142 205Q106 175 55 185Q50 186 48 181L14 86Q13 81 17 80Z" fill="url(#folio-board)" stroke="#89aaff" stroke-width="2"/>
+  <path d="M23 76L54 180Q104 170 149 202L157 201Q189 155 242 139L238 125L197 31L114 92L23 71Z" fill="url(#folio-edge)"/>
+  <g fill="none" stroke="#849aeb" opacity=".58" stroke-width="1.15">
+   <use href="#folio-pages" y="5"/><use href="#folio-pages" y="9"/><use href="#folio-pages" y="12"/>
+  </g>
+  <path d="M76 161Q85 176 82 213L93 204L102 212Q103 182 95 162Z" fill="#c06713"/>
+  <path d="M75 160Q84 177 81 213L92 203L101 211Q102 183 94 160Z" fill="url(#folio-silk)"/>
+  <path d="M21 77Q68 65 114 92Q140 52 202 36L239 130Q182 145 153 196Q100 160 55 171Z" fill="#e3eaff" stroke="#fff"/>
+  <path d="M23 71Q70 59 114 92L153 190Q104 152 56 164Z" fill="url(#folio-left)" stroke="#fff"/>
+  <path d="M114 92Q139 41 197 31L238 125Q179 143 153 190Z" fill="url(#folio-right)" stroke="#fff"/>
+  <g stroke="#acbdf2" stroke-width="3.1" stroke-linecap="round" fill="none" opacity=".65">
+   <path d="M48 96Q76 94 104 110M52 107Q81 104 109 121M57 118Q85 116 113 132M62 130Q81 129 99 135"/>
+   <path d="M151 94Q167 76 192 67M155 105Q171 87 196 78M159 116Q175 98 200 89M164 127Q175 114 190 107"/>
+  </g>
+  <path d="M114 92Q130 68 170 49L213 128Q183 144 153 190Z" fill="#829be5" opacity=".2"/>
+  <g class="folio-turn">
+   <path d="M114 92Q119 53 157 16Q176 56 199 109Q162 146 153 190Z" fill="url(#folio-leaf)" stroke="#fff" stroke-width="1.5"/>
+   <path d="M114 92Q111 60 137 13Q151 59 175 109Q154 153 153 190Z" fill="url(#folio-leaf)" stroke="#fff" stroke-width="1.5"/>
+  </g>
+  <path d="M114 92Q74 42 39 52L73 143Q110 134 153 190Z" fill="#f4f8ff" stroke="#fff"/>
+  <path d="M114 92Q83 58 33 60L67 151Q116 149 153 190Z" fill="url(#folio-left)" stroke="white"/>
+  <g stroke="#a0b6ee" stroke-width="3.3" stroke-linecap="round" fill="none" opacity=".65">
+   <path d="M63 88Q84 92 106 108M67 99Q88 103 111 119M72 110Q92 114 114 130M76 121Q88 123 101 131"/>
+  </g>
+ </g>
+ <g fill="white">
+  <use class="folio-glint" href="#folio-star" x="63" y="24"/>
+  <use href="#folio-star" transform="translate(240 59) scale(.67)"/>
+  <use class="folio-glint" href="#folio-star" transform="translate(213 187) scale(1.25)" fill="#ffe299"/>
+  <circle cx="36" cy="41" r="2" opacity=".8"/><circle cx="234" cy="173" r="2.7"/><circle cx="90" cy="36" r="2.2" fill="#ffe199"/>
+ </g>
+</svg>

@@ -25,6 +25,24 @@ function applyVersion(source, version, code, appId) {
   return source;
 }
 
+function prepareAndroidNavigation(main, appId) {
+  const java = path.join(main, 'java', ...appId.split('.'));
+  const activity = path.join(java, 'MainActivity.java');
+  const source = fs.readFileSync(activity, 'utf8');
+  const register = 'registerPlugin(WordWorldNavigation.class);';
+  if (!source.includes(register)) {
+    const anchor = /^([ \t]*)super\.onCreate\(savedInstanceState\);/m;
+    if (!anchor.test(source)) throw new Error('Register WordWorldNavigation in MainActivity');
+    fs.writeFileSync(activity, source.replace(anchor, (line, indent) => indent + register + '\n' + line));
+  }
+  fs.copyFileSync(path.join(__dirname, 'android-navigation', 'WordWorldNavigation.java'), path.join(java, 'WordWorldNavigation.java'));
+  const manifest = path.join(main, 'AndroidManifest.xml');
+  const xml = fs.readFileSync(manifest, 'utf8');
+  if (!xml.includes('android:enableOnBackInvokedCallback')) {
+    fs.writeFileSync(manifest, xml.replace('<application', '<application\n        android:enableOnBackInvokedCallback="true"'));
+  }
+}
+
 function main() {
   const file = path.join(root, 'android/app/build.gradle');
   fs.writeFileSync(file, applyVersion(fs.readFileSync(file, 'utf8'), pkg.version, pkg.androidVersionCode, cap.appId));
@@ -32,6 +50,7 @@ function main() {
   prepareAndroidUpdater(mainSource, cap.appId);
   prepareAndroidSpeech(mainSource, cap.appId);
   prepareAndroidReminders(mainSource, cap.appId);
+  prepareAndroidNavigation(mainSource, cap.appId);
   const notices = path.join(root, 'web/dist/notices');
   fs.mkdirSync(notices, { recursive: true });
   for (const [source, name] of [
@@ -46,5 +65,5 @@ function main() {
   ]) fs.copyFileSync(path.join(root, source), path.join(notices, name));
   console.log('Android version:', pkg.version, pkg.androidVersionCode);
 }
-module.exports = { applyVersion };
+module.exports = { applyVersion, prepareAndroidNavigation };
 if (require.main === module) main();

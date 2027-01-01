@@ -1,0 +1,17 @@
+<dialog id="voice-compare" class="system-sheet" aria-labelledby="voice-title">
+ <header>
+  <h2 id="voice-title">跟读对照</h2>
+  <button type="button" class="system-close" aria-label="关闭跟读">×</button>
+ </header>
+ <section class="voice-model">
+  <div class="voice-name"><strong id="voice-word" lang="en"></strong><span id="voice-role"></span></div>
+  <div id="voice-original"></div>
+  <div id="voice-own"></div>
+ </section>
+ <p id="voice-status" role="status"></p>
+ <div class="voice-actions">
+  <button type="button" id="voice-pair" hidden>连续对比</button>
+  <button type="button" id="voice-record" class="system-primary">开始录音</button>
+ </div>
+ <p class="voice-privacy">录音最多 8 秒，仅供自己回听。关闭或离开页面后清除。</p>
+</dialog>

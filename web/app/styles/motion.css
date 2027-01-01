@@ -1,0 +1,22 @@
+/* Small entrances carry no state and never delay input. */
+@keyframes plot-rise{from{transform:scaleY(0)}}
+@keyframes plot-fill{from{transform:scaleX(0)}}
+@keyframes rise-in{from{opacity:.62;transform:translateY(9px)}}
+@keyframes pane-in{from{opacity:0;transform:translateX(12px)}}
+@media(prefers-reduced-motion:no-preference){
+ #navigation-sheet #sheet-content>.view:not([hidden]){animation:pane-in .22s var(--study-ease)!important}
+ #library-results:not([hidden]),#library-home:not([hidden]),#my-overview:not([hidden]),#my-subpage:not([hidden]),
+ #pg-body :is(.reading-panel,.bt-card,.wr-card),dialog[open]:not(#navigation-sheet){
+  animation:rise-in .24s var(--study-ease)
+ }
+ #pg-extra:not([hidden]) .practice-art{animation:rise-in .28s var(--study-ease)}
+ #pg-body .reading-text,#library-results .word-list{animation:rise-in .24s var(--study-ease)}
+ .app :is(.ww-library-category,.ww-destination,.practice-hub button,.pg-button,.ww-library-book button,.ww-hub-stats button){
+  transition:transform .15s var(--study-ease),background-color .18s
+ }
+ .app :is(.ww-library-category,.ww-destination,.practice-hub button,.pg-button,.ww-hub-stats button):active:not(:disabled){transform:scale(.982)}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+ dialog::backdrop{animation:none!important;transition:none!important}
+}

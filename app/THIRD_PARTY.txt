@@ -30,3 +30,10 @@ https://www.wgtn.ac.nz/lals/resources/paul-nations-resources/vocabulary-lists
 
 License URL: https://creativecommons.org/licenses/by-nc-sa/4.0/
 For full attribution and other dependencies see docs/DATA.md in the source repository.
+
+English pronunciation recordings
+Original filenames, contributors, license links and source IDs are listed in
+web/data/recordings/index.json and in the recording credits in Settings.
+Wikimedia Commons, Lingua Libre and Shtooka contributions retain their
+individual licenses. Clips may be trimmed, level-adjusted and converted to
+mono Ogg Opus. See web/data/recordings/README.md for collection credits.

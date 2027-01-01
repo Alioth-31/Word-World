@@ -29,13 +29,14 @@ const historicalPapers = new Map([
 ]);
 
 function sentenceWindows(text) {
- return Array.from(segmenter.segment(text),({segment,index})=>{
+ return Array.from(segmenter.segment(C.sentenceInput(text)),({segment,index})=>{
+  segment=text.slice(index,index+segment.length);
   const sentence=segment.trim();
   const start=index+segment.length-segment.trimStart().length;
   const count=[...sentence.matchAll(tokenPattern)].length;
   const usable=count>=7&&count<=64&&sentence.length<=480&&!sentence.includes('____')
    &&/[.!?]["'”’)]*$/.test(sentence);
-  return {start,end:start+sentence.length,score:usable?Math.max(2,16-Math.abs(count-21)):0};
+  return {start,end:start+sentence.length,short:count>=5&&count<7&&/^[A-Z]/.test(sentence)&&!sentence.includes(','),score:usable?Math.max(2,16-Math.abs(count-21)):0};
  });
 }
 
@@ -62,6 +63,9 @@ function buildIndex(papers,words) {
     const start=token.index,last=start+token[0].length;
     while(sentences[cursor]&&sentences[cursor].end<=start)cursor++;
     const sentence=sentences[cursor];
+    // In the Yellowstone passage this is a surname, even though the
+    // sentence splitter starts a fresh excerpt after the middle initial.
+    if(token[0]==='Grant'&&/\bUlysses S\.\s+$/.test(part.text.slice(0,start)))continue;
     const exact=matcher.exact(token[0]);
     const inferred=exact?null:matcher.inferred(token[0]);
     if(exact||inferred)add(exact||inferred,last,!!inferred);
@@ -83,6 +87,8 @@ function buildIndex(papers,words) {
        return true;
       });
       if(!matched)continue;
+      // In "from one point to the next", "to" introduces the destination.
+      if(phrase.word==='point to'&&head==='point'&&/\bfrom\s+(?:one|a|this|that|the)\s+$/i.test(part.text.slice(0,start)))continue;
       const final=following.at(-1);
       add(phrase.word,final.index+final[0].length,inflected);
      }
@@ -98,9 +104,13 @@ function buildIndex(papers,words) {
      const complete=sentence?.score&&start>=sentence.start&&end<=sentence.end;
      const [from,to]=complete?[sentence.start,sentence.end]:contextBounds(part.text,sentence,start,end);
      const ref=[year,partIndex,Math.min(from,start),Math.max(to,end),start,end];
-     if(complete){
-      const previous=match.examples.get(document),value=rank+sentence.score;
-      if(!previous||value>previous.rank)match.examples.set(document,{rank:value,ref});
+     if(complete||(sentence?.short&&start>=sentence.start&&end<=sentence.end)){
+      const text=part.text.slice(from,to);
+      if(C.readableContext(part,text)&&!/^[a-z]/.test(text)&&!(start===from&&/^Text [1-5]\s/.test(text))){
+       const key=text.toLowerCase().replace(/\s+/g,' ');
+       const previous=match.examples.get(key),value=rank+(sentence.score||-120);
+       if(!previous||value>previous.rank)match.examples.set(key,{document,rank:value,ref});
+      }
      }
      if(!documents.has(document))documents.set(document,new Map());
      const pool=documents.get(document);
@@ -123,17 +133,25 @@ function buildIndex(papers,words) {
   }
  }
  const entries={};
- const stats={words:words.length,matched:matches.size,exact:0,inflectedOnly:0,englishI:0,contexts:0,second:0};
+ const stats={words:words.length,matched:matches.size,exact:0,inflectedOnly:0,englishI:0,contexts:0,second:0,excerpts:0};
  for(const word of words){
   const match=matches.get(word);
   if(!match)continue;
-  const examples=[...match.examples.values()].sort((a,b)=>b.rank-a.rank).slice(0,2).map(v=>v.ref);
+  // Prefer different passages before drawing another sentence from the same one.
+  const seen=new Set(),primary=[],extra=[],short=[];
+  for(const item of [...match.examples.values()].sort((a,b)=>b.rank-a.rank)){
+   if(item.rank<0){short.push(item.ref);continue;}
+   (seen.has(item.document)?extra:primary).push(item.ref);
+   seen.add(item.document);
+  }
+  const examples=primary.concat(extra,short).slice(0,6);
+  stats.excerpts+=examples.length;
   entries[word]=[match.best.ref,examples];
   if(match.exact)stats.exact++;
   else stats.inflectedOnly++;
   if(match.modern)stats.englishI++;
   if(examples.length)stats.contexts++;
-  if(examples.length===2)stats.second++;
+  if(examples.length>=2)stats.second++;
  }
  const vocabulary=Object.fromEntries([...documents].map(([key,terms])=>[
   key,Object.fromEntries([...terms].map(([word,{rank,lastBodySentence,bodySentences,...record}])=>[

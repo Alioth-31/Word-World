@@ -20,3 +20,37 @@ test('unexpected native template or invalid metadata fails closed', () => {
   assert.throws(() => applyVersion(source, '0.6.0', 60002, 'com.example.other'));
   assert.throws(() => applyVersion(source.replace('versionCode 1', ''), '0.6.0', 60002, 'com.yct.wordworld'));
 });
+
+test('Android navigation, study notifications and their resources survive repeated native sync', t => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const {prepareAndroidNavigation} = require('../scripts/android-version.cjs');
+  const {prepareAndroidReminders} = require('../scripts/android-reminders.cjs');
+  const temp = fs.realpathSync(require('node:os').tmpdir());
+  const main = fs.mkdtempSync(path.join(temp, 'word-world-native-'));
+  t.after(() => {
+    assert.equal(path.dirname(fs.realpathSync(main)),temp);
+    fs.rmSync(main, {force:true,recursive:true});
+  });
+  const appId = 'com.yct.wordworld';
+  const java = path.join(main, 'java', ...appId.split('.'));
+  const manifest = path.join(main, 'AndroidManifest.xml');
+  const activity = path.join(java, 'MainActivity.java');
+  fs.mkdirSync(java, {recursive:true});
+  fs.writeFileSync(activity, '    super.onCreate(savedInstanceState);\n');
+  fs.writeFileSync(manifest, '<manifest><application></application></manifest>');
+  for (let i=0;i<2;i++) {
+    prepareAndroidReminders(main, appId);
+    prepareAndroidNavigation(main, appId);
+  }
+  const xml = fs.readFileSync(manifest,'utf8');
+  assert.equal(xml.match(/enableOnBackInvokedCallback="true"/g).length,1);
+  assert.equal(xml.match(/POST_NOTIFICATIONS/g).length,1);
+  assert.equal(xml.match(/WordWorldReminders\$ReminderReceiver/g).length,1);
+  const registered = fs.readFileSync(activity,'utf8');
+  for (const name of ['WordWorldNavigation','WordWorldReminders']) {
+    assert.equal(registered.split('registerPlugin('+name+'.class);').length,2);
+    assert.ok(fs.existsSync(path.join(java,name+'.java')));
+  }
+  assert.ok(fs.existsSync(path.join(main,'res/drawable/ic_stat_study.xml')));
+});

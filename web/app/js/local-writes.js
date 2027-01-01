@@ -20,7 +20,15 @@
                 }
                 const bytes = prepare(before);
                 if (bytes === undefined) return;
-                if (bytes !== before) storage.setItem(key, bytes);
+                if (bytes !== before) {
+                    try { storage.setItem(key, bytes); }
+                    catch (error) {
+                        if (error.name === 'QuotaExceededError' && read() === before) {
+                            throw failure('QUOTA_UNCHANGED', '设备空间不足，记录未写入。');
+                        }
+                        throw error;
+                    }
+                }
                 if (exclusive && read() !== bytes) throw failure('STALE', '记录刚刚被其他页面更新。');
                 last = bytes;
                 apply?.();

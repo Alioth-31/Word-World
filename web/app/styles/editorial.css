@@ -1,9 +1,7 @@
-/* Editorial sports identity: square surfaces, typography and dividers instead of nested cards. */
+/* Editorial sports identity: typography and dividers. */
 :root{--ww-ink:#18252f;--ww-blue:#285c80;--ww-paper:#fbfcfd;--ww-line:#e0e5e9;--ww-muted:#62717e;--ui-paper:#fbfcfd;--ui-ink:#18252f;--ui-green:#1d527a;--ui-line:#e0e5e9;--ui-muted:#62717e;--ui-accent:#d9ef8a}
 body{background:#edf0f3;color:var(--ui-ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.55}
 .app{background:var(--ui-paper);padding:24px 24px 94px;border-inline:1px solid #e1e6eb}
-/* Square interactive surfaces. Keep the ball, club shield and pitch markings as artwork. */
-.app :is(button,input,textarea,select,section,article,details,dialog,div,span,i),.wl-shell :is(button,input,textarea,section,div,span,i),dialog{border-radius:0!important}
 .app .fc-lineup:after{border-radius:50%}.app .fc-opening-orb,.app .fc-opening-ball{border-radius:50%!important}
 .app :is(section,article,button,details),.wl-shell :is(section,button,div){box-shadow:none}
 .top{padding:3px 0 17px;border-bottom:1px solid var(--ui-line);align-items:center}
@@ -15,9 +13,9 @@ body{background:#edf0f3;color:var(--ui-ink);font-family:system-ui,-apple-system,
 .nav button{position:relative;padding:12px 0 6px;gap:3px;color:#73818d;min-height:59px;border-top:3px solid transparent}
 .nav [aria-current=page]{color:var(--ui-green);border-top-color:var(--ui-green);font-weight:750}.nav svg{width:21px;height:21px}
 /* Tabs use underline navigation, with no pill background. */
-.app :is(.ww-section-tabs,.ui-archive-nav,.sa-tabs,.fc-tabs,.fc-collect-subnav){background:transparent;border:0;border-bottom:1px solid var(--ui-line);padding:0;gap:0;box-shadow:none}
-.app :is(.ww-section-tabs,.ui-archive-nav,.sa-tabs,.fc-tabs,.fc-collect-subnav)>button{background:transparent;color:var(--ui-muted);border:0;border-bottom:3px solid transparent;box-shadow:none;min-height:46px}
-.app :is(.ww-section-tabs,.ui-archive-nav,.sa-tabs,.fc-tabs,.fc-collect-subnav)>button[aria-pressed=true]{background:transparent;color:var(--ui-green);border-bottom-color:var(--ui-green);box-shadow:none}
+.app :is(.ww-section-tabs,.fc-tabs,.fc-collect-subnav){background:transparent;border:0;border-bottom:1px solid var(--ui-line);padding:0;gap:0;box-shadow:none}
+.app :is(.ww-section-tabs,.fc-tabs,.fc-collect-subnav)>button{background:transparent;color:var(--ui-muted);border:0;border-bottom:3px solid transparent;box-shadow:none;min-height:46px}
+.app :is(.ww-section-tabs,.fc-tabs,.fc-collect-subnav)>button[aria-pressed=true]{background:transparent;color:var(--ui-green);border-bottom-color:var(--ui-green);box-shadow:none}
 .ui-archive-nav{background:var(--ui-paper)!important}
 /* Flat list groups and compact, numbered data. */
 .ww-library-search{background:transparent;border:0;border-bottom:1px solid #aab8c4;padding:0 4px;margin:0 0 23px}.ww-library-search .search{color:var(--ui-ink)}

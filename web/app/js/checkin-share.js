@@ -10,10 +10,7 @@
  const TITLE='Word World 学习打卡';
  const count=value=>Number.isSafeInteger(value)&&value>0?value:0;
 
- function snapshot(state,date,timeZone){
-  if(typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(date))return null;
-  const today=Date.parse(date);
-  if(!Number.isFinite(today)||new Date(today).toISOString().slice(0,10)!==date)return null;
+ function activity(state,timeZone){
   const byDate=new Map();
   const entry=day=>{
    if(!byDate.has(day))byDate.set(day,{newWords:0,reviews:0,skills:0,passages:new Set()});
@@ -38,19 +35,36 @@
     if(Number.isFinite(at))entry(localDate.format(at)).passages.add(id);
    }
   }
+  for(const row of byDate.values()){
+   row.passages=row.passages.size;
+   row.completed=row.newWords+row.reviews+row.skills+row.passages;
+  }
+  return byDate;
+ }
+
+ function snapshot(state,date,timeZone){
+  if(typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(date))return null;
+  const today=Date.parse(date);
+  if(!Number.isFinite(today)||new Date(today).toISOString().slice(0,10)!==date)return null;
+  const byDate=activity(state,timeZone);
   if(!byDate.has(date))return null;
-  const {newWords,reviews,skills,passages}=byDate.get(date);
-  const completed=newWords+reviews+skills+passages.size;
+  const {newWords,reviews,skills,passages,completed}=byDate.get(date);
+
   if(!completed)return null;
   let streak=0,at=today;
   while(byDate.has(new Date(at).toISOString().slice(0,10))){
    streak++;
    at-=DAY;
   }
-  return {date,newWords,reviews,skills,passages:passages.size,completed,streak};
+  return {date,newWords,reviews,skills,passages,completed,streak};
  }
 
- function createImage(document,model){
+ const themes=[
+  {label:'晴空',sky:'#2746c9',horizon:'#93ceff',far:'#779cfe',near:'#4567ea',ink:'#2543bd',sun:'#fff0b7'},
+  {label:'晚霞',sky:'#8e325f',horizon:'#ffb46b',far:'#f17a77',near:'#bf5070',ink:'#9b345f',sun:'#fff1ac'},
+  {label:'星夜',sky:'#101d49',horizon:'#725ebf',far:'#554b9c',near:'#322e74',ink:'#38317d',sun:'#fff8cd',night:true}
+ ];
+ function createImage(document,model,theme){
   const canvas=document.createElement('canvas');
   canvas.width=1080;
   canvas.height=1350;
@@ -64,68 +78,92 @@
    if(maxWidth===undefined)ctx.fillText(label,x,y);
    else ctx.fillText(label,x,y,maxWidth);
   };
-  const box=(x,y,width,height,radius,fill)=>{
-   ctx.beginPath();
-   ctx.roundRect(x,y,width,height,radius);
-   ctx.fillStyle=fill;
-   ctx.fill();
+  const shape=(d,color)=>{
+   ctx.fillStyle=color;
+   ctx.fill(new Path2D(d));
   };
-  const bg=ctx.createLinearGradient(40,80,980,1310);
-  bg.addColorStop(0,'#103a31');
-  bg.addColorStop(1,'#092521');
-  ctx.fillStyle=bg;
-  ctx.fillRect(0,0,1080,1350);
-
-  // A globe and orbit echo the app name. All marks are drawn locally.
-  ctx.save();
-  ctx.translate(827,354);
-  ctx.strokeStyle='#a4e2ae55';
-  ctx.lineWidth=2.5;
-  for(const [rx,ry,angle] of [[151,151,0],[72,151,-.36],[118,151,-.36],[151,61,-.36],[205,118,-.46]]){
-   ctx.beginPath();
-   ctx.ellipse(0,0,rx,ry,angle,0,Math.PI*2);
-   ctx.stroke();
-  }
-  ctx.beginPath();
-  ctx.moveTo(-139,55);
-  ctx.lineTo(139,-55);
-  ctx.stroke();
-  for(const [x,y,r] of [[-112,-103,10],[141,-54,6],[157,117,5]]){
+  const disc=(x,y,r,color)=>{
    ctx.beginPath();
    ctx.arc(x,y,r,0,Math.PI*2);
-   ctx.fillStyle='#c8f2af';
+   ctx.fillStyle=color;
    ctx.fill();
+  };
+  const {sky,horizon,far,near,ink,sun}=theme;
+  const light=ctx.createLinearGradient(80,100,620,825);
+  light.addColorStop(0,sky);
+  light.addColorStop(1,horizon);
+  ctx.fillStyle=light;
+  ctx.fillRect(0,0,1080,1350);
+  const glow=ctx.createRadialGradient(876,392,96,876,392,502);
+  glow.addColorStop(0,sun+'60');
+  glow.addColorStop(1,sun+'00');
+  disc(876,392,502,glow);
+  if(theme.night){
+   for(let n=1;n<=50;n++){
+    disc(56+n*293%988,155+n*113%475,n%3+1,'#ffffff90');
+   }
+   shape('M905 192A94 94 0 1 0 1004 319A97 97 0 0 1 905 192',sun);
+  }else{
+   disc(910,321,134,'#ffffff1c');
+   disc(910,321,106,sun);
+   shape('M597 272Q610 228 662 230Q694 163 757 223Q812 222 826 272Z','#ffffff18');
+   shape('M860 561Q883 526 920 532Q960 467 1023 518Q1069 520 1080 543V561Z','#ffffff2b');
   }
+  shape('M0 716Q170 642 380 716T779 699Q923 622 1080 627V964H0Z',far);
+  shape('M0 728C315 749 363 866 712 775Q948 702 1080 752V988H0Z',near);
+  // The dashed flight path stops at the folded paper plane.
+  ctx.save();
+  ctx.strokeStyle='#ffffffbf';
+  ctx.lineWidth=5;
+  ctx.lineCap='round';
+  ctx.setLineDash([12,19]);
+  ctx.stroke(new Path2D('M-12 653C146 606 209 777 416 702C577 644 517 502 447 555C340 639 576 724 720 539'));
   ctx.restore();
-
-  box(78,80,64,64,16,'#c8f2af');
-  text('W',91,127,37,'#103a31',800,46);
-  text('Word World',163,126,38,'#f3faef',700);
-  ctx.textAlign='right';
-  text(model.date,1001,123,32,'#b6d4c4',550);
-  ctx.textAlign='left';
-  text('今日学习',78,296,91,'#f6f9e8',760);
-  text('已打卡',78,415,91,'#c8f2af',780);
-
-  box(78,554,924,430,40,'#eaf2e6');
-  ctx.fillStyle='#bfd0c2';
-  ctx.fillRect(548,629,2,267);
-  text(number.format(model.completed),132,788,142,'#153e31',770,360);
-  text('今日完成 · 项',137,868,34,'#315446',600);
-  text(number.format(model.streak),602,788,142,'#153e31',770,340);
-  text('连续学习 · 天',607,868,34,'#315446',600);
-
-  let x=81;
-  const tags=COUNT_LABELS.filter(([key])=>model[key]>0);
-  for(const [key,label] of tags){
-   const width=918/tags.length;
-   text(label, x,1077,32,'#b6d4c4',600,width-24);
-   text(number.format(model[key]),x,1151,58,'#f6f9e8',730,width-24);
-   x+=width;
+  shape('M588 438L958 293L805 568L729 498Z','#edf3ff');
+  shape('M695 477L704 577L958 293Z','#b6c8f9');
+  shape('M704 577L758 529L732 496Z','#6d84cb');
+  shape('M588 438L695 477L958 293Z','white');
+  shape('M732 496L815 569L958 293Z','#f9fbff');
+  for(const [x,y,r] of [[549,374,16],[991,586,11],[515,198,11],[638,633,9]]){
+   ctx.save();
+   ctx.translate(x,y);
+   ctx.scale(r,r);
+   shape('M0 -1L.25 -.25 1 0 .25 .25 0 1 -.25 .25 -1 0 -.25 -.25Z','white');
+   ctx.restore();
   }
-  ctx.fillStyle='#a4e2ae55';
-  ctx.fillRect(78,1223,924,2);
-  text('WORD WORLD',78,1281,24,'#b6d4c4',700);
+
+  ctx.save();
+  ctx.translate(72,50);
+  ctx.scale(2.15,2.15);
+  shape('M0 7h8l7 21h-5Q8 28 7 25ZM16 7h7l6 21h-6Z','#ffffff9e');
+  shape('M10 28l6-21h6l-6 19q-1 2-3 2ZM23 28l6-21h7l-7 19q-1 2-3 2Z','white');
+  ctx.restore();
+  text('Word World',165,105,45,'white',740);
+  ctx.textAlign='right';
+  text(model.date.replaceAll('-','.'),1004,103,36,'white',600);
+  ctx.textAlign='left';
+  text('连续学习',75,271,56,'white',650);
+  const streak=number.format(model.streak);
+  text(streak,61,496,225,'white',800,405);
+  const width=Math.min(ctx.measureText(streak).width,405);
+  text('天',78+width,488,60,'white',640);
+
+  shape('M0 876C255 739 596 980 1080 819V1350H0Z','#ffffff3d');
+  shape('M0 908C291 787 677 1001 1080 851V1350H0Z','#fafbff');
+  text('今日完成',76,1044,56,ink,740);
+  ctx.textAlign='right';
+  text('项',1004,1041,37,ink,600);
+  text(number.format(model.completed),950,1048,97,ink,760,500);
+  ctx.fillStyle=ink+'28';
+  ctx.fillRect(76,1103,928,3);
+  ctx.textAlign='left';
+  const tags=COUNT_LABELS.filter(([key])=>model[key]>0);
+  const column=928/tags.length;
+  tags.forEach(([key,label],i)=>{
+   const x=76+column*i;
+   text(label,x,1188,39,'#526280',570,column-24);
+   text(number.format(model[key]),x,1285,74,ink,760,column-22);
+  });
 
   const dataUrl=canvas.toDataURL('image/png'),base64=dataUrl.split(',')[1];
   if(!base64)throw new Error('PNG encoding failed');
@@ -184,25 +222,58 @@
    if(tag==='button')el.type='button';
    return el;
   }
-  const dialog=node('dialog','checkin-share');
+  const dialog=node('dialog','checkin-share system-sheet');
   const heading=node('h2',null,'学习打卡分享');
   heading.id='checkin-share-title';
   dialog.setAttribute('aria-labelledby',heading.id);
-  const close=node('button','checkin-close','关闭');
+  const close=node('button','checkin-close system-close','×');
+  close.setAttribute('aria-label','关闭分享');
   const header=node('header');
   header.append(heading,close);
-  const preview=node('img','checkin-image');
+  const poster=node('div','checkin-poster');
+  const palette=node('div','checkin-palette');
+  palette.setAttribute('role','group');
+  palette.setAttribute('aria-label','打卡图片风格');
+  const swatches=themes.map((theme,i)=>{
+   const button=node('button',null,theme.label);
+   button.style.setProperty('--sky',theme.sky);
+   button.style.setProperty('--horizon',theme.horizon);
+   button.onclick=()=>draw(i);
+   palette.append(button);
+   return button;
+  });
   const actions=node('div','checkin-actions');
-  const share=node('button','checkin-primary','分享图片');
+  const share=node('button','checkin-primary system-primary','分享图片');
   const save=node('button',null,'保存 PNG');
   actions.append(share,save);
   const status=node('p','checkin-status');
   status.setAttribute('role','status');
-  dialog.append(header,preview,actions,status);
+  dialog.append(header,poster,palette,actions,status);
   document.body.append(dialog);
-  let image=null,busy=false;
+  let model=null,image=null,busy=false,choice=0;
 
-  function controls(){share.disabled=save.disabled=busy||!image;}
+  function controls(){
+   share.disabled=save.disabled=busy||!image;
+   swatches.forEach(button=>button.disabled=busy);
+  }
+  function draw(index){
+   if(!model||busy||image&&index===choice)return;
+   status.textContent='';
+   try{
+    const next=createImage(document,model,themes[index]);
+    const preview=node('img','checkin-image');
+    preview.alt=TITLE+'，'+model.date+'，今日完成 '+model.completed+' 项，连续学习 '+model.streak+' 天。'+
+     COUNT_LABELS.filter(([key])=>model[key]>0).map(([key,label])=>label+' '+model[key]+' 项。').join('');
+    preview.src=next.dataUrl;
+    poster.replaceChildren(preview);
+    image=next;
+    choice=index;
+    swatches.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===choice)));
+   }catch{
+    status.textContent='无法生成打卡图片，请重试。';
+   }
+   controls();
+  }
   function download({file,name}){
    const url=window.URL.createObjectURL(file);
    const anchor=node('a');
@@ -238,32 +309,21 @@
   close.onclick=()=>dialog.close();
   share.onclick=()=>exportImage('share');
   save.onclick=()=>exportImage('save');
-  dialog.addEventListener('close',()=>{image=null;preview.removeAttribute('src');});
+  dialog.addEventListener('close',()=>{model=image=null;poster.replaceChildren();});
 
   const stats=()=>snapshot(read(),day());
   return {
    available:()=>!!stats(),
    open(){
     if(dialog.open)return true;
-    const model=stats();
-    if(!model)return false;
-    status.textContent='';
-    try{
-     image=createImage(document,model);
-     preview.src=image.dataUrl;
-     preview.alt=TITLE+'，'+model.date+'，今日完成 '+model.completed+' 项，连续学习 '+model.streak+' 天。'+
-      COUNT_LABELS.filter(([key])=>model[key]>0).map(([key,label])=>label+' '+model[key]+' 项。').join('');
-     preview.hidden=false;
-    }catch{
-     preview.hidden=true;
-     status.textContent='无法生成打卡图片。';
-    }
-    controls();
+    model=stats();
+    if(!model||busy)return false;
+    draw(choice);
     dialog.showModal();
     return true;
    }
   };
  }
 
- return {snapshot,deliver,mount};
+ return {activity,snapshot,deliver,mount};
 });

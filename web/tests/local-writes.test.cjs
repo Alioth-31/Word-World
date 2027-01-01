@@ -63,3 +63,17 @@ test('a damaged planning ledger is never accepted as the active backup', () => {
     const state = {...defaults(),roadmapLedger:1};
     assert.match(inspectImport(JSON.stringify(state),[],[],[]).issues[0],/roadmapLedger/);
 });
+
+test('only quota errors with the original snapshot intact are safe to retry',async()=>{
+    let raw='old',mode='before';
+    const storage={getItem:()=>raw,setItem(_,value){
+        if(mode==='after')raw=value;
+        throw Object.assign(new Error('quota'),{name:'QuotaExceededError'});
+    }};
+    const writer=createWriter({storage,key:'active',singleInstance:true});
+    await assert.rejects(writer.write(()=>'next',{exclusive:true}),{code:'QUOTA_UNCHANGED'});
+    mode='after';
+    await assert.rejects(writer.write(()=>'next',{exclusive:true}),{name:'QuotaExceededError'});
+    assert.equal(raw,'next');
+    await assert.rejects(writer.write(()=>'duplicate',{exclusive:true}),{code:'STALE'});
+});

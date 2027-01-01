@@ -1,0 +1,27 @@
+<svg class="shelf-art" viewBox="0 0 182 156" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <linearGradient id="book-deep" x2="1" y2="1"><stop stop-color="#adb9ff"/><stop offset="1" stop-color="#6671da"/></linearGradient>
+  <linearGradient id="book-face" x2=".5" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#d1dcff"/></linearGradient>
+  <linearGradient id="book-gold" x2=".8" y2=".1"><stop stop-color="#ffb854"/><stop offset=".65" stop-color="#ffde8b"/><stop offset="1" stop-color="#ffcc68"/></linearGradient>
+ </defs>
+ <ellipse cx="95" cy="132" rx="71" ry="11" fill="#2a1b96" opacity=".19"/>
+ <g transform="translate(20 25) rotate(-12 60 65)">
+  <path d="M5 6 81 2Q89 2 89 9V96L9 98Q1 98 1 89V15Q1 9 5 6" fill="#3e40b5"/>
+  <path d="M8 1h72v11H8Q0 11 8 1" fill="#e5e5ff"/>
+  <rect x="1" y="8" width="82" height="90" rx="5" fill="url(#book-deep)"/>
+  <path stroke="#6667da" stroke-width="2" d="M12 8v90"/>
+ </g>
+ <g class="shelf-front" transform="translate(54 20) rotate(11 45 60)">
+  <path d="M0 14Q-1 2 11 0H94V109H0Z" fill="#474aa2"/>
+  <path d="M9 4h82v11H10Q2 14 9 4" fill="#bdcaff"/>
+  <path d="M12 4h77M10 8h79" stroke="#fbfdff" stroke-width="2"/>
+  <rect y="12" width="94" height="103" rx="6" fill="#97a6eb"/>
+  <rect x="-1" y="10" width="92" height="103" rx="5" fill="url(#book-face)"/>
+  <path d="M10 10v103" stroke="#acbcf8" stroke-width="1.4"/>
+  <path d="M65 9v34l7-5 7 5V9Z" fill="url(#book-gold)"/>
+  <path d="M24 41h7l8 27 8-27h6l7 27 8-23 6 3-10 28h-8l-7-24-7 24h-7Z" fill="#6067e5"/>
+  <path d="M28 88h44m-36 7h29" stroke-width="3" stroke-linecap="round" stroke="#b2c1f7"/>
+ </g>
+ <path d="M152 49q1 11 10 12-9 1-10 12-1-11-10-12 9-1 10-12M29 114q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9" fill="#fff"/>
+ <circle cx="40" cy="20" r="2.4" fill="#fff4cb"/><circle cx="155" cy="95" r="2" fill="#fff9f2"/>
+</svg>

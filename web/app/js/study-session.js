@@ -11,8 +11,40 @@
     const reviewOrder = (a,b) => Date.parse(a.due)-Date.parse(b.due) ||
         (a.priority??Infinity)-(b.priority??Infinity) || a.id.localeCompare(b.id,'en');
 
+    const recallCounts = () => ({clear:0, effortful:0, missed:0});
+    const emptySummary = () => ({v:1, repair:recallCounts(), word:recallCounts(), skill:{correct:0, incorrect:0}});
+
+    function validSummary(summary, results) {
+        if (summary?.v !== 1) return false;
+        const shape = emptySummary();
+        for (const lane of ['word','repair','skill']) {
+            for (const key of Object.keys(shape[lane])) {
+                const count = summary[lane]?.[key];
+                if (!Number.isSafeInteger(count) || count < 0 || count > 12) return false;
+            }
+        }
+        const {word, repair, skill} = summary;
+        const recalled = word.clear + word.effortful + skill.correct;
+        return repair.clear + repair.effortful === results.repairRecalled &&
+            repair.missed === results.repairMissed &&
+            results.repairRecalled + results.repairMissed === results.corrections &&
+            recalled === results.delayedCorrect &&
+            recalled + word.missed + skill.incorrect === results.delayed;
+    }
+
+    function recordSummary(summary, event) {
+        if (!summary || (event.kind !== 'repair' && (!event.delayed || event.assisted))) return summary;
+        const lane = event.kind;
+        if (!['repair','word','skill'].includes(lane)) return summary;
+        const key = lane === 'skill'
+            ? (typeof event.correct === 'boolean' ? (event.correct ? 'correct' : 'incorrect') : null)
+            : ({good:'clear',hard:'effortful',again:'missed'})[event.response];
+        if (!Object.hasOwn(summary[lane],key)) return summary;
+        return {...summary,[lane]:{...summary[lane],[key]:summary[lane][key]+1}};
+    }
+
     function start(lesson, id, now) {
-        return {v:1, id, createdAt:new Date(now).toISOString(), lesson, applied:[], results:statistics(), feedback:null};
+        return {v:1, id, createdAt:new Date(now).toISOString(), lesson, applied:[], wordRatings:{}, results:statistics(), summaryV1:emptySummary(), feedback:null};
     }
 
     function restore(raw) {
@@ -52,6 +84,14 @@
             if(expected==='skill'&&typeof raw.feedback.response!=='string'&&!Number.isInteger(raw.feedback.response))return null;
             if(expected!=='skill'&&!['again','hard','good'].includes(raw.feedback.response))return null;
         }
+        // Optional recap data never invalidates the saved lesson or its scores.
+        const ratings=raw.wordRatings;
+        if (!ratings || typeof ratings !== 'object' || Array.isArray(ratings) ||
+            Object.entries(ratings).some(([id,rating])=>!raw.applied.includes(id) ||
+                !lesson.tasks.some(t=>t.kind==='word' && t.id===id) || !['again','hard','good'].includes(rating))) {
+            raw={...raw,wordRatings:{}};
+        }
+        if (!validSummary(raw.summaryV1,results)) return {...raw, results, summaryV1:null};
         return results===saved ? raw : {...raw, results};
     }
 
@@ -75,7 +115,10 @@
             }
         }
         const feedback=event.kind==='skip'?null:{...event,task:task.id};
-        return {...active, lesson:next, applied:[...active.applied,task.id], results, feedback};
+        const summaryV1 = recordSummary(active.summaryV1,event);
+        const wordRatings = event.kind==='word'||event.kind==='repair'
+            ? {...active.wordRatings,[task.id]:event.response} : active.wordRatings;
+        return {...active, summaryV1, wordRatings, lesson:next, applied:[...active.applied,task.id], results, feedback};
     }
     return {isDue,reviewOrder,start,restore,advance};
 });

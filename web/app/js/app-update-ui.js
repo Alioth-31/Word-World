@@ -40,12 +40,21 @@
           currentVersion = info.version;
           currentVersionCode = Number(info.build) || 0;
           version.textContent = currentVersion;
+          $('app-update-current').textContent = currentVersion;
         }
       } catch { /* Use bundled metadata if native app info is unavailable. */ }
       let storage;
       try { storage = root.localStorage; } catch { /* File previews can have no storage. */ }
       return U.createChecker({ currentVersion, currentVersionCode, storage });
     })();
+
+    function showBanner() {
+      banner.hidden = dialog.open || !release || !(remind || downloading);
+      if (banner.hidden) return;
+      $('app-update-remind-later').hidden = downloading;
+      $('app-update-details').textContent = downloading ? '正在下载更新 · ' + progress.value + '%' :
+        ready ? 'Word World ' + release.version + ' 可安装' : 'Word World ' + release.version + ' 可更新';
+    }
 
     function setAction(label, handler) {
       action.textContent = label;
@@ -120,8 +129,7 @@
       }
       release = result.release;
       remind = true;
-      $('app-update-details').textContent = `Word World ${release.version} 可更新`;
-      banner.hidden = false;
+      showBanner();
     }
 
     async function defer() {
@@ -163,6 +171,8 @@
       status.textContent = '正在下载安装包…';
       progress.value = 0;
       progress.hidden = false;
+      $('app-update-bytes').hidden = false;
+      $('app-update-bytes').textContent = '0%';
       cancel.hidden = false;
       cancel.disabled = false;
       later.hidden = true;
@@ -184,7 +194,9 @@
         setAction('重新下载', download);
       } finally {
         downloading = false;
-        progress.hidden = cancel.hidden = true;
+        if (!dialog.open && ready) remind = true;
+        $('app-update-bytes').hidden = progress.hidden = cancel.hidden = true;
+        showBanner();
       }
     }
 
@@ -214,7 +226,7 @@
     $('app-update-details').onclick = () => {
       if (!release) return;
       dialog.showModal();
-      if (!downloading && !ready && !installing && !restoring) showRelease(release);
+      if (!downloading && !ready && !installing && !restoring && !checking) showRelease(release);
     };
     $('app-update-close').onclick = () => dialog.close();
     cancel.onclick = async () => {
@@ -222,11 +234,15 @@
       try { await native.cancelDownload(); } catch { if (downloading) cancel.disabled = false; }
     };
     later.onclick = $('app-update-remind-later').onclick = defer;
-    dialog.addEventListener('close', () => { banner.hidden = !remind || !release; });
+    dialog.addEventListener('close', showBanner);
     if (android) {
       const onProgress = event => {
         if (!downloading) return;
-        progress.value = Math.floor(100 * event.received / event.total);
+        if (!(event.total > 0) || !(event.received >= 0)) return;
+        progress.value = Math.min(100, Math.floor(100 * event.received / event.total));
+        const mb = bytes => (bytes / 1048576).toFixed(1);
+        $('app-update-bytes').textContent = progress.value + '% · ' + mb(event.received) + ' / ' + mb(event.total) + ' MB';
+        showBanner();
         if (event.received === event.total) status.textContent = '正在校验安装包…';
       };
       Promise.resolve().then(() => native?.addListener('downloadProgress', onProgress)).catch(() => {});

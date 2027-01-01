@@ -19,7 +19,8 @@ test('the index captures an actual inflection and gives the exact containing sen
  const p=paper();
  const index=buildIndex([p],['address','evidence','orchard','velocity','dispatch','outcome','underlying problem']);
  assert.equal(index.stats.words,7);
- assert.equal(index.stats.contexts,4);
+ assert.equal(index.stats.contexts,3);
+ assert.deepEqual(index.entries.outcome[1],[]);
  assert.equal(index.stats.inflectedOnly,1);
  assert.equal(index.stats.matched,5);
  assert.ok(index.entries.dispatch[0]);
@@ -250,15 +251,129 @@ test('the bundled corpus includes all 28 papers and reconstructs every indexed s
  }
  let excerpts=0;
  for(const [word,[,refs]] of Object.entries(index.entries)){
+  const seen=new Set();
+  assert.ok(refs.length<=6,word);
   for(const i of refs.keys()){
-   assert.ok(library.context(word,i)?.target,word);
+   const cue=library.context(word,i);
+   assert.ok(cue?.target,word);
+   const text=cue.before+cue.target+cue.after;
+   assert.doesNotMatch(text,/[?①-⑳_]|\{\{/);
+   assert.ok(!seen.has(text),word);
+   seen.add(text);
    excerpts++;
   }
  }
- assert.equal(excerpts,index.stats.contexts+index.stats.second);
+ assert.equal(excerpts,index.stats.excerpts);
+ assert.equal(Object.values(index.entries).filter(([,refs])=>refs.length>=2).length,index.stats.second);
  const group=library.groups(2025).find(group=>group.type==='reading');
  const question=group.questions[0],draft={answers:{[question.number]:question.answer,500:'invalid'},checked:true};
  assert.deepEqual(library.normalise({[group.key]:draft,'1888:2':draft}),{
   [group.key]:{answers:{[question.number]:question.answer},checked:true}
  });
+});
+
+test('context cards use distinct passage sentences, not questions or distractors',()=>{
+ const first='The evidence supports a more cautious response to these changes.';
+ const p=paper(2025,[first,first,'What does the evidence tell us about the proposal?',
+  'The committee found further evidence of a change in demand.'].join(' '));
+ p.sections[0].groups[0].questions[0].options={A:'The evidence clearly supports an entirely different conclusion.'};
+ const index=buildIndex([p],['evidence']);
+ const library=C.createLibrary({papers:[p],vocabulary:index.vocabulary},index);
+ assert.equal(library.references('evidence').length,2);
+ assert.equal(library.references('evidence','2025:1').length,2);
+ for(const ref of library.references('evidence'))assert.equal(ref[1],0);
+ const papers=Array.from({length:8},(_,i)=>paper(2010+i,'A report in '+(2010+i)+' offered new evidence on differences in pay.'));
+ assert.equal(buildIndex(papers,['evidence']).entries.evidence[1].length,6);
+});
+
+test('line wrapping and abbreviations retain the complete original sentence and its neighbors',()=>{
+ const p=paper(2025,'The directors met in the city before the vote. Dr. Walker used U.S. data to study the\nimpact on young workers. The group published its report in May.');
+ const index=buildIndex([p],['impact','directors']);
+ const library=C.createLibrary({papers:[p],vocabulary:index.vocabulary},index);
+ assert.deepEqual(library.context('impact'),{before:'Dr. Walker used U.S. data to study the ',target:'impact',after:' on young workers.'});
+ assert.deepEqual(library.surroundings('impact'),{
+  previous:'The directors met in the city before the vote.',
+  next:'The group published its report in May.'
+ });
+ assert.equal(library.surroundings('missing'),null);
+ assert.equal(library.surroundings('directors').previous,'');
+});
+
+test('missing spaces between sentences do not move source offsets or merge adjacent cues',()=>{
+ const text='The council announced its decision after the hearing.While the evidence is limited,most people support the plan.The terms of the agreement are clear andfair.';
+ const p=paper(2025,text);
+ const index=buildIndex([p],['evidence','support']);
+ const library=C.createLibrary({papers:[p],vocabulary:index.vocabulary},index);
+ const [ref]=library.references('evidence');
+ assert.equal(C.sentenceInput(text).length,text.length);
+ assert.equal(text.slice(ref[2],ref[3]),'While the evidence is limited,most people support the plan.');
+ assert.equal(text.slice(ref[4],ref[5]),'evidence');
+ assert.deepEqual(library.context('evidence'),{before:'While the ',target:'evidence',after:' is limited, most people support the plan.'});
+ assert.deepEqual(library.surroundings('support'),{
+  previous:'The council announced its decision after the hearing.',
+  next:'The terms of the agreement are clear and fair.'
+ });
+ assert.equal(p.sections[0].groups[0].passage[0],text);
+});
+
+test('neighbors stay in the same reading and never expose an exam question',()=>{
+ const p=paper(2025);
+ const text='The team presented new evidence at the public hearing.';
+ p.sections[0].groups[0].passage=[text,'What was the main reason for this decision?'];
+ const index=buildIndex([p],['evidence']);
+ const library=C.createLibrary({papers:[p],vocabulary:index.vocabulary},index);
+ assert.equal(library.surroundings('evidence'),null);
+ assert.equal(library.context('evidence').target,'evidence');
+});
+
+test('practice counts a mistake only for checked objective answers and leaves original scores intact',()=>{
+ const g={key:'2025:2',type:'reading',questions:[1,2,3].map(number=>({number,options:{A:'yes',B:'no'},answer:'A'}))};
+ g.questions.push({number:4,answer:'reference'});
+ const groups=[g,{...g,key:'2024:2'},{...g,key:'2023:2'}];
+ const records={'2025:2':{checked:true,answers:{1:'A',2:'B',4:'self'}},'2024:2':{checked:false,answers:{2:'B'}},'2023:2':{checked:false,answers:{},historical:{answers:{2:'B'}}}};
+ const copy=structuredClone(records);
+ const result=C.practiceOverview(groups,records);
+ assert.equal(result.wrong.length,1);
+ assert.equal(result.wrong[0].question.number,2);
+ assert.equal(result.checked,1);
+ assert.equal(result.pending.length,1);
+ assert.equal(result.pending[0].key,'2024:2');
+ assert.deepEqual(records,copy);
+});
+
+test('ordering paragraphs and full matching letters count as reading material only for those formats',()=>{
+ const evidence=()=>({cefr:'B2',exam:{rank:75,years:12},importance:150});
+ const paragraphs={'A':'A detailed review of the evidence led to a change in policy.'};
+ const record={body:0,option:1,stem:0,answer:0,direct:1};
+ const g={type:'ordering',options:paragraphs,vocabulary:{evidence:record},questions:[]};
+ assert.deepEqual(C.groupVocabulary(g,evidence).map(x=>x.id),['evidence']);
+ assert.equal(record.body,0);
+ assert.deepEqual(C.groupVocabulary({...g,type:'reading',passage:'Some other text.'},evidence),[]);
+ const letter={type:'matching',vocabulary:{evidence:{...record,stem:1}},questions:[{stem:paragraphs.A.repeat(8)}]};
+ assert.equal(C.groupVocabulary(letter,evidence)[0].match.body,1);
+});
+
+test('paper glossary stays in its source group even if the full question is unsuitable for a word lesson',()=>{
+ const library=C.createLibrary(require('../data/exam-papers.json'),require('../data/exam-word-sources.json'));
+ const group=library.groups(2020)[1],term='on the verge of';
+ assert.equal(library.passageExcerpt(term,group.key).target,term);
+ assert.equal(library.context(term,0,group.key),null);
+ assert.equal(library.passageExcerpt(term,'1900:1'),null);
+ const matches=library.years.flatMap(library.groups).filter(g=>g.type==='ordering');
+ assert.equal(matches.length,8);
+ for(const g of matches){
+  const items=C.groupVocabulary(g,()=>({cefr:'B2',importance:150,exam:{rank:120,years:7}}));
+  assert.ok(items.length>0&&items.length<=24);
+  for(const {id} of items)assert.ok(library.passageExcerpt(id,g.key)?.target,id);
+ }
+});
+
+test('a destination after a noun is not a phrasal verb',()=>{
+ const text='An outline guides us from one point to the next. These findings point to a different possibility.';
+ const p=paper(2025,text);
+ const index=buildIndex([p],['point','point to']);
+ const library=C.createLibrary({papers:[p],vocabulary:index.vocabulary},index);
+ assert.equal(library.references('point to').length,1);
+ assert.equal(library.context('point to').before,'These findings ');
+ assert.equal(library.references('point').length,2);
 });

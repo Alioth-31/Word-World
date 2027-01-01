@@ -1,0 +1,200 @@
+/* Study and review share the same anchor for the word, IPA and audio. */
+#wl-shell{
+ --pad:clamp(18px,5.65vw,32px);
+ --stage:linear-gradient(180deg,#eaf0ff 0,#f5f7fc 320px);
+ background:var(--stage)!important;color:var(--study-ink);padding-inline:0;scroll-padding-block:80px 140px
+}
+#wl-shell .wl-panel{max-width:600px;margin:auto;background:none}
+#wl-shell .wl-head{
+ background:rgba(235,241,255,.94);backdrop-filter:blur(18px);z-index:3;
+ border:0;gap:14px;padding:calc(12px + env(safe-area-inset-top)) var(--pad) 10px;min-height:66px
+}
+#wl-shell #wl-close,#wl-shell #wl-bookmark,#exam-dialog #exam-close{
+ display:grid;place-items:center;border-radius:50%;background:white;color:var(--study-ink);padding:0;
+ width:44px;min-width:44px;min-height:44px;border:0;box-shadow:var(--study-shadow)
+}
+#wl-shell #wl-bookmark{font-size:0}
+#wl-shell #wl-bookmark[aria-pressed=true]{background:var(--study-accent);color:white}
+#wl-shell [role=progressbar]{height:6px!important;border-radius:8px;background:#d6e0f8;overflow:hidden}
+#wl-shell #wl-bar{background:linear-gradient(100deg,#799fff,#3855df);border-radius:inherit}
+#wl-shell #wl-count{font-size:14px;font-weight:650;color:#445478;font-variant-numeric:tabular-nums}
+#wl-shell .wl-main{padding:clamp(16px,3.6dvh,42px) var(--pad) 20px;min-width:0}
+#wl-shell .wl-main .wl-kicker{
+ display:inline-flex;align-items:center;gap:8px;color:var(--study-accent);background:none;
+ padding:0;font-size:14px;font-weight:680;letter-spacing:.015em;margin:0 0 5px;line-height:1.5
+}
+#wl-shell .wl-kicker::before{
+ content:"";width:11px;height:14px;box-sizing:border-box;border-radius:3px;
+ transform:rotate(10deg);background:linear-gradient(150deg,#688dff,#2d4bd9);box-shadow:-4px 2px 0 #adc1ff;margin:0 1px 0 4px
+}
+#wl-shell .wl-main .wl-prompt{color:var(--study-mute);font-size:14px;line-height:1.6;margin:0 0 clamp(17px,3.1dvh,34px)}
+#wl-shell .wl-main .wl-prompt:empty{display:none}
+#wl-shell[data-kind=word] .wl-main #wl-word{
+ font:710 clamp(39px,12.5vw,60px)/1.12 var(--display);
+ letter-spacing:-.045em;color:#14234a;margin:0;overflow-wrap:anywhere;text-wrap:balance
+}
+#wl-shell[data-kind=word] .wl-main #wl-word[data-size=long]{font-size:clamp(31px,8.5vw,45px)}
+#wl-shell[data-kind=word] .wl-main #wl-word[data-size=extra]{font-size:clamp(25px,6.9vw,37px)}
+#wl-shell #wl-phonetic{color:var(--study-mute);font:400 17px/1.55 var(--text);margin:0;overflow-wrap:anywhere}
+#wl-shell .ww11-pronounce{display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap;margin:12px 0 20px}
+#wl-shell .ww11-pronounce:has(#wl-phonetic:empty){margin:0}
+#wl-shell .ww-pronunciation{display:flex;flex-wrap:wrap;align-items:center;gap:3px;margin:0}
+#wl-shell .ww-pronunciation button{
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;
+ background:none;color:#46597c;border:none;border-radius:14px;font-size:14px;font-weight:550;
+ padding:0 10px;min-height:44px;min-width:44px
+}
+#wl-shell .ww11-pronounce .ww-pronunciation{
+ padding:3px;background:#ffffffdb;border-radius:16px;box-shadow:var(--study-shadow)
+}
+#wl-shell .ww11-pronounce .ww-pronunciation button[data-speed=normal]{background:var(--study-tint);color:var(--study-accent);font-weight:650;padding-inline:12px}
+#wl-shell .ww-pronunciation button[data-speed=normal]::before{
+ content:"";width:18px;height:18px;background:currentColor;
+ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8M19 5q7 7 0 14'/%3E%3C/svg%3E") center/contain no-repeat
+}
+#wl-shell .ww-pronunciation .ww-shadow-open{gap:5px;color:var(--study-accent)}
+#wl-shell .ww-shadow-open::before{
+ content:"";width:15px;height:16px;background:currentColor;
+ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Crect x='9' y='2' width='6' height='13' rx='3'/%3E%3Cpath d='M5 10v1a7 7 0 0 0 14 0v-1M12 18v4m-4 0h8'/%3E%3C/svg%3E") center/contain no-repeat
+}
+#wl-shell .ww-pronunciation button[data-playing],#wl-shell .ww11-pronounce .ww-pronunciation button[data-playing]{background:var(--study-accent);color:white}
+#wl-shell .ww-pronunciation button[data-playing]::before{content:"";mask:none;width:11px;height:11px;background:currentColor;border-radius:2px}
+#wl-shell .ww-pronunciation-status:empty{display:none}
+#wl-shell .wl-context,#wl-shell #wl-example:not([hidden]),#wl-word-review .wl-context-text{
+ background:white;border:0;box-shadow:var(--study-shadow);border-radius:22px;padding:20px;margin:16px 0 8px;
+ color:var(--study-ink);font:400 clamp(18px,5vw,21px)/1.62 Georgia,"Noto Serif",serif;overflow-wrap:anywhere
+}
+#wl-shell .wl-context{padding-bottom:12px}
+#wl-shell .wl-context .wl-context-text{font:inherit;background:none;box-shadow:none;border:0;padding:0;margin:0;color:inherit}
+#wl-shell .wl-context:before,#wl-shell #wl-example:has(mark):before{
+ content:"真题原句";display:block;color:#52659a;font:620 13px/1.5 var(--text);letter-spacing:.04em;margin-bottom:10px
+}
+#wl-shell .wl-context .ww-pronunciation{border-top:1px solid var(--study-line);padding:6px 0 0;margin:15px 0 0}
+#wl-shell :is(.wl-context,.wl-example-tools) .ww-pronunciation button[data-speed=normal]{color:var(--study-accent);padding-left:0}
+#wl-shell :is(.wl-context-text,#wl-example) mark,#pg-body .reading-text mark{
+ color:#214ac9;background:linear-gradient(#dde8ff,#dde8ff) 0 88%/100% 67% no-repeat;
+ font-weight:700;border-radius:4px;padding:0 2px;box-decoration-break:clone;-webkit-box-decoration-break:clone
+}
+#wl-shell #wl-meaning{font-size:23px;color:var(--study-ink);line-height:1.45;margin:2px 0 4px;overflow-wrap:anywhere}
+#wl-shell .wl-meaning-head{display:flex;align-items:center;justify-content:space-between;gap:4px 8px;flex-wrap:wrap;min-height:36px;color:var(--study-mute);font-size:14px;scroll-margin-top:74px}
+#wl-shell .wl-directions:not([hidden]){display:flex;gap:5px;flex-wrap:wrap}
+#wl-shell :is(#wl-cover,#wl-reverse,#wl-reverse-help){padding:7px 11px;border:0;background:var(--study-tint);color:var(--study-accent);min-height:44px;border-radius:14px;font-size:14px;font-weight:620}
+#wl-shell #wl-reverse-prompt:not([hidden]){
+ display:grid;gap:18px;padding:clamp(22px,6vw,36px) 20px;border-radius:24px;
+ background:white;box-shadow:var(--study-shadow);outline:none;overflow-wrap:anywhere
+}
+#wl-shell #wl-reverse-prompt>strong{font-size:clamp(23px,6vw,31px);line-height:1.5;color:var(--study-ink)}
+#wl-shell #wl-reverse-prompt small{font-size:14px;line-height:1.5;color:var(--study-mute)}
+#wl-shell #wl-reverse-prompt .wl-context-text{margin:0;font:19px/1.63 Georgia,serif;color:var(--study-ink)}
+#wl-shell .wl-hidden-term{display:inline-block;width:4em;max-width:100%;line-height:1;border-bottom:2px solid var(--study-accent);border-radius:6px 6px 0 0;background:var(--study-tint)}
+#wl-shell:has(#wl-reverse-prompt:not([hidden])) .ww11-pronounce{display:none}
+@media(max-width:355px){
+ #wl-shell :is(#wl-cover,#wl-reverse){font-size:13px;padding-inline:8px}
+}
+#wl-shell .wl-compare{display:grid;gap:6px}
+#wl-shell .wl-compare:empty{display:none}
+#wl-shell .wl-compare button{display:grid;grid-template-columns:minmax(0,1fr) 13px;gap:2px 8px;padding:12px 15px;align-items:center;text-align:left;line-height:1.5;border:0;background:var(--study-tint);border-radius:14px}
+#wl-shell .wl-compare button:after{grid-area:1/2/3/3;content:'›';font-size:22px}
+#wl-shell .wl-compare strong{font:600 17px/1.45 Georgia,serif;color:var(--study-ink);overflow-wrap:anywhere}
+#wl-shell .wl-compare span{font-size:14px;color:#44577e}
+#wl-shell #wl-evidence,#wl-shell #wl-more{border:0}
+#wl-shell #wl-evidence summary{font-size:14px;color:var(--study-mute)}
+#wl-shell #wl-more p:empty{display:none}
+#wl-shell #wl-more summary{padding-block:10px;min-height:44px;color:var(--study-accent);font-size:14px;font-weight:580}
+#wl-shell .reading-phrase{overflow-wrap:anywhere}
+#wl-shell .reading-phrase strong{font:600 18px/1.4 Georgia,serif}
+#wl-shell #wl-example,#wl-word-review .wl-context-text{touch-action:pan-y pinch-zoom}
+#wl-shell #wl-example:has(mark){scroll-margin-block:76px 120px}
+#wl-shell .wl-context-button{border:1px solid var(--study-line);background:white;color:var(--study-accent);border-radius:14px;font-size:15px}
+#wl-shell .wl-examples{margin:12px 0}
+#wl-shell .wl-examples button{font-size:14px;padding:8px 16px}
+/* Recall starts with the word alone. The example stays hidden until the learner asks. */
+#wl-shell[data-flow=recall][data-phase=probe] .wl-main,
+#wl-shell[data-phase=retry] .wl-main{
+ text-align:center;padding-top:clamp(28px,12dvh,128px);
+ background:radial-gradient(ellipse 64% 47% at 50% 57%,#fff 8%,transparent 100%)
+}
+#wl-shell:is([data-flow=recall],[data-phase=retry]) .ww11-pronounce{justify-content:center}
+#wl-shell[data-flow=recall] .wl-main :is(#wl-mode,#wl-prompt,#wl-word){text-align:center}
+#wl-shell[data-flow=recall] .wl-main .wl-kicker{display:flex;justify-content:center}
+#wl-shell[data-flow=recall] .ww11-pronounce{flex-direction:column;gap:18px}
+#wl-shell[data-flow=recall][data-phase=probe] .wl-main #wl-prompt{margin-bottom:clamp(24px,6dvh,56px)}
+#wl-shell[data-flow=recall] .wl-kicker::before{border-radius:50%;box-shadow:0 0 0 4px #dce5ff;width:10px;height:10px;margin-right:4px}
+#wl-shell .wl-footer{
+ padding:12px var(--pad) calc(17px + env(safe-area-inset-bottom));
+ background:rgba(249,250,255,.96);backdrop-filter:blur(18px);
+ border-top:1px solid #e4e8f56e;box-shadow:0 -6px 18px #1e366408
+}
+#wl-shell .wl-primary{background:var(--primary-fill);border-radius:17px;min-height:54px;box-shadow:0 6px 16px -5px #3455df54}
+#wl-shell #wl-ratings{gap:9px}
+#wl-shell #wl-ratings button{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+ border:0;border-radius:17px;font-size:15px;min-height:74px;padding:10px 3px;line-height:1.4;font-weight:670
+}
+#wl-shell #wl-ratings small{color:inherit;font-size:12px;font-weight:400;margin:0}
+#wl-shell [data-wl-rating=again]{background:#ffebe8;color:#ae4136}
+#wl-shell [data-wl-rating=hard]{background:#fff0d7;color:#845017}
+#wl-shell [data-wl-rating=good]{background:#d9f5ea;color:#0a6955}
+#wl-shell .wl-footer #wl-feedback:not(:empty){font-size:14px;color:#24554b;background:#e3f6ef;border-radius:14px;padding:10px 14px;margin:0 0 10px;line-height:1.45}
+#wl-shell .wl-footer #wl-feedback[data-correct=false]{color:var(--bad);background:var(--bad-bg)}
+#wl-shell[data-phase=complete]:has(#wl-result-note>span) .wl-main{padding:10px var(--pad) 20px}
+#wl-shell[data-phase=complete] .wl-footer:has(#wl-transfer:not([hidden])){padding-inline:18px}
+#wl-shell #wl-result .wl-result-stats{border:0}
+#wl-shell .wl-footer #wl-feedback:not(:empty){border:0}
+#wl-shell #wl-result h2{color:var(--study-ink);letter-spacing:-.02em}
+#wl-shell #wl-result-note>span{padding:16px;border:0;background:white;border-radius:18px;box-shadow:var(--study-shadow);color:var(--study-mute)}
+#wl-shell #wl-result-note>span strong{color:var(--study-ink)}
+#wl-word-review details{padding:0 14px;margin:8px 0;border:1px solid var(--study-line);background:white;border-radius:17px}
+#wl-word-review summary b{color:var(--study-ink)}
+#wl-word-review .wl-review-body .wl-context-text{border:0;background:var(--study-paper);box-shadow:none;padding:14px;font-size:18px;border-radius:14px}
+@media(max-width:365px){
+ #wl-shell{--pad:16px}
+ #wl-shell .wl-footer{padding-inline:12px}
+ #wl-shell #wl-ratings button{font-size:14px}
+ #wl-shell .ww-pronunciation button{padding:0 8px}
+ #wl-shell .ww11-pronounce{column-gap:8px}
+}
+@media(max-height:695px){
+ #wl-shell .wl-main{padding-top:12px}
+ #wl-shell .wl-main .wl-prompt{margin-bottom:10px}
+ #wl-shell .ww11-pronounce{margin:6px 0 10px}
+ #wl-shell .wl-context,#wl-shell #wl-example:not([hidden]){padding:14px;font-size:17px;line-height:1.52}
+ #wl-shell .wl-context .ww-pronunciation{margin-top:8px}
+ #wl-shell .wl-footer{padding-block:8px max(10px,env(safe-area-inset-bottom))}
+ #wl-shell #wl-ratings button{min-height:62px}
+}
+@media(min-width:720px){
+ #wl-shell[data-kind=word] .wl-panel{max-width:940px}
+ #wl-shell[data-kind=word] .wl-main:has(:is(#wl-explanation,.wl-context):not([hidden])){
+  display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);
+  grid-template-rows:max-content max-content max-content max-content 1fr;align-items:start;align-content:start;
+  column-gap:clamp(18px,4vw,40px);max-width:100%
+ }
+ #wl-shell[data-kind=word] .wl-main>:is(#wl-mode,#wl-prompt,#wl-word,.ww11-pronounce){grid-column:1}
+ #wl-shell[data-kind=word] .wl-main>:is(#wl-explanation,.wl-context){grid-column:2;grid-row:1/6;margin-top:0;min-width:0}
+ #wl-shell[data-kind=word] .wl-main #wl-word{font-size:44px}
+ #wl-shell[data-kind=word] .wl-main #wl-word[data-size=long]{font-size:34px}
+ #wl-shell[data-kind=word] .wl-main #wl-word[data-size=extra]{font-size:27px}
+ #wl-shell[data-kind=word] .wl-main #wl-prompt{margin:0 0 14px}
+ #wl-shell .wl-footer{width:100%;border-radius:20px 20px 0 0}
+ #wl-shell .wl-footer>:is(#wl-next,#wl-reveal){max-width:540px;margin-inline:auto}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #wl-shell .wl-head{padding-block:6px;min-height:56px}
+ #wl-shell[data-kind=word] .wl-main{padding-top:8px}
+ #wl-shell[data-flow=recall][data-phase=probe] .wl-main #wl-prompt{margin-bottom:10px}
+ #wl-shell .wl-main #wl-word{font-size:38px}
+ #wl-shell[data-flow=recall] .ww11-pronounce{gap:5px}
+ #wl-shell .wl-context .ww-pronunciation{margin-top:7px;padding-top:2px}
+ #wl-shell .wl-main .wl-context{padding:12px 15px 6px}
+ #wl-shell .wl-primary{min-height:48px}
+ #wl-shell .wl-footer{padding-block:7px max(8px,env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:no-preference){
+ #wl-shell .wl-context-text mark,#pg-body .reading-text mark{animation:ink-mark .42s var(--study-ease) .08s backwards}
+ #wl-shell #wl-bookmark[aria-pressed=true]::before{animation:tab-select .31s var(--study-ease)}
+ #wl-shell #wl-feedback:not(:empty){animation:rise-in .2s var(--study-ease)}
+ #wl-shell #wl-bar{transition:width .32s var(--study-ease)}
+ #wl-shell .wl-expand:after{transition:transform .2s}
+ @keyframes ink-mark{from{background-size:0% 67%}}
+}

@@ -118,6 +118,27 @@
   return result;
  }
 
+ function practiceOverview(groups,records){
+  const pending=[],wrong=[];
+  let checked=0;
+  for(const group of groups){
+   const row=records[group.key];
+   if(!row)continue;
+   if(!row.checked){
+    if(Object.keys(row.answers).length)pending.push(group);
+    continue;
+   }
+   checked++;
+   for(const question of group.questions){
+    const options=choices(group,question),answer=row.answers[question.number];
+    if(options&&Object.hasOwn(options,answer)&&answer!==question.answer){
+     wrong.push({group,question,answer,at:Date.parse(row.checkedAt)||0});
+    }
+   }
+  }
+  wrong.sort((a,b)=>b.at-a.at);
+  return {checked,pending,wrong};
+ }
  function rankEvidence(rank){
   return Number.isFinite(rank)&&rank>0?Math.max(0,1-Math.log1p(rank/165)/Math.log1p(5538/165)):0;
  }
@@ -155,26 +176,118 @@
   return [...phrases,...words.slice(0,limit-phrases.length)];
  }
 
+ // In an ordering task the lettered paragraphs are the entire passage. Long
+ // reader letters in a matching task are stored as stems. Keep bank fields intact.
+ function groupVocabulary(group,lookup){
+  let source=group.passage||'';
+  let column;
+  if(group.type==='ordering'){
+   source=Object.values(group.options||{});
+   column='option';
+  }else if(group.type==='matching'&&!source.length){
+   source=group.questions.map(q=>q.stem).filter(text=>text?.length>=400);
+   if(source.length)column='stem';
+  }
+  const text=Array.isArray(source)?source.join(' '):source;
+  const size=text.match(/[A-Za-z]+(?:['’\-][A-Za-z]+)*/g)?.length||0;
+  let rows=group.vocabulary;
+  if(column)rows=Object.fromEntries(Object.entries(rows).map(([id,row])=>[
+   id,{...row,body:row[column],stem:0,answer:0}
+  ]));
+  return rankVocabulary(rows,lookup,size);
+ }
+
  function coveredByPhrase(match,phrases){
   if(match.body!==1||match.stem||match.answer||!match.ref)return false;
   const [year,part,,,start,end]=match.ref;
   return phrases.some(({match:{ref}})=>ref&&ref[0]===year&&ref[1]===part&&ref[4]<=start&&end<=ref[5]);
  }
 
+ // Replace line wrapping and internal periods only in the segmentation input.
+ // Each character still maps to the original UTF-16 offset, including for phrases.
+ function sentenceInput(text){
+  return text.replace(/[\r\n\u2028\u2029]/g,' ')
+   .replace(/\b(?:Mr|Ms|Mrs|Dr|Prof|St|Gen|Gov|Sen|Rep|Rev|e\.g|i\.e|(?:[A-Z]\.)+[A-Z])\.(?=\s*\S)/g,
+    abbr=>abbr.replace(/\./g,'·'))
+   // A strong boundary lets Segmenter split "result.While" without shifting
+   // source offsets. Read every visible character from the untouched paper.
+   .replace(/([a-z]{2})\.(?=[A-Z][a-z]{2,}\b)/g,'$1!');
+ }
+ function readableContext(part,text){
+  // The matching papers store full reader letters under the author's name.
+  const letter=part.type==='matching'&&part.field==='stem'&&/^[^\n]{1,60}\n[\s\S]{400}/.test(part.text);
+  const passage=letter||part.field==='body'||(part.field==='option'&&['ordering','gap_fill'].includes(part.type));
+  // Two extracted book titles interrupt the prose in the 2023 reading section.
+  return passage&&!/^(?:The Bench If |The Bookseller The )/.test(text)&&!/[?＿]|_{3,}|\{\{|\[\s*\d+\s*\]/.test(text)&&/[.!]["'”’)]*$/.test(text);
+ }
+
  function createLibrary(bank,index){
   const papers=new Map(bank.papers.map(paper=>[paper.year,paper]));
   const cached=new Map();
+  function source(year){
+   if(!cached.has(year))cached.set(year,parts(papers.get(year),year));
+   return cached.get(year);
+  }
   function references(word,groupKey){
    const refs=Object.hasOwn(index.entries,word)?index.entries[word][1]:[];
    const selected=Object.hasOwn(bank.vocabulary[groupKey]||{},word)?bank.vocabulary[groupKey][word].ref:null;
-   return selected?[selected,...refs.filter(ref=>ref[0]!==selected[0]||ref[1]!==selected[1])].slice(0,2):refs;
+   if(!selected)return refs;
+   const [year,part,from,to]=selected,row=source(year)[part];
+   if(!row||!readableContext(row,row.text.slice(from,to)))return refs;
+   return [selected,...refs.filter(ref=>ref[0]!==year||ref[1]!==part||ref[2]!==from||ref[3]!==to)].slice(0,6);
+  }
+  // Only restore verified word spacing after looking up the indexed text.
+  const spacing={anassistant:'an assistant',inmuseums:'in museums',andfair:'and fair'};
+  const cleanExcerpt=text=>text.replace(/[①-⑳_]/g,'').replace(/\((?:4[1-9]|50|7[1-5])\)\s*/g,'')
+   .replace(/\s+/g,' ').replace(/ *，/g,',').replace(/ +([,;:.!])/g,'$1')
+   .replace(/,(?=[A-Za-z])/g,', ').replace(/\b(?:anassistant|inmuseums|andfair)\b/g,word=>spacing[word]);
+  const leading=text=>cleanExcerpt(text).replace(/^(?:Text [1-5] |[（(]?\s*\d{2}\s*[）)]\s*)/,'').trimStart();
+  function resolve(ref){
+   if(!ref)return null;
+   const cue=excerpt(source(ref[0]),ref);
+   if(cue){
+    // Strip source markup only after resolving the original character offsets.
+    cue.before=leading(cue.before).replace(/,$/,', ');
+    cue.after=cleanExcerpt(cue.after).trimEnd();
+    cue.target=cleanExcerpt(cue.target);
+   }
+   return cue;
   }
   function context(word,alternative=0,groupKey){
-   const ref=references(word,groupKey)[alternative];
+   return resolve(references(word,groupKey)[alternative]);
+  }
+  // The paper glossary can quote the question itself. Word lessons and reading
+  // continue using context(), which only accepts complete reading sentences.
+  function passageExcerpt(word,groupKey){
+   const ref=bank.vocabulary[groupKey]?.[word]?.ref;
    if(!ref)return null;
-   const year=ref[0];
-   if(!cached.has(year))cached.set(year,parts(papers.get(year),year));
-   return excerpt(cached.get(year),ref);
+   const [year,index]=ref,part=source(year)[index];
+   if(!part||year+':'+part.document!==groupKey||part.field==='answer')return null;
+   if(part.field==='option'&&!['ordering','gap_fill'].includes(part.type))return null;
+   return resolve(ref);
+  }
+  // Adjacent sentences must come from the same passage, never the question or another option.
+  const segmenter=typeof Intl.Segmenter==='function'?new Intl.Segmenter('en',{granularity:'sentence'}):null;
+  function surroundings(word,alternative=0,groupKey){
+   const ref=references(word,groupKey)[alternative];
+   if(!ref||!segmenter)return null;
+   const [year,index,from,to]=ref,rows=source(year),part=rows[index];
+   if(!part||!readableContext(part,part.text.slice(from,to)))return null;
+   function adjacent(direction){
+    let text=direction<0?part.text.slice(0,from):part.text.slice(to);
+    if(!text.trim()){
+     const other=rows[index+direction];
+     if(part.field!=='body'||other?.field!=='body'||other.document!==part.document)return '';
+     text=other.text;
+    }
+    const segments=segmenter.segment(sentenceInput(text));
+    const segment=direction<0?segments.containing(text.trimEnd().length-1):segments.containing(text.length-text.trimStart().length);
+    const sentence=segment&&text.slice(segment.index,segment.index+segment.segment.length).trim();
+    if(!sentence||/^[a-z]/.test(sentence)||sentence.split(/\s+/).length<4||sentence.length>420||!readableContext(part,sentence))return '';
+    return leading(sentence).trim();
+   }
+   const previous=adjacent(-1),next=adjacent(1);
+   return previous||next?{previous,next}:null;
   }
   function groups(year){
    const paper=papers.get(year);
@@ -237,8 +350,8 @@
    }
    return null;
   }
-  return {years:[...papers.keys()].sort((a,b)=>b-a),groups,references,context,normalise,importIssue};
+  return {years:[...papers.keys()].sort((a,b)=>b-a),groups,references,context,passageExcerpt,surroundings,normalise,importIssue};
  }
 
- return {parts,name,excerpt,textPaper,createLibrary,choices,score,rankVocabulary};
+ return {sentenceInput,readableContext,parts,name,excerpt,textPaper,createLibrary,choices,score,practiceOverview,rankVocabulary,groupVocabulary};
 });

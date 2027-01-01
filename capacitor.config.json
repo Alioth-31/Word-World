@@ -5,7 +5,10 @@
   "server": {
     "androidScheme": "https"
   },
+  "plugins": {
+    "App": { "disableBackButtonHandler": true }
+  },
   "android": {
-    "backgroundColor": "#F6F2E9"
+    "backgroundColor": "#F1F5FF"
   }
 }

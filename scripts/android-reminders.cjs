@@ -33,6 +33,9 @@ function prepareAndroidReminders(main, appId) {
     }
   }
   fs.copyFileSync(path.join(__dirname, 'android-reminders', 'WordWorldReminders.java'), path.join(java, 'WordWorldReminders.java'));
+  const drawable = path.join(main, 'res', 'drawable');
+  fs.mkdirSync(drawable, {recursive:true});
+  fs.copyFileSync(path.join(__dirname, 'android-reminders', 'ic_stat_study.xml'), path.join(drawable, 'ic_stat_study.xml'));
   fs.writeFileSync(activityPath, activity);
   fs.writeFileSync(manifestPath, manifest);
 }

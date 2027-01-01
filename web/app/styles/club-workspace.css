@@ -1,0 +1,223 @@
+/* Club identity, roster, collection and season */
+#navigation-sheet:has(#my-club-workspace:not([hidden])) .sheet-profile-tabs{display:none}
+#navigation-sheet #my-club-workspace{margin:0;padding:0;color:var(--study-ink);font-variant-numeric:tabular-nums}
+#my-club-workspace>.ww-section-tabs{
+ display:flex;position:sticky;top:0;z-index:3;margin:0 0 14px;border:0;border-radius:16px;
+ padding:4px;gap:4px;background:var(--study-wash)
+}
+#my-club-workspace>.ww-section-tabs button,#my-club-workspace .fc-collect-subnav button,
+#my-club-workspace .ww-lineup-controls button{
+ flex:1;min-width:0;min-height:44px;margin:0;padding:0 4px;border:0;border-radius:12px;
+ background:none;color:var(--study-hint);box-shadow:none;font-size:14px;font-weight:610
+}
+#my-club-workspace>.ww-section-tabs button[aria-pressed=true],
+#my-club-workspace .ww-lineup-controls button[aria-pressed=true]{
+ color:var(--study-accent);background:white;box-shadow:var(--study-shadow)
+}
+#my-club-workspace .fc-workspace{margin:0;padding:0;border:0;color:var(--study-ink)}
+#my-club-workspace :is(.fc-card,.fc-roster,.fc-table,.fc-xi,.fc-archive,.ww-honors,#fc-collect-packs,#fc-collect-cards,#fc-collect-xi){
+ margin:0 0 12px;border:0;padding:16px;background:white;box-shadow:var(--study-shadow);border-radius:22px
+}
+#my-club-workspace :is(.fc-card-top,.fc-collect-banner,.fc-division),#fc-appearance .club-preview{
+ position:relative;isolation:isolate;overflow:hidden;background:
+ radial-gradient(ellipse 65% 125% at 94% 8%,#6386ff85,transparent),
+ radial-gradient(circle at 77% 70%,color-mix(in srgb,var(--fc-kit-primary) 56%,#223460),transparent 75%),
+ linear-gradient(115deg,#132757,#293e8e);
+ color:white
+}
+#my-club-workspace :is(.fc-card-top,.fc-division){margin:-16px -16px 16px;padding:18px 20px;border-radius:22px 22px 0 0}
+#my-club-workspace :is(.fc-card-top,.fc-division,.fc-collect-banner):before,#fc-appearance .club-preview:before{
+ content:"";position:absolute;z-index:-1;right:-12%;top:-66px;width:60%;aspect-ratio:1;border-radius:50%;
+ background:#ffffff0a;border:30px solid #ffffff0e;box-shadow:0 0 0 28px #ffffff09;pointer-events:none
+}
+#my-club-workspace .fc-card-top>div{min-width:0}
+#my-club-workspace .fc-card-top small,#my-club-workspace .fc-division small{color:#dce7ff;font-size:13px;letter-spacing:.02em}
+#my-club-workspace .fc-card-top h3,#my-club-workspace .fc-collect-banner h3,#my-club-workspace .fc-division strong{
+ font:720 26px/1.2 var(--display);letter-spacing:-.025em;color:white;margin:5px 0 10px;overflow-wrap:anywhere
+}
+#my-club-workspace .fc-card-top .fc-shirt{
+ width:clamp(76px,26vw,128px);height:auto;filter:drop-shadow(0 12px 10px #09183266);transform:rotate(7deg)
+}
+#my-club-workspace #fc-appearance-edit{
+ display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:0;padding:0 12px;white-space:normal;
+ border:1px solid #ffffff29;border-radius:14px;color:white;background:#ffffff17;font-weight:590;font-size:13px
+}
+#fc-appearance-edit svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linejoin:round}
+#my-club-workspace :is(.fc-profile-title,.fc-roster-head h3,.fc-section-head h3,.ww-record-head h3,.ww-workspace-heading h3){
+ margin:0;font-size:17px;line-height:1.4;color:var(--study-ink);font-weight:670
+}
+#my-club-workspace .fc-profile-stats>div{padding:13px 0;border-color:var(--study-line);gap:3px 8px}
+#my-club-workspace .fc-profile-stats small{font-weight:580;font-size:15px;color:var(--study-ink)}
+#my-club-workspace .fc-profile-stats b{font-size:21px;color:var(--study-accent)}
+#my-club-workspace .fc-profile-stats span,#my-club-workspace .fc-roster-head span,
+#my-club-workspace #fc-card-scope,#my-club-workspace .fc-roster>p,#my-club-workspace .fc-collect-hint,
+#my-club-workspace .fc-roster :is(small,p),#my-club-workspace .fc-player{
+ font-size:13px;color:var(--study-mute);line-height:1.55
+}
+#my-club-workspace #fc-card-scope{margin:10px 0 0;padding:0}
+#my-club-workspace .fc-roster-tabs{margin-top:14px;gap:8px}
+#my-club-workspace .fc-roster-tabs button{
+ min-height:72px;color:var(--study-mute);border:1px solid transparent;border-radius:15px;
+ box-shadow:none;background:var(--study-paper);font-size:13px;padding:8px 3px
+}
+#my-club-workspace .fc-roster-tabs button[aria-pressed=true]{
+ color:var(--study-accent);background:var(--study-tint);border-color:var(--study-track);box-shadow:none
+}
+#my-club-workspace .fc-roster-tabs button b{font-size:22px}
+#my-club-workspace .fc-roster-word{margin:0;min-height:60px;border-color:var(--study-line);color:var(--study-ink);padding:12px 0}
+#my-club-workspace .fc-roster-word span:last-child{color:var(--study-accent)}
+#my-club-workspace summary{
+ display:flex;gap:8px;align-items:center;cursor:pointer;list-style:none;min-height:44px;color:var(--study-ink);
+ font-size:15px;font-weight:620
+}
+#my-club-workspace summary:after{
+ content:"";width:7px;height:7px;flex:none;border:solid currentColor;border-width:0 1.6px 1.6px 0;
+ margin:0 5px 0 auto;transform:rotate(45deg)
+}
+#my-club-workspace details[open]>summary:after{transform:rotate(225deg)}
+#my-club-workspace .fc-collect-banner{
+ display:block;margin:0 0 10px;padding:16px 18px;border-radius:22px
+}
+#my-club-workspace .fc-collect-banner h3{margin:0 85px 12px 0;font-size:23px}
+#my-club-workspace .fc-collect-counts{border:0;padding:0;gap:5px 12px;color:#f2f6ff;margin-right:76px;font-size:13px}
+#my-club-workspace .fc-collect-counts span{font-weight:560;color:#f2f6ff}
+#my-club-workspace .fc-card-stack{
+ position:absolute;inset:50% 13px auto auto;width:78px;height:70px;transform:translateY(-50%);
+ padding:0;margin:0;border:0;filter:drop-shadow(0 6px 10px #0c1d4e55)
+}
+.fc-card-stack i{
+ position:absolute;left:16px;top:8px;width:42px;height:57px;border:1px solid #ffffff94;
+ border-radius:8px;background:linear-gradient(130deg,#fbe29f,#f99651);transform:rotate(-22deg) translateX(-10px)
+}
+.fc-card-stack i:nth-child(2){transform:rotate(18deg) translateX(13px);background:linear-gradient(120deg,#88dff1,#3c67e4)}
+.fc-card-stack i:last-child{
+ display:grid;place-items:center;top:0;background:linear-gradient(140deg,#fff,#cddcff);
+ color:#2b4acc;font:840 24px/1 var(--display);transform:rotate(4deg);box-shadow:0 5px 9px #1829673b
+}
+#my-club-workspace .fc-collect-subnav{padding:0;margin:0 0 10px;border:0;background:none;gap:5px}
+#my-club-workspace .fc-collect-subnav button[aria-pressed=true]{background:var(--study-ink);color:white}
+#my-club-workspace .fc-collect-hint{margin:0 0 12px}
+#my-club-workspace .fc-collect-empty{
+ display:grid;grid-column:1/-1;justify-items:center;align-content:center;text-align:center;gap:6px;padding:22px 10px;
+ margin:0;border:0;background:var(--study-paper);border-radius:16px;font-size:14px;color:var(--study-mute)
+}
+#my-club-workspace .fc-collect-empty strong{font-size:17px;font-weight:650;color:var(--study-ink)}
+#my-club-workspace .fc-collect-empty p{margin:0;line-height:1.6}
+#my-club-workspace #fc-pack-match,#my-club-workspace .fc-roster-more,#my-club-workspace .fc-pack-row button{
+ min-height:46px;border:0;border-radius:14px;background:var(--study-tint);color:var(--study-accent);font-size:15px;font-weight:620
+}
+#my-club-workspace #fc-pack-match{margin:12px 0 0;width:100%;background:var(--primary-fill);color:white}
+#my-club-workspace .fc-collect-filter{margin:0 0 12px;color:var(--study-ink);font-size:15px}
+#my-club-workspace :is(#fc-collection-filter,#fc-xi-search){border-radius:14px;background:var(--study-paper);color:var(--study-ink);min-height:44px;border:1px solid var(--study-line)}
+#my-club-workspace .fc-pack-row{border-color:var(--study-line)}
+#my-club-workspace .fc-pack-copy strong{font-size:16px;color:var(--study-ink)}
+#my-club-workspace .fc-pack-copy small{color:var(--study-mute);line-height:1.5}
+#my-club-workspace .fc-pack-art{background:var(--feature-fill);color:white;border-radius:10px}
+#my-club-workspace .fc-player-card{
+ --card-color:#2e48af;--card-wash:#dfe8ff;
+ background:radial-gradient(circle at 100% 3%,#ffffffc9,transparent 68%),linear-gradient(145deg,var(--card-wash),white);
+ border:1px solid var(--card-wash);border-radius:17px;box-shadow:0 5px 12px #1f326011;
+ color:var(--study-ink);min-width:0
+}
+#my-club-workspace .fc-player-card[data-stage=starter]{--card-color:#845109;--card-wash:#ffe6a9}
+#my-club-workspace .fc-player-card[data-stage=recovery]{--card-color:#a74430;--card-wash:#ffd9cf}
+#my-club-workspace .fc-card-emblem{background:var(--card-color);color:white}
+#my-club-workspace .fc-card-flags,#my-club-workspace .fc-card-foot{color:var(--card-color)}
+#my-club-workspace .ww-lineup-controls{display:flex;background:var(--study-wash);border-radius:15px;padding:4px;gap:4px;margin:0 0 12px}
+#my-club-workspace .fc-lineup{
+ background:radial-gradient(ellipse at 85% 0,#4a69bc70,transparent),repeating-linear-gradient(90deg,#142953,#142953 36px,#182f5a 36px,#182f5a 72px);
+ border-radius:18px;border:0;color:white
+}
+#my-club-workspace .fc-lineup-slot{border-radius:11px;background:#ffffff18;color:white;border:1px solid #ffffff30}
+#my-club-workspace .fc-lineup-slot.is-word{background:white;color:#183698;border:0;overflow-wrap:anywhere}
+#my-club-workspace .fc-lineup-slot.is-word[data-rotation=true]{background:#ffedc4;color:#6e4706}
+#my-club-workspace .fc-lineup-slot.is-word span{color:inherit}
+#my-club-workspace :is(#fc-opening-title,#fc-pack-result-title){scroll-margin-top:86px}
+#my-club-workspace #fc-opening{
+ background:radial-gradient(ellipse at 53% -12%,#5378f4,transparent 65%),linear-gradient(125deg,#122851,#171f4f);
+ border:0;box-shadow:none;border-radius:18px;margin:0;padding:14px
+}
+#fc-opening .fc-opening-top,#fc-opening #fc-opening-status{color:#e3ecff;font-size:12px}
+#fc-opening .fc-opening-top span{letter-spacing:.05em}
+#fc-opening #fc-opening-done,#fc-opening #fc-opening-skip{background:#ffffff24;border:0;color:white;border-radius:13px}
+#fc-opening #fc-opening-done{background:white;color:var(--study-accent);font-size:15px}
+#my-club-workspace #fc-xi-picker{padding:12px 0 0;margin:6px 0 0;border:0}
+#my-club-workspace #fc-xi-fill{background:var(--study-tint);color:var(--study-accent);min-height:44px;border:0;border-radius:13px;padding:6px 10px;font-size:13px}
+#my-club-workspace #fc-xi-fill:disabled{background:var(--study-paper);color:var(--study-mute)}
+#my-club-workspace #fc-xi-search{
+ scroll-margin-block:68px 14px;display:block;width:100%;max-width:none;min-width:0;height:46px;font-size:15px;line-height:1.4;
+ padding:0 14px;margin:10px 0 4px;box-sizing:border-box
+}
+#my-club-workspace #fc-xi-options label{
+ display:flex;gap:10px;align-items:center;padding:10px 4px;min-height:52px;border-color:var(--study-line);font-size:16px
+}
+#my-club-workspace #fc-xi-options label:has(input:checked){color:var(--study-accent)}
+#my-club-workspace #fc-xi-options input{accent-color:var(--study-accent);width:20px;height:20px;margin:0}
+#my-club-workspace #fc-xi-options small{margin-left:auto;color:var(--study-mute);font-size:12px}
+#my-club-workspace .ww-lineup-note,#my-club-workspace .fc-chem-group :is(p,small){
+ color:var(--study-mute);line-height:1.55;font-size:13px
+}
+#my-club-workspace .fc-chem-group{border-color:var(--study-line);padding-block:14px}
+#my-club-workspace .fc-chem-group .fc-chem-node{
+ color:var(--study-hint);background:var(--study-paper);border-color:var(--study-track);border-radius:12px;
+ font-size:13px;min-height:60px
+}
+#my-club-workspace .fc-chem-node:after{background:var(--study-track)}
+#my-club-workspace .fc-chem-node small{font-size:11px;color:inherit}
+#my-club-workspace .fc-chem-node[data-status=owned]{color:#2844b4;background:var(--study-tint);border-color:#b6c8fc}
+#my-club-workspace .fc-chem-node[data-status=stable]{color:#825116;background:#fff5d8;border-color:#f1d698}
+#my-club-workspace .fc-division p{color:#f2f6ff;font-size:14px;margin:8px 0 0}
+#my-club-workspace :is(.fc-xi,.fc-archive){padding:8px 16px}
+#my-club-workspace .fc-section-head{margin-bottom:12px}
+#my-club-workspace #fc-points{color:var(--study-accent);font-size:15px;font-weight:650}
+#my-club-workspace .fc-season-meter{margin:10px 0 16px;gap:5px}
+#my-club-workspace .fc-season-meter span{border-radius:9px;min-height:32px}
+#my-club-workspace .fc-season-meter span[data-result=""]{background:var(--study-paper);color:var(--study-mute)}
+#my-club-workspace :is(.fc-table-stats,.fc-season-work,.fc-club-career) b,
+#my-club-workspace .ww-career-summary strong{color:var(--study-accent);font-size:clamp(17px,5vw,22px);line-height:1.35}
+#my-club-workspace :is(.fc-table-stats,.fc-season-work,.ww-career-summary) small,
+#my-club-workspace .fc-club-career span{color:var(--study-mute);font-size:12px;line-height:1.6}
+#my-club-workspace :is(.fc-table-stats,.fc-season-work,.fc-club-career>div){border-color:var(--study-line);padding:12px 0}
+#my-club-workspace .ww-record-head{display:flex;align-items:center;gap:10px;margin:20px 0 10px;padding:0}
+#my-club-workspace .ww-record-head small{font-size:12px;color:var(--study-mute)}
+#my-club-workspace .ww-career-summary,#my-club-workspace .fc-club-career{
+ background:white;padding:12px;border:0;border-radius:20px 20px 0 0;margin:0
+}
+#my-club-workspace .fc-club-career{border-radius:0 0 20px 20px;margin:0 0 12px;padding-top:0}
+#my-club-workspace .fc-club-career>div{border:0;border-top:1px solid var(--study-line);border-radius:0;padding:12px 0 0}
+#my-club-workspace .fc-club-career span{border:0}
+#my-club-workspace :is(.fc-history-button,.fc-archive-row){border-color:var(--study-line);color:var(--study-ink)}
+#my-club-workspace .fc-history-button[aria-pressed=true]{background:var(--study-tint);color:var(--study-accent);border-radius:12px;padding:10px}
+#my-club-workspace .fc-history-button{min-height:48px;font-size:14px}
+:is(#fc-dialog,#my-club-workspace) .fc-report-summary>div{background:var(--study-paper);border-radius:12px;padding:10px 4px}
+:is(#fc-dialog,#my-club-workspace) .fc-report-summary b{color:var(--study-accent)}
+:is(#fc-dialog,#my-club-workspace) :is(.fc-report-summary small,.fc-report-quality,.fc-timeline small){font-size:13px;color:var(--study-mute)}
+:is(#fc-dialog,#my-club-workspace) .fc-timeline li>span{background:var(--study-tint);color:var(--study-accent)}
+#my-club-workspace .fc-history-report{border-color:var(--study-line);margin-top:6px}
+#my-club-workspace :is(button,input,select,summary):focus-visible{outline:2px solid var(--study-accent);outline-offset:1px}
+@media(max-width:355px){
+ #my-club-workspace :is(.fc-card-top,.fc-division){padding:16px}
+ #my-club-workspace .fc-profile-stats b{font-size:18px}
+ #my-club-workspace .fc-collect-counts{font-size:12px;gap:4px 8px}
+ #my-club-workspace .fc-card-stack{right:4px;transform:translateY(-50%) scale(.85)}
+ #my-club-workspace .fc-collect-subnav button{font-size:13px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #my-club-workspace :is(#fc-club-panel,#fc-collection-panel,#record-football-panel,#fc-collect-packs,#fc-collect-xi,#fc-collect-cards):not([hidden]),
+ #fc-dialog[open] :is(.fc-scoreboard,.fc-objectives,.fc-moments),#my-club-workspace details[open]>:not(summary){
+  animation:rise-in .26s var(--study-ease)
+ }
+ #my-club-workspace :is(.fc-roster-tabs,.ww-section-tabs,.fc-collect-subnav) button[aria-pressed=true],
+ #fc-appearance .fc-kit-options button[aria-pressed=true] i,#fc-dialog[open] #fc-score{
+  animation:tab-select .34s var(--study-ease)
+ }
+ #my-club-workspace .fc-card-stack,.club-preview-art,#my-club-workspace .fc-card-top .fc-shirt{animation:kit-lift .46s var(--study-ease)}
+ #my-club-workspace summary:after{transition:transform .2s}
+ #my-club-workspace :is(.fc-history-report,#fc-roster-list,#fc-xi-picker):not([hidden]),#fc-report[open]>div{animation:rise-in .22s var(--study-ease)}
+ #my-club-workspace .fc-collect-grid .fc-player-card{animation:rise-in .26s var(--study-ease)}
+ #my-club-workspace :is(.fc-player-card,.fc-roster-tabs button,#fc-appearance-edit){transition:transform .15s}
+ #my-club-workspace :is(.fc-player-card,.fc-roster-tabs button,#fc-appearance-edit):active{transform:scale(.975)}
+ #fc-appearance :is(.club-preview-art,.club-draft) svg :is(path,rect){transition:fill .22s,stroke .22s}
+ #fc-dialog .fc-objectives>div:after{animation:plot-fill .38s var(--study-ease);transform-origin:left}
+ @keyframes kit-lift{from{opacity:.3;translate:0 13px;rotate:-7deg}}
+}
